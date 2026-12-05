@@ -6,6 +6,10 @@ base {
 	archivesName = "unstable-universe-terrain"
 }
 
+loom {
+	accessWidenerPath = file("src/main/resources/unstableuniverse.accesswidener")
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()

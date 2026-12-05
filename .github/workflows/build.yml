@@ -18,6 +18,7 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x ./gradlew
       - name: build
         id: build

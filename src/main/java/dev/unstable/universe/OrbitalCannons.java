@@ -164,7 +164,7 @@ public final class OrbitalCannons {
 			double dx = player.getX() - core.getX(), dz = player.getZ() - core.getZ();
 			if (dx * dx + dz * dz < LOAD_DISTANCE * LOAD_DISTANCE) continue;
 			setRod(stack, station, LOADED, 0);
-			player.playNotifySound(SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 1.4f);
+			overworld.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 1.4f);
 			player.sendSystemMessage(Component.literal(Orbitals.typeName(station) + " #" + (station + 1)
 					+ " loaded. Aim at a block within " + RANGE + " blocks and use the rod to fire.").withStyle(ChatFormatting.RED));
 		}
@@ -178,12 +178,12 @@ public final class OrbitalCannons {
 		if (level.isClientSide()) return InteractionResult.SUCCESS;
 		ServerLevel server = (ServerLevel) level;
 		if (level.dimension() != Level.OVERWORLD) {
-			player.sendSystemMessage(Component.literal("Orbital strikes only reach the Overworld.").withStyle(ChatFormatting.GRAY));
+			player.displayClientMessage(Component.literal("Orbital strikes only reach the Overworld.").withStyle(ChatFormatting.GRAY), true);
 			return InteractionResult.FAIL;
 		}
 		HitResult hit = player.pick(RANGE, 1f, false);
 		if (hit.getType() == HitResult.Type.MISS) {
-			player.sendSystemMessage(Component.literal("No target within " + RANGE + " blocks.").withStyle(ChatFormatting.GRAY));
+			player.displayClientMessage(Component.literal("No target within " + RANGE + " blocks.").withStyle(ChatFormatting.GRAY), true);
 			return InteractionResult.FAIL;
 		}
 		int station = data(stack).getIntOr(KEY_STATION, 0);

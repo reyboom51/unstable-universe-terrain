@@ -6,7 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -90,7 +90,7 @@ public final class UnderworldGen {
 		Holder<Enchantment> protection = enchants.getOrThrow(Enchantments.PROTECTION);
 		Holder<Enchantment> sharpness = enchants.getOrThrow(Enchantments.SHARPNESS);
 		for (int g = 0; g < 2; g++) {
-			WitherSkeleton guard = EntityType.WITHER_SKELETON.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+			Mob guard = EntityType.WITHER_SKELETON.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
 			if (guard == null) continue;
 			guard.snapTo(x0 + (g == 0 ? -2 : 2) + 0.5, base + height + 1, z0 + 0.5, g * 180f, 0f);
 			EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
