@@ -210,9 +210,9 @@ public final class OrbitalCannons {
 		level.playSound(null, target, SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 4f, 0.6f);
 		RandomSource rand = level.getRandom();
 		int k = 0;
-		for (int y = top + 1; y > level.getMinY(); y -= 3, k++) {
-			final double ex = tx + 0.5 + rand.nextInt(3) - 1, ey = y, ez = tz + 0.5 + rand.nextInt(3) - 1;
-			final float power = 3.5f + rand.nextFloat() * 1.5f;
+		for (int y = top + 1; y > level.getMinY(); y -= 2, k++) {
+			final double ex = tx + 0.5 + (rand.nextDouble() - 0.5) * 1.2, ey = y, ez = tz + 0.5 + (rand.nextDouble() - 0.5) * 1.2;
+			final float power = 4f + rand.nextFloat() * 1.5f;
 			schedule(level, 6 + k, () -> level.explode(owner, ex, ey, ez, power, Level.ExplosionInteraction.TNT));
 		}
 	}

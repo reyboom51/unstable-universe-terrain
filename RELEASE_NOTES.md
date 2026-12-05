@@ -1,3 +1,5 @@
+**1.0.1**: Stab Shot shafts are now reliably continuous all the way down.
+
 First release of the **Unstable** world type for Fabric 1.21.11 (needs Fabric API).
 
 - Far Lands at 12,550,821 east and south, in 12 zones, with the 100-station orbital strike cannon array in the sky
