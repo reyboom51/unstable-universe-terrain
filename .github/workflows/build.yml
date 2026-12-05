@@ -40,6 +40,7 @@ jobs:
           online-mode=false
           level-seed=12345
           sync-chunk-writes=false
+          pause-when-empty-seconds=0
           PROPS
           sed -i 's/^ *//' run/server.properties
           (./gradlew runServer --args=nogui > server.log 2>&1 &)
