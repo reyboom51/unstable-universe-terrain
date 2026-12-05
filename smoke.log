@@ -1,0 +1,132 @@
+> forceload add 12551021 0 12551053 32
+  Marked 9 chunks in minecraft:overworld from [784438, 0] to [784440, 2] to be force loaded
+> forceload add 12570200 0 12570232 32
+  Marked 9 chunks in minecraft:overworld from [785637, 0] to [785639, 2] to be force loaded
+> forceload add 12575200 0 12575232 32
+  Marked 9 chunks in minecraft:overworld from [785950, 0] to [785952, 2] to be force loaded
+> forceload add 12580200 0 12580232 32
+  Marked 9 chunks in minecraft:overworld from [786262, 0] to [786264, 2] to be force loaded
+> forceload add 12600200 0 12600232 32
+  Marked 9 chunks in minecraft:overworld from [787512, 0] to [787514, 2] to be force loaded
+> forceload add 12630200 0 12630232 32
+  Marked 9 chunks in minecraft:overworld from [789387, 0] to [789389, 2] to be force loaded
+> forceload add 12640200 0 12640232 32
+  Marked 9 chunks in minecraft:overworld from [790012, 0] to [790014, 2] to be force loaded
+> forceload add 12642200 0 12642232 32
+  Marked 9 chunks in minecraft:overworld from [790137, 0] to [790139, 2] to be force loaded
+> forceload add 12650200 0 12650232 32
+  Marked 9 chunks in minecraft:overworld from [790637, 0] to [790639, 2] to be force loaded
+> forceload add 12800200 0 12800232 32
+  Marked 9 chunks in minecraft:overworld from [800012, 0] to [800014, 2] to be force loaded
+> forceload add 12802300 0 12802332 32
+  Marked 9 chunks in minecraft:overworld from [800143, 0] to [800145, 2] to be force loaded
+> forceload add 12803200 0 12803232 32
+  Marked 9 chunks in minecraft:overworld from [800200, 0] to [800202, 2] to be force loaded
+> forceload add 0 -12551021 32 -12550989
+  Marked 9 chunks in minecraft:overworld from [0, -784439] to [2, -784437] to be force loaded
+> forceload add 0 -12601021 32 -12600989
+  Marked 9 chunks in minecraft:overworld from [0, -787564] to [2, -787562] to be force loaded
+> forceload add 301000 0 301032 32
+  Marked 9 chunks in minecraft:overworld from [18812, 0] to [18814, 2] to be force loaded
+> forceload add 65000 0 65032 32
+  Marked 9 chunks in minecraft:overworld from [4062, 0] to [4064, 2] to be force loaded
+> forceload add 1000500 0 1000532 32
+  Marked 9 chunks in minecraft:overworld from [62531, 0] to [62533, 2] to be force loaded
+> forceload add 12551180 -80 12551220 -60
+  Marked 8 chunks in minecraft:overworld from [784448, -5] to [784451, -4] to be force loaded
+> execute in minecraft:the_nether run forceload add 0 0 32 32
+  Marked 9 chunks in minecraft:the_nether from [0, 0] to [2, 2] to be force loaded
+> execute in unstableuniverse:underworld run forceload add 0 0 64 64
+  Marked 25 chunks in unstableuniverse:underworld from [0, 0] to [4, 4] to be force loaded
+> execute if block 12551200 241 -72 minecraft:crying_obsidian
+  Test passed
+> execute if block 12551200 242 -72 minecraft:oak_pressure_plate
+  Test passed
+> execute if block 12551021 -64 0 minecraft:bedrock
+  Test passed
+> execute unless block 12803200 0 0 minecraft:air
+  Test passed
+> execute if block 12803201 0 0 minecraft:air
+  Test passed
+> execute in minecraft:the_nether unless block 1 0 1 minecraft:bedrock
+  Test passed
+> execute in unstableuniverse:underworld if block 5 0 5 minecraft:air
+  Test passed
+> execute positioned 12551029 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:lush_caves) is at [12551029, 0, 8] (0 blocks away)
+> execute positioned 12570208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:cold_ocean) is at [12570208, 0, 8] (0 blocks away)
+> execute positioned 12575208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:lush_caves) is at [12575208, 0, 8] (0 blocks away)
+> execute positioned 12580208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:plains) is at [12580208, 0, 8] (0 blocks away)
+> execute positioned 12600208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:cherry_grove) is at [12600208, 0, 8] (0 blocks away)
+> execute positioned 12630208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:plains) is at [12630208, 0, 8] (0 blocks away)
+> execute positioned 12640208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:desert) is at [12640208, 0, 8] (0 blocks away)
+> execute positioned 12642208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:desert) is at [12642208, 0, 8] (0 blocks away)
+> execute positioned 12650208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:plains) is at [12650208, 0, 8] (0 blocks away)
+> execute positioned 12800208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:cold_ocean) is at [12800208, 0, 8] (0 blocks away)
+> execute positioned 12802308 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:plains) is at [12802308, 0, 8] (0 blocks away)
+> execute positioned 12803208 0 8 run locate biome #minecraft:is_overworld
+  The nearest #minecraft:is_overworld (minecraft:plains) is at [12803208, 0, 8] (0 blocks away)
+> execute positioned 301016 64 16 run locate biome minecraft:deep_ocean
+  The nearest minecraft:deep_ocean is at [301016, 64, 16] (0 blocks away)
+> execute positioned 1000516 64 16 run locate biome minecraft:snowy_plains
+  The nearest minecraft:snowy_plains is at [1000516, 64, 16] (0 blocks away)
+> forceload add 12580208 0 12580320 112
+  Marked 58 chunks in minecraft:overworld from [786263, 0] to [786270, 7] to be force loaded
+> execute if block 12580216 70 8 minecraft:grass_block
+  Test passed
+> unstable strike stab 12580216 71 8
+  Orbital strike fired at 12580216, 71, 8
+> unstable strike nuke 12580268 71 60
+  Orbital strike fired at 12580268, 71, 60
+> execute if block 12580216 0 8 minecraft:air
+  Test passed
+> execute if block 12580278 69 60 minecraft:air
+  Test passed
+> execute if block 12580258 69 60 minecraft:air
+  Test passed
+> execute if block 12580268 69 70 minecraft:air
+  Test passed
+> execute if block 12580268 69 50 minecraft:air
+  Test passed
+> execute if block 12580288 69 60 minecraft:air
+  Test passed
+> execute if block 12580268 69 80 minecraft:air
+  Test passed
+> execute if block 12580248 69 60 minecraft:air
+  Test passed
+> execute if block 12580268 69 40 minecraft:air
+  Test passed
+> unstable zones
+  Unstable regions (x, z):
+ amplified: 65000, 0
+ great_sea: 301000, 0
+ mist: 1000500, 0
+ far_normal: 12551021, 0
+ far_floating: 12570200, 0
+ far_spikes: 12575200, 0
+ far_repeating: 12580200, 0
+ far_cherry: 12600200, 0
+ far_grasshills: 12630200, 0
+ far_sandhills: 12640200, 0
+ far_sand: 12642200, 0
+ far_grasschunks: 12650200, 0
+ far_chunks: 12800200, 0
+ far_decay: 12802300, 0
+ far_grid: 12803200, 0
+ spoke_flowerfield: 0, -12551021
+ spoke_wartsfield: 0, -12601021
+ orbitals: 12551180, 0 at y 240
+ underworld: dig through the floor of the Nether
+RESULTS {'station core': True, 'station plate': True, 'farlands bedrock': True, 'grid block': True, 'grid gap': True, 'nether floor bedrock removed': True, 'underworld has no floor': True, 'stab shaft reached y 0': True, 'nuke craters (of 8 probes)': 8}
+> stop
+  Stopping the server
