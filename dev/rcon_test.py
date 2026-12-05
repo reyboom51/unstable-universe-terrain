@@ -70,16 +70,20 @@ for name, x in zones.items():
 cmd("execute positioned 301016 64 16 run locate biome minecraft:deep_ocean")
 cmd("execute positioned 1000516 64 16 run locate biome minecraft:snowy_plains")
 
-# strikes at spawn area
-cmd("forceload add -16 -16 80 80")
-time.sleep(10)
-cmd("unstable strike stab 8 100 8")
-cmd("unstable strike nuke 60 100 60")
-time.sleep(15)
-check("stab shaft reached deep", "execute if block 8 -40 8 minecraft:air")
-cmd("execute if block 9 -40 8 minecraft:air")
-cmd("execute if block 7 -40 8 minecraft:air")
-check("nuke crater", "execute if block 60 50 60 minecraft:air")
+# strikes on the flat repeating-zone plateau (grass at y 70, solid stone below except a tunnel at 40-44)
+X = 12580208
+cmd(f"forceload add {X} 0 {X + 112} 112")
+time.sleep(20)
+cmd(f"execute if block {X + 8} 70 8 minecraft:grass_block")
+cmd(f"unstable strike stab {X + 8} 71 8")
+cmd(f"unstable strike nuke {X + 60} 71 60")
+time.sleep(20)
+check("stab shaft reached y 0", f"execute if block {X + 8} 0 8 minecraft:air")
+holes = 0
+for dx, dz in [(10, 0), (-10, 0), (0, 10), (0, -10), (20, 0), (0, 20), (-20, 0), (0, -20)]:
+    if "passed" in cmd(f"execute if block {X + 60 + dx} 69 {60 + dz} minecraft:air").lower():
+        holes += 1
+results["nuke craters (of 8 probes)"] = holes
 cmd("unstable zones")
 print("RESULTS", results, flush=True)
 cmd("stop")
