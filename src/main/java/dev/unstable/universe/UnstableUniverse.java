@@ -14,6 +14,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -64,7 +66,11 @@ public class UnstableUniverse implements ModInitializer {
 								.executes(UnstableUniverse::tp)))
 						.then(Commands.literal("rod").then(Commands.argument("type", StringArgumentType.word())
 								.suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"stab", "nuke"}, b))
-								.executes(UnstableUniverse::giveRod)))));
+								.executes(UnstableUniverse::giveRod)))
+						.then(Commands.literal("strike").then(Commands.argument("type", StringArgumentType.word())
+								.suggests((c, b) -> SharedSuggestionProvider.suggest(new String[] {"stab", "nuke"}, b))
+								.then(Commands.argument("pos", BlockPosArgument.blockPos())
+										.executes(UnstableUniverse::strike))))));
 	}
 
 	// ---- Underworld: fall out of the bottom of the Nether and you land in it ----
@@ -158,6 +164,16 @@ public class UnstableUniverse implements ModInitializer {
 		ItemStack rod = new ItemStack(Items.FISHING_ROD);
 		OrbitalCannons.setRod(rod, station, OrbitalCannons.LOADED, 0);
 		player.getInventory().add(rod);
+		return 1;
+	}
+
+	private static int strike(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		BlockPos pos = BlockPosArgument.getLoadedBlockPos(ctx, "pos");
+		ServerLevel level = ctx.getSource().getLevel();
+		ServerPlayer player = ctx.getSource().getPlayer();
+		if (StringArgumentType.getString(ctx, "type").equals("nuke")) OrbitalCannons.nuke(level, pos, player);
+		else OrbitalCannons.stab(level, pos, player);
+		ctx.getSource().sendSuccess(() -> Component.literal("Orbital strike fired at " + pos.toShortString()), true);
 		return 1;
 	}
 }
