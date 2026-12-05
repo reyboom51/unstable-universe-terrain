@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:the_nether",
+  "generator": {
+    "type": "unstableuniverse:unstable",
+    "mode": "underworld",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "preset": "minecraft:nether"
+    },
+    "settings": "minecraft:nether"
+  }
+}
