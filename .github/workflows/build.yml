@@ -28,14 +28,17 @@ jobs:
         run: |
           mkdir -p /tmp/out
           cp build.log /tmp/out/ || true
-          MC=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' -not -name '*sources*' 2>/dev/null | head -1)
+          MC=""
+          for j in $(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep -v sources); do
+            if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator.class'; then MC="$j"; break; fi
+          done
           echo "mc jar: $MC" > /tmp/out/javap.txt
           if [ -f dev/classes.txt ] && [ -n "$MC" ]; then
             for c in $(cat dev/classes.txt); do
               echo "=== $c" >> /tmp/out/javap.txt
               javap -cp "$MC" -p "$c" >> /tmp/out/javap.txt 2>&1 || true
             done
-            unzip -o -q "$MC" 'data/minecraft/dimension_type/*' 'data/minecraft/worldgen/world_preset/*' -d /tmp/out/data || true
+            unzip -o -q "$MC" 'data/minecraft/dimension_type/*' 'data/minecraft/worldgen/world_preset/*' 'data/minecraft/worldgen/biome/snowy_plains.json' 'data/minecraft/worldgen/biome/deep_ocean.json' -d /tmp/out/data || true
           fi
           JAR=$(ls build/libs/*.jar 2>/dev/null | grep -v sources | head -1)
           [ -n "$JAR" ] && cp "$JAR" /tmp/out/

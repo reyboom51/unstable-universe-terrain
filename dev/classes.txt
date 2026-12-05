@@ -23,3 +23,14 @@ net.minecraft.world.level.LevelHeightAccessor
 net.minecraft.server.level.WorldGenRegion
 net.minecraft.world.entity.Mob
 net.minecraft.world.item.ItemStack
+net.minecraft.world.level.levelgen.NoiseGeneratorSettings
+net.minecraft.world.entity.monster.WitherSkeleton
+net.minecraft.world.level.biome.Climate$Sampler
+net.minecraft.core.Holder
+net.minecraft.world.level.chunk.status.ChunkStatus
+net.minecraft.world.level.portal.TeleportTransition
+net.minecraft.world.entity.Relative
+net.minecraft.world.phys.HitResult
+net.minecraft.world.item.enchantment.Enchantments
+net.minecraft.world.entity.EntitySpawnReason
+net.minecraft.world.entity.EquipmentSlot
