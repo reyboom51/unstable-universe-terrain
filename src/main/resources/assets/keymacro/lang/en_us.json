@@ -13,5 +13,12 @@
 	"keymacro.step.slot": "Hotbar slot %s",
 	"keymacro.step.attack": "Attack (left click)",
 	"keymacro.step.use": "Use item (right click)",
-	"keymacro.step.key": "Press %s"
+	"keymacro.step.key": "Press %s",
+	"key.keymacro.lunge": "Auto lunge (hold to repeat)",
+	"keymacro.settings.lungetitle": "Auto lunge",
+	"keymacro.settings.lungespear": "Spear: %s",
+	"keymacro.settings.lungecarrier": "Carrier: %s",
+	"keymacro.settings.auto": "auto",
+	"keymacro.settings.held": "held item",
+	"keymacro.lunge.nospear": "Auto lunge: no spear in your hotbar"
 }

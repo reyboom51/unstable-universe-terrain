@@ -21,6 +21,9 @@ public class KeyMacroClient implements ClientModInitializer {
 
 	private static KeyMapping triggerKey;
 	private static KeyMapping settingsKey;
+	private static KeyMapping lungeKey;
+	/** Remembers a quick tap for a few ticks so an early press still fires. */
+	private static int lungeBuffer = 0;
 
 	/** The run in progress: steps left to do, and ticks to wait before the next one. */
 	private static List<String> running = null;
@@ -33,6 +36,8 @@ public class KeyMacroClient implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "keymacro"));
 		triggerKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.keymacro.trigger",
 				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, category));
+		lungeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.keymacro.lunge",
+				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
 		settingsKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.keymacro.settings",
 				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, category));
 
@@ -43,6 +48,15 @@ public class KeyMacroClient implements ClientModInitializer {
 	private static void onTick(Minecraft mc) {
 		while (settingsKey.consumeClick()) {
 			if (mc.screen == null) mc.setScreen(new KeyMacroScreen(null));
+		}
+
+		while (lungeKey.consumeClick()) lungeBuffer = 3;
+		if (mc.player != null && (lungeKey.isDown() || lungeBuffer > 0)) {
+			// Hold the key to keep lunging every time the attack bar is full.
+			if (AutoLunge.tryLunge(mc)) lungeBuffer = 0;
+			else if (lungeBuffer > 0) lungeBuffer--;
+		} else {
+			lungeBuffer = 0;
 		}
 
 		if (mc.player == null) {

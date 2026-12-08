@@ -67,12 +67,27 @@ public class KeyMacroScreen extends Screen {
 					KeyMacroConfig.save();
 					rebuildWidgets();
 				}).bounds(x, by + 26, 220, 20).build());
+		KeyMacroConfig cfg = KeyMacroConfig.INSTANCE;
+		addRenderableWidget(Button.builder(slotLabel("keymacro.settings.lungespear", cfg.lungeSpearSlot, "keymacro.settings.auto"), b -> {
+			cfg.lungeSpearSlot = (cfg.lungeSpearSlot + 1) % 10;
+			KeyMacroConfig.save();
+			rebuildWidgets();
+		}).bounds(x, by + 58, 108, 20).build());
+		addRenderableWidget(Button.builder(slotLabel("keymacro.settings.lungecarrier", cfg.lungeCarrierSlot, "keymacro.settings.held"), b -> {
+			cfg.lungeCarrierSlot = (cfg.lungeCarrierSlot + 1) % 10;
+			KeyMacroConfig.save();
+			rebuildWidgets();
+		}).bounds(x + 112, by + 58, 108, 20).build());
 		addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
-				.bounds(x, by + 52, 220, 20).build());
+				.bounds(x, by + 86, 220, 20).build());
+	}
+
+	private static Component slotLabel(String key, int slot, String zeroKey) {
+		return Component.translatable(key, slot == 0 ? Component.translatable(zeroKey) : Component.literal(String.valueOf(slot)));
 	}
 
 	private int top() {
-		int total = steps().size() * 24 + 84;
+		int total = steps().size() * 24 + 118;
 		return Math.max(52, (this.height - total) / 2);
 	}
 
@@ -122,6 +137,9 @@ public class KeyMacroScreen extends Screen {
 				this.width / 2, top() - 26, 0xFFAAAAAA);
 		graphics.drawCenteredString(this.font, Component.translatable("keymacro.settings.help2"),
 				this.width / 2, top() - 14, 0xFFAAAAAA);
+		int by = top() + steps().size() * 24 + 6;
+		graphics.drawCenteredString(this.font, Component.translatable("keymacro.settings.lungetitle"),
+				this.width / 2, by + 48, 0xFFFFFFFF);
 	}
 
 	@Override

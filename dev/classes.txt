@@ -6,3 +6,6 @@ net.minecraft.client.input.MouseButtonEvent
 net.minecraft.client.gui.screens.Screen
 net.minecraft.world.entity.player.Inventory
 net.minecraft.client.multiplayer.MultiPlayerGameMode
+net.minecraft.world.entity.player.Player
+net.minecraft.world.item.enchantment.Enchantments
+net.minecraft.world.item.enchantment.EnchantmentHelper

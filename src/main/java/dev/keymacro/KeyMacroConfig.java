@@ -30,6 +30,10 @@ public final class KeyMacroConfig {
 	/** Ticks to wait between steps (20 ticks = 1 second). 0 = all steps in the same tick. */
 	public int delayTicks = 1;
 	public List<String> steps = defaultSteps();
+	/** Auto lunge: spear hotbar slot 1-9, or 0 = find the best Lunge spear automatically. */
+	public int lungeSpearSlot = 0;
+	/** Auto lunge: carrier hotbar slot 1-9, or 0 = whatever you're holding. */
+	public int lungeCarrierSlot = 0;
 
 	public static KeyMacroConfig INSTANCE = new KeyMacroConfig();
 
@@ -57,6 +61,8 @@ public final class KeyMacroConfig {
 		INSTANCE.steps = new ArrayList<>(INSTANCE.steps);
 		INSTANCE.steps.removeIf(Objects::isNull);
 		while (INSTANCE.steps.size() > MAX_STEPS) INSTANCE.steps.remove(INSTANCE.steps.size() - 1);
+		INSTANCE.lungeSpearSlot = Math.max(0, Math.min(9, INSTANCE.lungeSpearSlot));
+		INSTANCE.lungeCarrierSlot = Math.max(0, Math.min(9, INSTANCE.lungeCarrierSlot));
 		INSTANCE.delayTicks = Math.max(0, Math.min(MAX_DELAY, INSTANCE.delayTicks));
 		save();
 	}
