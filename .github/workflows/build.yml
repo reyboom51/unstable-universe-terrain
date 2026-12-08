@@ -39,7 +39,9 @@ jobs:
               javap -cp "$MC" -p "$c" >> /tmp/out/javap.txt 2>&1 || true
             done
             echo "=== Minecraft (filtered)" >> /tmp/out/javap.txt
-            javap -cp "$MC" -p net.minecraft.client.Minecraft | grep -iE "keybind|overlay|screen" >> /tmp/out/javap.txt || true
+            javap -cp "$MC" -p net.minecraft.client.Minecraft | grep -iE "keybind|overlay|screen|attack|useitem" >> /tmp/out/javap.txt || true
+            javap -cp "$MC" -p -c net.minecraft.client.Minecraft > /tmp/out/minecraft-bytecode.txt 2>&1 || true
+            javap -cp "$MC" -p -c net.minecraft.client.multiplayer.MultiPlayerGameMode > /tmp/out/gamemode-bytecode.txt 2>&1 || true
           fi
           cp build/libs/*.jar /tmp/out/ 2>/dev/null || true
           cd /tmp/out
