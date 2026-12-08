@@ -42,13 +42,15 @@ public class KeyMacroClient implements ClientModInitializer {
 	}
 
 	/**
-	 * Presses the first key, lets vanilla act on it, then presses the second key and lets
-	 * vanilla act on that, all inside the same client tick, so the order is always first then second.
+	 * Presses each step's key and lets vanilla act on it before the next one, all inside the same
+	 * client tick, so the order is kept (e.g. X = swap slot, left click = attack, 2 = swap back).
+	 * Attacking sends the selected-slot packet first, so the server sees slot X, attack, then slot 2.
 	 */
 	private static void runMacro(Minecraft mc) {
 		if (mc.player == null || mc.screen != null || mc.getOverlay() != null) return;
-		press(mc, KeyMacroConfig.key(KeyMacroConfig.INSTANCE.firstKey));
-		press(mc, KeyMacroConfig.key(KeyMacroConfig.INSTANCE.secondKey));
+		for (String step : KeyMacroConfig.INSTANCE.steps) {
+			press(mc, KeyMacroConfig.key(step));
+		}
 	}
 
 	private static void press(Minecraft mc, InputConstants.Key key) {
