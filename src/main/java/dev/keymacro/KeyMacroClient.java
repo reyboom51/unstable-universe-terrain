@@ -12,12 +12,20 @@ import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class KeyMacroClient implements ClientModInitializer {
 	public static final String MOD_ID = "keymacro";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Key Macro");
 
 	private static KeyMapping triggerKey;
 	private static KeyMapping settingsKey;
+
+	/** The run in progress: steps left to do, and ticks to wait before the next one. */
+	private static List<String> running = null;
+	private static int next = 0;
+	private static int wait = 0;
 
 	@Override
 	public void onInitializeClient() {
@@ -36,26 +44,56 @@ public class KeyMacroClient implements ClientModInitializer {
 		while (settingsKey.consumeClick()) {
 			if (mc.screen == null) mc.setScreen(new KeyMacroScreen(null));
 		}
+
+		if (mc.player == null) {
+			running = null;
+		} else if (running != null) {
+			if (wait > 0) wait--;
+			if (wait == 0) runSteps(mc);
+		}
+
 		while (triggerKey.consumeClick()) {
-			runMacro(mc);
+			if (running == null && mc.player != null && mc.screen == null && mc.getOverlay() == null) {
+				running = new ArrayList<>(KeyMacroConfig.INSTANCE.steps);
+				next = 0;
+				wait = 0;
+				runSteps(mc);
+			}
 		}
 	}
 
-	/**
-	 * Presses each step's key and lets vanilla act on it before the next one, all inside the same
-	 * client tick, so the order is kept (e.g. X = swap slot, left click = attack, 2 = swap back).
-	 * Attacking sends the selected-slot packet first, so the server sees slot X, attack, then slot 2.
-	 */
-	private static void runMacro(Minecraft mc) {
-		if (mc.player == null || mc.screen != null || mc.getOverlay() != null) return;
-		for (String step : KeyMacroConfig.INSTANCE.steps) {
-			press(mc, KeyMacroConfig.key(step));
+	/** Does steps until it has to wait (delay > 0) or the list is done. */
+	private static void runSteps(Minecraft mc) {
+		while (running != null && wait == 0) {
+			if (next >= running.size()) {
+				running = null;
+				return;
+			}
+			doStep(mc, running.get(next++));
+			if (next >= running.size()) {
+				running = null;
+				return;
+			}
+			wait = KeyMacroConfig.INSTANCE.delayTicks;
 		}
 	}
 
-	private static void press(Minecraft mc, InputConstants.Key key) {
-		if (key == InputConstants.UNKNOWN || mc.player == null || mc.screen != null) return;
-		KeyMapping.click(key);
-		((MinecraftInvoker) mc).keymacro$handleKeybinds();
+	private static void doStep(Minecraft mc, String step) {
+		if (mc.player == null || mc.screen != null) return;
+		MinecraftInvoker invoker = (MinecraftInvoker) mc;
+		int slot = KeyMacroConfig.slotOf(step);
+		if (slot >= 0) {
+			// Select the hotbar slot directly, no matter what keys the hotbar is bound to.
+			mc.player.getInventory().setSelectedSlot(slot);
+		} else if ("attack".equals(step)) {
+			invoker.keymacro$startAttack();
+		} else if ("use".equals(step)) {
+			invoker.keymacro$startUseItem();
+		} else {
+			InputConstants.Key key = KeyMacroConfig.key(step);
+			if (key == InputConstants.UNKNOWN) return;
+			KeyMapping.click(key);
+			invoker.keymacro$handleKeybinds();
+		}
 	}
 }

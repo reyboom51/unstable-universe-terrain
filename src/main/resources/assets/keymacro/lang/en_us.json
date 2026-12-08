@@ -1,11 +1,17 @@
 {
 	"key.category.keymacro.keymacro": "Key Macro",
-	"key.keymacro.trigger": "Run macro (all steps in one tick)",
+	"key.keymacro.trigger": "Run macro",
 	"key.keymacro.settings": "Key Macro settings",
 	"keymacro.settings.title": "Key Macro Settings",
 	"keymacro.settings.step": "Step %s: %s",
 	"keymacro.settings.add": "+ Add step",
-	"keymacro.settings.reset": "Reset (X, attack, 2)",
-	"keymacro.settings.listening": "> press a key or mouse button <",
-	"keymacro.settings.help": "Steps run top to bottom in one tick. Click a step, then press a key or mouse button."
+	"keymacro.settings.reset": "Reset to default",
+	"keymacro.settings.delay": "Delay between steps: %s tick(s)",
+	"keymacro.settings.listening": "> press 1-9, a mouse button or a key <",
+	"keymacro.settings.help1": "Click a step, then: 1-9 = hotbar slot, left click = attack,",
+	"keymacro.settings.help2": "right click = use item, any other key = that key. Esc cancels.",
+	"keymacro.step.slot": "Hotbar slot %s",
+	"keymacro.step.attack": "Attack (left click)",
+	"keymacro.step.use": "Use item (right click)",
+	"keymacro.step.key": "Press %s"
 }

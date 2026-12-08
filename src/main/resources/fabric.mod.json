@@ -3,7 +3,7 @@
 	"id": "keymacro",
 	"version": "${version}",
 	"name": "Key Macro",
-	"description": "Press one keybind (default `) and it presses a list of keys for you in order, all in the same tick. Default is an attribute swap: X, left click (attack), 2. Change the steps in the settings screen (Mod Menu or the Key Macro settings keybind).",
+	"description": "Press one keybind (default `) and it runs a list of steps for you in order: select a hotbar slot, attack, use, or press a key. Default: slot 9, attack, slot 2, one tick apart. Change the steps and delay in the settings screen (Mod Menu or the Key Macro settings keybind).",
 	"authors": ["Rey"],
 	"license": "MIT",
 	"icon": "assets/keymacro/icon.png",
