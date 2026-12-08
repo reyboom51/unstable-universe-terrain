@@ -1,0 +1,1619 @@
+Compiled from "MultiPlayerGameMode.java"
+public class net.minecraft.client.multiplayer.MultiPlayerGameMode {
+  private static final org.slf4j.Logger LOGGER;
+
+  private final net.minecraft.client.Minecraft minecraft;
+
+  private final net.minecraft.client.multiplayer.ClientPacketListener connection;
+
+  private net.minecraft.core.BlockPos destroyBlockPos;
+
+  private net.minecraft.world.item.ItemStack destroyingItem;
+
+  private float destroyProgress;
+
+  private float destroyTicks;
+
+  private int destroyDelay;
+
+  private boolean isDestroying;
+
+  private net.minecraft.world.level.GameType localPlayerMode;
+
+  private net.minecraft.world.level.GameType previousLocalPlayerMode;
+
+  private int carriedIndex;
+
+  public net.minecraft.client.multiplayer.MultiPlayerGameMode(net.minecraft.client.Minecraft, net.minecraft.client.multiplayer.ClientPacketListener);
+    Code:
+         0: aload_0
+         1: invokespecial #71                 // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: new           #73                 // class net/minecraft/core/BlockPos
+         8: dup
+         9: iconst_m1
+        10: iconst_m1
+        11: iconst_m1
+        12: invokespecial #76                 // Method net/minecraft/core/BlockPos."<init>":(III)V
+        15: putfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+        18: aload_0
+        19: getstatic     #83                 // Field net/minecraft/world/item/ItemStack.EMPTY:Lnet/minecraft/world/item/ItemStack;
+        22: putfield      #85                 // Field destroyingItem:Lnet/minecraft/world/item/ItemStack;
+        25: aload_0
+        26: getstatic     #90                 // Field net/minecraft/world/level/GameType.DEFAULT_MODE:Lnet/minecraft/world/level/GameType;
+        29: putfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        32: aload_0
+        33: aload_1
+        34: putfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        37: aload_0
+        38: aload_2
+        39: putfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        42: return
+
+  public void adjustPlayer(net.minecraft.world.entity.player.Player);
+    Code:
+         0: aload_0
+         1: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         4: aload_1
+         5: invokevirtual #107                // Method net/minecraft/world/entity/player/Player.getAbilities:()Lnet/minecraft/world/entity/player/Abilities;
+         8: invokevirtual #111                // Method net/minecraft/world/level/GameType.updatePlayerAbilities:(Lnet/minecraft/world/entity/player/Abilities;)V
+        11: return
+
+  public void setLocalMode(net.minecraft.world.level.GameType, net.minecraft.world.level.GameType);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: putfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         5: aload_0
+         6: aload_2
+         7: putfield      #118                // Field previousLocalPlayerMode:Lnet/minecraft/world/level/GameType;
+        10: aload_0
+        11: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        14: aload_0
+        15: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        18: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        21: invokevirtual #126                // Method net/minecraft/client/player/LocalPlayer.getAbilities:()Lnet/minecraft/world/entity/player/Abilities;
+        24: invokevirtual #111                // Method net/minecraft/world/level/GameType.updatePlayerAbilities:(Lnet/minecraft/world/entity/player/Abilities;)V
+        27: return
+
+  public void setLocalMode(net.minecraft.world.level.GameType);
+    Code:
+         0: aload_1
+         1: aload_0
+         2: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         5: if_acmpeq     16
+         8: aload_0
+         9: aload_0
+        10: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        13: putfield      #118                // Field previousLocalPlayerMode:Lnet/minecraft/world/level/GameType;
+        16: aload_0
+        17: aload_1
+        18: putfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        21: aload_0
+        22: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        25: aload_0
+        26: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        29: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        32: invokevirtual #126                // Method net/minecraft/client/player/LocalPlayer.getAbilities:()Lnet/minecraft/world/entity/player/Abilities;
+        35: invokevirtual #111                // Method net/minecraft/world/level/GameType.updatePlayerAbilities:(Lnet/minecraft/world/entity/player/Abilities;)V
+        38: return
+
+  public boolean canHurtPlayer();
+    Code:
+         0: aload_0
+         1: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         4: invokevirtual #132                // Method net/minecraft/world/level/GameType.isSurvival:()Z
+         7: ireturn
+
+  public boolean destroyBlock(net.minecraft.core.BlockPos);
+    Code:
+         0: aload_0
+         1: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         4: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+         7: aload_0
+         8: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        11: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        14: aload_1
+        15: aload_0
+        16: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        19: invokevirtual #143                // Method net/minecraft/client/player/LocalPlayer.blockActionRestricted:(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/GameType;)Z
+        22: ifeq          27
+        25: iconst_0
+        26: ireturn
+        27: aload_0
+        28: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        31: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        34: astore_2
+        35: aload_2
+        36: aload_1
+        37: invokevirtual #149                // Method net/minecraft/world/level/Level.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+        40: astore_3
+        41: aload_0
+        42: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        45: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        48: invokevirtual #153                // Method net/minecraft/client/player/LocalPlayer.getMainHandItem:()Lnet/minecraft/world/item/ItemStack;
+        51: aload_3
+        52: aload_2
+        53: aload_1
+        54: aload_0
+        55: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        58: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        61: invokevirtual #157                // Method net/minecraft/world/item/ItemStack.canDestroyBlock:(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)Z
+        64: ifne          69
+        67: iconst_0
+        68: ireturn
+        69: aload_3
+        70: invokevirtual #165                // Method net/minecraft/world/level/block/state/BlockState.getBlock:()Lnet/minecraft/world/level/block/Block;
+        73: astore        4
+        75: aload         4
+        77: instanceof    #167                // class net/minecraft/world/level/block/GameMasterBlock
+        80: ifeq          98
+        83: aload_0
+        84: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        87: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        90: invokevirtual #170                // Method net/minecraft/client/player/LocalPlayer.canUseGameMasterBlocks:()Z
+        93: ifne          98
+        96: iconst_0
+        97: ireturn
+        98: aload_3
+        99: invokevirtual #175                // Method net/minecraft/world/level/block/state/BlockState.isAir:()Z
+       102: ifeq          107
+       105: iconst_0
+       106: ireturn
+       107: aload         4
+       109: aload_2
+       110: aload_1
+       111: aload_3
+       112: aload_0
+       113: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       116: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+       119: invokevirtual #179                // Method net/minecraft/world/level/block/Block.playerWillDestroy:(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/level/block/state/BlockState;
+       122: pop
+       123: aload_2
+       124: aload_1
+       125: invokevirtual #183                // Method net/minecraft/world/level/Level.getFluidState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;
+       128: astore        5
+       130: aload_2
+       131: aload_1
+       132: aload         5
+       134: invokevirtual #189                // Method net/minecraft/world/level/material/FluidState.createLegacyBlock:()Lnet/minecraft/world/level/block/state/BlockState;
+       137: bipush        11
+       139: invokevirtual #193                // Method net/minecraft/world/level/Level.setBlock:(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z
+       142: istore        6
+       144: iload         6
+       146: ifeq          157
+       149: aload         4
+       151: aload_2
+       152: aload_1
+       153: aload_3
+       154: invokevirtual #197                // Method net/minecraft/world/level/block/Block.destroy:(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V
+       157: getstatic     #202                // Field net/minecraft/SharedConstants.DEBUG_BLOCK_BREAK:Z
+       160: ifeq          193
+       163: getstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+       166: ldc           #206                // String client broke {} {} -> {}
+       168: iconst_3
+       169: anewarray     #4                  // class java/lang/Object
+       172: dup
+       173: iconst_0
+       174: aload_1
+       175: aastore
+       176: dup
+       177: iconst_1
+       178: aload_3
+       179: aastore
+       180: dup
+       181: iconst_2
+       182: aload_2
+       183: aload_1
+       184: invokevirtual #149                // Method net/minecraft/world/level/Level.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+       187: aastore
+       188: invokeinterface #212,  3          // InterfaceMethod org/slf4j/Logger.error:(Ljava/lang/String;[Ljava/lang/Object;)V
+       193: iload         6
+       195: ireturn
+
+  public boolean startDestroyBlock(net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+    Code:
+         0: aload_0
+         1: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         4: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+         7: aload_0
+         8: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        11: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        14: aload_1
+        15: aload_0
+        16: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        19: invokevirtual #143                // Method net/minecraft/client/player/LocalPlayer.blockActionRestricted:(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/GameType;)Z
+        22: ifeq          27
+        25: iconst_0
+        26: ireturn
+        27: aload_0
+        28: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        31: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        34: invokevirtual #227                // Method net/minecraft/client/multiplayer/ClientLevel.getWorldBorder:()Lnet/minecraft/world/level/border/WorldBorder;
+        37: aload_1
+        38: invokevirtual #232                // Method net/minecraft/world/level/border/WorldBorder.isWithinBounds:(Lnet/minecraft/core/BlockPos;)Z
+        41: ifne          46
+        44: iconst_0
+        45: ireturn
+        46: aload_0
+        47: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        50: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        53: invokevirtual #126                // Method net/minecraft/client/player/LocalPlayer.getAbilities:()Lnet/minecraft/world/entity/player/Abilities;
+        56: getfield      #237                // Field net/minecraft/world/entity/player/Abilities.instabuild:Z
+        59: ifeq          139
+        62: aload_0
+        63: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        66: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        69: aload_1
+        70: invokevirtual #238                // Method net/minecraft/client/multiplayer/ClientLevel.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+        73: astore_3
+        74: aload_0
+        75: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        78: invokevirtual #242                // Method net/minecraft/client/Minecraft.getTutorial:()Lnet/minecraft/client/tutorial/Tutorial;
+        81: aload_0
+        82: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        85: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        88: aload_1
+        89: aload_3
+        90: fconst_1
+        91: invokevirtual #248                // Method net/minecraft/client/tutorial/Tutorial.onDestroyBlock:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;F)V
+        94: getstatic     #202                // Field net/minecraft/SharedConstants.DEBUG_BLOCK_BREAK:Z
+        97: ifeq          112
+       100: getstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+       103: ldc           #250                // String Creative start {} {}
+       105: aload_1
+       106: aload_3
+       107: invokeinterface #254,  4          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+       112: aload_0
+       113: aload_0
+       114: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       117: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       120: aload_0
+       121: aload_1
+       122: aload_2
+       123: invokedynamic #272,  0            // InvokeDynamic #0:predict:(Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;
+       128: invokevirtual #276                // Method startPrediction:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;)V
+       131: aload_0
+       132: iconst_5
+       133: putfield      #278                // Field destroyDelay:I
+       136: goto          283
+       139: aload_0
+       140: getfield      #280                // Field isDestroying:Z
+       143: ifeq          154
+       146: aload_0
+       147: aload_1
+       148: invokevirtual #283                // Method sameDestroyTarget:(Lnet/minecraft/core/BlockPos;)Z
+       151: ifne          283
+       154: aload_0
+       155: getfield      #280                // Field isDestroying:Z
+       158: ifeq          212
+       161: getstatic     #202                // Field net/minecraft/SharedConstants.DEBUG_BLOCK_BREAK:Z
+       164: ifeq          190
+       167: getstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+       170: ldc_w         #285                // String Abort old break {} {}
+       173: aload_1
+       174: aload_0
+       175: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       178: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       181: aload_1
+       182: invokevirtual #238                // Method net/minecraft/client/multiplayer/ClientLevel.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+       185: invokeinterface #254,  4          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+       190: aload_0
+       191: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+       194: new           #13                 // class net/minecraft/network/protocol/game/ServerboundPlayerActionPacket
+       197: dup
+       198: getstatic     #289                // Field net/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action.ABORT_DESTROY_BLOCK:Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;
+       201: aload_0
+       202: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+       205: aload_2
+       206: invokespecial #292                // Method net/minecraft/network/protocol/game/ServerboundPlayerActionPacket."<init>":(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)V
+       209: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+       212: aload_0
+       213: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       216: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       219: aload_1
+       220: invokevirtual #238                // Method net/minecraft/client/multiplayer/ClientLevel.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+       223: astore_3
+       224: aload_0
+       225: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       228: invokevirtual #242                // Method net/minecraft/client/Minecraft.getTutorial:()Lnet/minecraft/client/tutorial/Tutorial;
+       231: aload_0
+       232: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       235: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       238: aload_1
+       239: aload_3
+       240: fconst_0
+       241: invokevirtual #248                // Method net/minecraft/client/tutorial/Tutorial.onDestroyBlock:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;F)V
+       244: getstatic     #202                // Field net/minecraft/SharedConstants.DEBUG_BLOCK_BREAK:Z
+       247: ifeq          263
+       250: getstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+       253: ldc_w         #300                // String Start break {} {}
+       256: aload_1
+       257: aload_3
+       258: invokeinterface #254,  4          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+       263: aload_0
+       264: aload_0
+       265: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       268: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       271: aload_0
+       272: aload_3
+       273: aload_1
+       274: aload_2
+       275: invokedynamic #308,  0            // InvokeDynamic #1:predict:(Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;
+       280: invokevirtual #276                // Method startPrediction:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;)V
+       283: iconst_1
+       284: ireturn
+
+  public void stopDestroyBlock();
+    Code:
+         0: aload_0
+         1: getfield      #280                // Field isDestroying:Z
+         4: ifeq          138
+         7: aload_0
+         8: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        11: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        14: aload_0
+        15: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+        18: invokevirtual #238                // Method net/minecraft/client/multiplayer/ClientLevel.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+        21: astore_1
+        22: aload_0
+        23: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        26: invokevirtual #242                // Method net/minecraft/client/Minecraft.getTutorial:()Lnet/minecraft/client/tutorial/Tutorial;
+        29: aload_0
+        30: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        33: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        36: aload_0
+        37: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+        40: aload_1
+        41: ldc_w         #311                // float -1.0f
+        44: invokevirtual #248                // Method net/minecraft/client/tutorial/Tutorial.onDestroyBlock:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;F)V
+        47: getstatic     #202                // Field net/minecraft/SharedConstants.DEBUG_BLOCK_BREAK:Z
+        50: ifeq          69
+        53: getstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+        56: ldc_w         #313                // String Stop dest {} {}
+        59: aload_0
+        60: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+        63: aload_1
+        64: invokeinterface #254,  4          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+        69: aload_0
+        70: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        73: new           #13                 // class net/minecraft/network/protocol/game/ServerboundPlayerActionPacket
+        76: dup
+        77: getstatic     #289                // Field net/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action.ABORT_DESTROY_BLOCK:Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;
+        80: aload_0
+        81: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+        84: getstatic     #318                // Field net/minecraft/core/Direction.DOWN:Lnet/minecraft/core/Direction;
+        87: invokespecial #292                // Method net/minecraft/network/protocol/game/ServerboundPlayerActionPacket."<init>":(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)V
+        90: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        93: aload_0
+        94: iconst_0
+        95: putfield      #280                // Field isDestroying:Z
+        98: aload_0
+        99: fconst_0
+       100: putfield      #320                // Field destroyProgress:F
+       103: aload_0
+       104: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       107: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       110: aload_0
+       111: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       114: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+       117: invokevirtual #324                // Method net/minecraft/client/player/LocalPlayer.getId:()I
+       120: aload_0
+       121: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+       124: iconst_m1
+       125: invokevirtual #328                // Method net/minecraft/client/multiplayer/ClientLevel.destroyBlockProgress:(ILnet/minecraft/core/BlockPos;I)V
+       128: aload_0
+       129: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       132: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+       135: invokevirtual #331                // Method net/minecraft/client/player/LocalPlayer.resetAttackStrengthTicker:()V
+       138: return
+
+  public boolean continueDestroyBlock(net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+    Code:
+         0: aload_0
+         1: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+         4: aload_0
+         5: getfield      #278                // Field destroyDelay:I
+         8: ifle          23
+        11: aload_0
+        12: dup
+        13: getfield      #278                // Field destroyDelay:I
+        16: iconst_1
+        17: isub
+        18: putfield      #278                // Field destroyDelay:I
+        21: iconst_1
+        22: ireturn
+        23: aload_0
+        24: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        27: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        30: invokevirtual #126                // Method net/minecraft/client/player/LocalPlayer.getAbilities:()Lnet/minecraft/world/entity/player/Abilities;
+        33: getfield      #237                // Field net/minecraft/world/entity/player/Abilities.instabuild:Z
+        36: ifeq          133
+        39: aload_0
+        40: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        43: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        46: invokevirtual #227                // Method net/minecraft/client/multiplayer/ClientLevel.getWorldBorder:()Lnet/minecraft/world/level/border/WorldBorder;
+        49: aload_1
+        50: invokevirtual #232                // Method net/minecraft/world/level/border/WorldBorder.isWithinBounds:(Lnet/minecraft/core/BlockPos;)Z
+        53: ifeq          133
+        56: aload_0
+        57: iconst_5
+        58: putfield      #278                // Field destroyDelay:I
+        61: aload_0
+        62: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        65: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        68: aload_1
+        69: invokevirtual #238                // Method net/minecraft/client/multiplayer/ClientLevel.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+        72: astore_3
+        73: aload_0
+        74: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        77: invokevirtual #242                // Method net/minecraft/client/Minecraft.getTutorial:()Lnet/minecraft/client/tutorial/Tutorial;
+        80: aload_0
+        81: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        84: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        87: aload_1
+        88: aload_3
+        89: fconst_1
+        90: invokevirtual #248                // Method net/minecraft/client/tutorial/Tutorial.onDestroyBlock:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;F)V
+        93: getstatic     #202                // Field net/minecraft/SharedConstants.DEBUG_BLOCK_BREAK:Z
+        96: ifeq          112
+        99: getstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+       102: ldc_w         #337                // String Creative cont {} {}
+       105: aload_1
+       106: aload_3
+       107: invokeinterface #254,  4          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+       112: aload_0
+       113: aload_0
+       114: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       117: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       120: aload_0
+       121: aload_1
+       122: aload_2
+       123: invokedynamic #342,  0            // InvokeDynamic #2:predict:(Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;
+       128: invokevirtual #276                // Method startPrediction:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;)V
+       131: iconst_1
+       132: ireturn
+       133: aload_0
+       134: aload_1
+       135: invokevirtual #283                // Method sameDestroyTarget:(Lnet/minecraft/core/BlockPos;)Z
+       138: ifeq          403
+       141: aload_0
+       142: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       145: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       148: aload_1
+       149: invokevirtual #238                // Method net/minecraft/client/multiplayer/ClientLevel.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+       152: astore_3
+       153: aload_3
+       154: invokevirtual #175                // Method net/minecraft/world/level/block/state/BlockState.isAir:()Z
+       157: ifeq          167
+       160: aload_0
+       161: iconst_0
+       162: putfield      #280                // Field isDestroying:Z
+       165: iconst_0
+       166: ireturn
+       167: aload_0
+       168: dup
+       169: getfield      #320                // Field destroyProgress:F
+       172: aload_3
+       173: aload_0
+       174: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       177: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+       180: aload_0
+       181: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       184: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+       187: invokevirtual #345                // Method net/minecraft/client/player/LocalPlayer.level:()Lnet/minecraft/world/level/Level;
+       190: aload_1
+       191: invokevirtual #349                // Method net/minecraft/world/level/block/state/BlockState.getDestroyProgress:(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F
+       194: fadd
+       195: putfield      #320                // Field destroyProgress:F
+       198: aload_0
+       199: getfield      #351                // Field destroyTicks:F
+       202: ldc_w         #352                // float 4.0f
+       205: frem
+       206: fconst_0
+       207: fcmpl
+       208: ifne          267
+       211: aload_3
+       212: invokevirtual #356                // Method net/minecraft/world/level/block/state/BlockState.getSoundType:()Lnet/minecraft/world/level/block/SoundType;
+       215: astore        4
+       217: aload_0
+       218: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       221: invokevirtual #360                // Method net/minecraft/client/Minecraft.getSoundManager:()Lnet/minecraft/client/sounds/SoundManager;
+       224: new           #362                // class net/minecraft/client/resources/sounds/SimpleSoundInstance
+       227: dup
+       228: aload         4
+       230: invokevirtual #368                // Method net/minecraft/world/level/block/SoundType.getHitSound:()Lnet/minecraft/sounds/SoundEvent;
+       233: getstatic     #374                // Field net/minecraft/sounds/SoundSource.BLOCKS:Lnet/minecraft/sounds/SoundSource;
+       236: aload         4
+       238: invokevirtual #378                // Method net/minecraft/world/level/block/SoundType.getVolume:()F
+       241: fconst_1
+       242: fadd
+       243: ldc_w         #379                // float 8.0f
+       246: fdiv
+       247: aload         4
+       249: invokevirtual #382                // Method net/minecraft/world/level/block/SoundType.getPitch:()F
+       252: ldc_w         #383                // float 0.5f
+       255: fmul
+       256: invokestatic  #389                // InterfaceMethod net/minecraft/client/resources/sounds/SoundInstance.createUnseededRandom:()Lnet/minecraft/util/RandomSource;
+       259: aload_1
+       260: invokespecial #392                // Method net/minecraft/client/resources/sounds/SimpleSoundInstance."<init>":(Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FFLnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;)V
+       263: invokevirtual #398                // Method net/minecraft/client/sounds/SoundManager.play:(Lnet/minecraft/client/resources/sounds/SoundInstance;)Lnet/minecraft/client/sounds/SoundEngine$PlayResult;
+       266: pop
+       267: aload_0
+       268: dup
+       269: getfield      #351                // Field destroyTicks:F
+       272: fconst_1
+       273: fadd
+       274: putfield      #351                // Field destroyTicks:F
+       277: aload_0
+       278: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       281: invokevirtual #242                // Method net/minecraft/client/Minecraft.getTutorial:()Lnet/minecraft/client/tutorial/Tutorial;
+       284: aload_0
+       285: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       288: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       291: aload_1
+       292: aload_3
+       293: aload_0
+       294: getfield      #320                // Field destroyProgress:F
+       297: fconst_0
+       298: fconst_1
+       299: invokestatic  #404                // Method net/minecraft/util/Mth.clamp:(FFF)F
+       302: invokevirtual #248                // Method net/minecraft/client/tutorial/Tutorial.onDestroyBlock:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;F)V
+       305: aload_0
+       306: getfield      #320                // Field destroyProgress:F
+       309: fconst_1
+       310: fcmpl
+       311: iflt          372
+       314: aload_0
+       315: iconst_0
+       316: putfield      #280                // Field isDestroying:Z
+       319: getstatic     #202                // Field net/minecraft/SharedConstants.DEBUG_BLOCK_BREAK:Z
+       322: ifeq          338
+       325: getstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+       328: ldc_w         #406                // String Finished breaking {} {}
+       331: aload_1
+       332: aload_3
+       333: invokeinterface #254,  4          // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+       338: aload_0
+       339: aload_0
+       340: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       343: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       346: aload_0
+       347: aload_1
+       348: aload_2
+       349: invokedynamic #411,  0            // InvokeDynamic #3:predict:(Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;
+       354: invokevirtual #276                // Method startPrediction:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;)V
+       357: aload_0
+       358: fconst_0
+       359: putfield      #320                // Field destroyProgress:F
+       362: aload_0
+       363: fconst_0
+       364: putfield      #351                // Field destroyTicks:F
+       367: aload_0
+       368: iconst_5
+       369: putfield      #278                // Field destroyDelay:I
+       372: aload_0
+       373: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       376: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       379: aload_0
+       380: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       383: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+       386: invokevirtual #324                // Method net/minecraft/client/player/LocalPlayer.getId:()I
+       389: aload_0
+       390: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+       393: aload_0
+       394: invokevirtual #414                // Method getDestroyStage:()I
+       397: invokevirtual #328                // Method net/minecraft/client/multiplayer/ClientLevel.destroyBlockProgress:(ILnet/minecraft/core/BlockPos;I)V
+       400: goto          410
+       403: aload_0
+       404: aload_1
+       405: aload_2
+       406: invokevirtual #416                // Method startDestroyBlock:(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)Z
+       409: ireturn
+       410: iconst_1
+       411: ireturn
+
+  private void startPrediction(net.minecraft.client.multiplayer.ClientLevel, net.minecraft.client.multiplayer.prediction.PredictiveAction);
+    Code:
+         0: aload_1
+         1: invokevirtual #426                // Method net/minecraft/client/multiplayer/ClientLevel.getBlockStatePredictionHandler:()Lnet/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler;
+         4: invokevirtual #431                // Method net/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler.startPredicting:()Lnet/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler;
+         7: astore_3
+         8: aload_3
+         9: invokevirtual #434                // Method net/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler.currentSequence:()I
+        12: istore        4
+        14: aload_2
+        15: iload         4
+        17: invokeinterface #438,  2          // InterfaceMethod net/minecraft/client/multiplayer/prediction/PredictiveAction.predict:(I)Lnet/minecraft/network/protocol/Packet;
+        22: astore        5
+        24: aload_0
+        25: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        28: aload         5
+        30: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        33: aload_3
+        34: ifnull        69
+        37: aload_3
+        38: invokevirtual #441                // Method net/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler.close:()V
+        41: goto          69
+        44: astore        4
+        46: aload_3
+        47: ifnull        66
+        50: aload_3
+        51: invokevirtual #441                // Method net/minecraft/client/multiplayer/prediction/BlockStatePredictionHandler.close:()V
+        54: goto          66
+        57: astore        5
+        59: aload         4
+        61: aload         5
+        63: invokevirtual #445                // Method java/lang/Throwable.addSuppressed:(Ljava/lang/Throwable;)V
+        66: aload         4
+        68: athrow
+        69: return
+      Exception table:
+         from    to  target type
+             8    33    44   Class java/lang/Throwable
+            50    54    57   Class java/lang/Throwable
+
+  public void tick();
+    Code:
+         0: aload_0
+         1: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+         4: aload_0
+         5: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         8: invokevirtual #457                // Method net/minecraft/client/multiplayer/ClientPacketListener.getConnection:()Lnet/minecraft/network/Connection;
+        11: invokevirtual #462                // Method net/minecraft/network/Connection.isConnected:()Z
+        14: ifeq          30
+        17: aload_0
+        18: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        21: invokevirtual #457                // Method net/minecraft/client/multiplayer/ClientPacketListener.getConnection:()Lnet/minecraft/network/Connection;
+        24: invokevirtual #464                // Method net/minecraft/network/Connection.tick:()V
+        27: goto          40
+        30: aload_0
+        31: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        34: invokevirtual #457                // Method net/minecraft/client/multiplayer/ClientPacketListener.getConnection:()Lnet/minecraft/network/Connection;
+        37: invokevirtual #467                // Method net/minecraft/network/Connection.handleDisconnection:()V
+        40: return
+
+  private boolean sameDestroyTarget(net.minecraft.core.BlockPos);
+    Code:
+         0: aload_0
+         1: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         4: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+         7: invokevirtual #153                // Method net/minecraft/client/player/LocalPlayer.getMainHandItem:()Lnet/minecraft/world/item/ItemStack;
+        10: astore_2
+        11: aload_1
+        12: aload_0
+        13: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+        16: invokevirtual #471                // Method net/minecraft/core/BlockPos.equals:(Ljava/lang/Object;)Z
+        19: ifeq          37
+        22: aload_2
+        23: aload_0
+        24: getfield      #85                 // Field destroyingItem:Lnet/minecraft/world/item/ItemStack;
+        27: invokestatic  #475                // Method net/minecraft/world/item/ItemStack.isSameItemSameComponents:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z
+        30: ifeq          37
+        33: iconst_1
+        34: goto          38
+        37: iconst_0
+        38: ireturn
+
+  private void ensureHasSentCarriedItem();
+    Code:
+         0: aload_0
+         1: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         4: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+         7: invokevirtual #480                // Method net/minecraft/client/player/LocalPlayer.getInventory:()Lnet/minecraft/world/entity/player/Inventory;
+        10: invokevirtual #485                // Method net/minecraft/world/entity/player/Inventory.getSelectedSlot:()I
+        13: istore_1
+        14: iload_1
+        15: aload_0
+        16: getfield      #487                // Field carriedIndex:I
+        19: if_icmpeq     45
+        22: aload_0
+        23: iload_1
+        24: putfield      #487                // Field carriedIndex:I
+        27: aload_0
+        28: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        31: new           #489                // class net/minecraft/network/protocol/game/ServerboundSetCarriedItemPacket
+        34: dup
+        35: aload_0
+        36: getfield      #487                // Field carriedIndex:I
+        39: invokespecial #492                // Method net/minecraft/network/protocol/game/ServerboundSetCarriedItemPacket."<init>":(I)V
+        42: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        45: return
+
+  public net.minecraft.world.InteractionResult useItemOn(net.minecraft.client.player.LocalPlayer, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult);
+    Code:
+         0: aload_0
+         1: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+         4: aload_0
+         5: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         8: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        11: invokevirtual #227                // Method net/minecraft/client/multiplayer/ClientLevel.getWorldBorder:()Lnet/minecraft/world/level/border/WorldBorder;
+        14: aload_3
+        15: invokevirtual #503                // Method net/minecraft/world/phys/BlockHitResult.getBlockPos:()Lnet/minecraft/core/BlockPos;
+        18: invokevirtual #232                // Method net/minecraft/world/level/border/WorldBorder.isWithinBounds:(Lnet/minecraft/core/BlockPos;)Z
+        21: ifne          28
+        24: getstatic     #507                // Field net/minecraft/world/InteractionResult.FAIL:Lnet/minecraft/world/InteractionResult$Fail;
+        27: areturn
+        28: new           #509                // class org/apache/commons/lang3/mutable/MutableObject
+        31: dup
+        32: invokespecial #510                // Method org/apache/commons/lang3/mutable/MutableObject."<init>":()V
+        35: astore        4
+        37: aload_0
+        38: aload_0
+        39: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        42: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        45: aload_0
+        46: aload         4
+        48: aload_1
+        49: aload_2
+        50: aload_3
+        51: invokedynamic #518,  0            // InvokeDynamic #4:predict:(Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;Lorg/apache/commons/lang3/mutable/MutableObject;Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;
+        56: invokevirtual #276                // Method startPrediction:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;)V
+        59: aload         4
+        61: invokevirtual #522                // Method org/apache/commons/lang3/mutable/MutableObject.get:()Ljava/lang/Object;
+        64: checkcast     #23                 // class net/minecraft/world/InteractionResult
+        67: areturn
+
+  private net.minecraft.world.InteractionResult performUseItemOn(net.minecraft.client.player.LocalPlayer, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult);
+    Code:
+         0: aload_3
+         1: invokevirtual #503                // Method net/minecraft/world/phys/BlockHitResult.getBlockPos:()Lnet/minecraft/core/BlockPos;
+         4: astore        4
+         6: aload_1
+         7: aload_2
+         8: invokevirtual #532                // Method net/minecraft/client/player/LocalPlayer.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+        11: astore        5
+        13: aload_0
+        14: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        17: getstatic     #535                // Field net/minecraft/world/level/GameType.SPECTATOR:Lnet/minecraft/world/level/GameType;
+        20: if_acmpne     27
+        23: getstatic     #539                // Field net/minecraft/world/InteractionResult.CONSUME:Lnet/minecraft/world/InteractionResult$Success;
+        26: areturn
+        27: aload_1
+        28: invokevirtual #153                // Method net/minecraft/client/player/LocalPlayer.getMainHandItem:()Lnet/minecraft/world/item/ItemStack;
+        31: invokevirtual #542                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        34: ifeq          47
+        37: aload_1
+        38: invokevirtual #545                // Method net/minecraft/client/player/LocalPlayer.getOffhandItem:()Lnet/minecraft/world/item/ItemStack;
+        41: invokevirtual #542                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        44: ifne          51
+        47: iconst_1
+        48: goto          52
+        51: iconst_0
+        52: istore        6
+        54: aload_1
+        55: invokevirtual #548                // Method net/minecraft/client/player/LocalPlayer.isSecondaryUseActive:()Z
+        58: ifeq          70
+        61: iload         6
+        63: ifeq          70
+        66: iconst_1
+        67: goto          71
+        70: iconst_0
+        71: istore        7
+        73: iload         7
+        75: ifne          193
+        78: aload_0
+        79: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        82: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        85: aload         4
+        87: invokevirtual #238                // Method net/minecraft/client/multiplayer/ClientLevel.getBlockState:(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;
+        90: astore        8
+        92: aload_0
+        93: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        96: aload         8
+        98: invokevirtual #165                // Method net/minecraft/world/level/block/state/BlockState.getBlock:()Lnet/minecraft/world/level/block/Block;
+       101: invokevirtual #552                // Method net/minecraft/world/level/block/Block.requiredFeatures:()Lnet/minecraft/world/flag/FeatureFlagSet;
+       104: invokevirtual #556                // Method net/minecraft/client/multiplayer/ClientPacketListener.isFeatureEnabled:(Lnet/minecraft/world/flag/FeatureFlagSet;)Z
+       107: ifne          114
+       110: getstatic     #507                // Field net/minecraft/world/InteractionResult.FAIL:Lnet/minecraft/world/InteractionResult$Fail;
+       113: areturn
+       114: aload         8
+       116: aload_1
+       117: aload_2
+       118: invokevirtual #532                // Method net/minecraft/client/player/LocalPlayer.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+       121: aload_0
+       122: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       125: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       128: aload_1
+       129: aload_2
+       130: aload_3
+       131: invokevirtual #561                // Method net/minecraft/world/level/block/state/BlockState.useItemOn:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;
+       134: astore        9
+       136: aload         9
+       138: invokeinterface #564,  1          // InterfaceMethod net/minecraft/world/InteractionResult.consumesAction:()Z
+       143: ifeq          149
+       146: aload         9
+       148: areturn
+       149: aload         9
+       151: instanceof    #29                 // class net/minecraft/world/InteractionResult$TryEmptyHandInteraction
+       154: ifeq          193
+       157: aload_2
+       158: getstatic     #567                // Field net/minecraft/world/InteractionHand.MAIN_HAND:Lnet/minecraft/world/InteractionHand;
+       161: if_acmpne     193
+       164: aload         8
+       166: aload_0
+       167: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       170: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       173: aload_1
+       174: aload_3
+       175: invokevirtual #571                // Method net/minecraft/world/level/block/state/BlockState.useWithoutItem:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;
+       178: astore        10
+       180: aload         10
+       182: invokeinterface #564,  1          // InterfaceMethod net/minecraft/world/InteractionResult.consumesAction:()Z
+       187: ifeq          193
+       190: aload         10
+       192: areturn
+       193: aload         5
+       195: invokevirtual #542                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+       198: ifne          213
+       201: aload_1
+       202: invokevirtual #575                // Method net/minecraft/client/player/LocalPlayer.getCooldowns:()Lnet/minecraft/world/item/ItemCooldowns;
+       205: aload         5
+       207: invokevirtual #581                // Method net/minecraft/world/item/ItemCooldowns.isOnCooldown:(Lnet/minecraft/world/item/ItemStack;)Z
+       210: ifeq          217
+       213: getstatic     #585                // Field net/minecraft/world/InteractionResult.PASS:Lnet/minecraft/world/InteractionResult$Pass;
+       216: areturn
+       217: new           #587                // class net/minecraft/world/item/context/UseOnContext
+       220: dup
+       221: aload_1
+       222: aload_2
+       223: aload_3
+       224: invokespecial #590                // Method net/minecraft/world/item/context/UseOnContext."<init>":(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)V
+       227: astore        9
+       229: aload_1
+       230: invokevirtual #593                // Method net/minecraft/client/player/LocalPlayer.hasInfiniteMaterials:()Z
+       233: ifeq          262
+       236: aload         5
+       238: invokevirtual #596                // Method net/minecraft/world/item/ItemStack.getCount:()I
+       241: istore        10
+       243: aload         5
+       245: aload         9
+       247: invokevirtual #600                // Method net/minecraft/world/item/ItemStack.useOn:(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;
+       250: astore        8
+       252: aload         5
+       254: iload         10
+       256: invokevirtual #603                // Method net/minecraft/world/item/ItemStack.setCount:(I)V
+       259: goto          271
+       262: aload         5
+       264: aload         9
+       266: invokevirtual #600                // Method net/minecraft/world/item/ItemStack.useOn:(Lnet/minecraft/world/item/context/UseOnContext;)Lnet/minecraft/world/InteractionResult;
+       269: astore        8
+       271: aload         8
+       273: areturn
+
+  public net.minecraft.world.InteractionResult useItem(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+    Code:
+         0: aload_0
+         1: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         4: getstatic     #535                // Field net/minecraft/world/level/GameType.SPECTATOR:Lnet/minecraft/world/level/GameType;
+         7: if_acmpne     14
+        10: getstatic     #585                // Field net/minecraft/world/InteractionResult.PASS:Lnet/minecraft/world/InteractionResult$Pass;
+        13: areturn
+        14: aload_0
+        15: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+        18: new           #509                // class org/apache/commons/lang3/mutable/MutableObject
+        21: dup
+        22: invokespecial #510                // Method org/apache/commons/lang3/mutable/MutableObject."<init>":()V
+        25: astore_3
+        26: aload_0
+        27: aload_0
+        28: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        31: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        34: aload_0
+        35: aload_2
+        36: aload_1
+        37: aload_3
+        38: invokedynamic #620,  0            // InvokeDynamic #5:predict:(Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;)Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;
+        43: invokevirtual #276                // Method startPrediction:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/prediction/PredictiveAction;)V
+        46: aload_3
+        47: invokevirtual #522                // Method org/apache/commons/lang3/mutable/MutableObject.get:()Ljava/lang/Object;
+        50: checkcast     #23                 // class net/minecraft/world/InteractionResult
+        53: areturn
+
+  public net.minecraft.client.player.LocalPlayer createPlayer(net.minecraft.client.multiplayer.ClientLevel, net.minecraft.stats.StatsCounter, net.minecraft.client.ClientRecipeBook);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: aload_2
+         3: aload_3
+         4: getstatic     #629                // Field net/minecraft/world/entity/player/Input.EMPTY:Lnet/minecraft/world/entity/player/Input;
+         7: iconst_0
+         8: invokevirtual #632                // Method createPlayer:(Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/stats/StatsCounter;Lnet/minecraft/client/ClientRecipeBook;Lnet/minecraft/world/entity/player/Input;Z)Lnet/minecraft/client/player/LocalPlayer;
+        11: areturn
+
+  public net.minecraft.client.player.LocalPlayer createPlayer(net.minecraft.client.multiplayer.ClientLevel, net.minecraft.stats.StatsCounter, net.minecraft.client.ClientRecipeBook, net.minecraft.world.entity.player.Input, boolean);
+    Code:
+         0: new           #125                // class net/minecraft/client/player/LocalPlayer
+         3: dup
+         4: aload_0
+         5: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         8: aload_1
+         9: aload_0
+        10: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        13: aload_2
+        14: aload_3
+        15: aload         4
+        17: iload         5
+        19: invokespecial #638                // Method net/minecraft/client/player/LocalPlayer."<init>":(Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/multiplayer/ClientPacketListener;Lnet/minecraft/stats/StatsCounter;Lnet/minecraft/client/ClientRecipeBook;Lnet/minecraft/world/entity/player/Input;Z)V
+        22: areturn
+
+  public void attack(net.minecraft.world.entity.player.Player, net.minecraft.world.entity.Entity);
+    Code:
+         0: aload_0
+         1: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+         4: aload_0
+         5: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         8: aload_2
+         9: aload_1
+        10: invokevirtual #644                // Method net/minecraft/world/entity/player/Player.isShiftKeyDown:()Z
+        13: invokestatic  #650                // Method net/minecraft/network/protocol/game/ServerboundInteractPacket.createAttackPacket:(Lnet/minecraft/world/entity/Entity;Z)Lnet/minecraft/network/protocol/game/ServerboundInteractPacket;
+        16: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        19: aload_0
+        20: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        23: getstatic     #535                // Field net/minecraft/world/level/GameType.SPECTATOR:Lnet/minecraft/world/level/GameType;
+        26: if_acmpeq     38
+        29: aload_1
+        30: aload_2
+        31: invokevirtual #653                // Method net/minecraft/world/entity/player/Player.attack:(Lnet/minecraft/world/entity/Entity;)V
+        34: aload_1
+        35: invokevirtual #654                // Method net/minecraft/world/entity/player/Player.resetAttackStrengthTicker:()V
+        38: return
+
+  public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player, net.minecraft.world.entity.Entity, net.minecraft.world.InteractionHand);
+    Code:
+         0: aload_0
+         1: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+         4: aload_0
+         5: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         8: aload_2
+         9: aload_1
+        10: invokevirtual #644                // Method net/minecraft/world/entity/player/Player.isShiftKeyDown:()Z
+        13: aload_3
+        14: invokestatic  #661                // Method net/minecraft/network/protocol/game/ServerboundInteractPacket.createInteractionPacket:(Lnet/minecraft/world/entity/Entity;ZLnet/minecraft/world/InteractionHand;)Lnet/minecraft/network/protocol/game/ServerboundInteractPacket;
+        17: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        20: aload_0
+        21: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        24: getstatic     #535                // Field net/minecraft/world/level/GameType.SPECTATOR:Lnet/minecraft/world/level/GameType;
+        27: if_acmpne     34
+        30: getstatic     #585                // Field net/minecraft/world/InteractionResult.PASS:Lnet/minecraft/world/InteractionResult$Pass;
+        33: areturn
+        34: aload_1
+        35: aload_2
+        36: aload_3
+        37: invokevirtual #667                // Method net/minecraft/world/entity/player/Player.interactOn:(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;
+        40: areturn
+
+  public net.minecraft.world.InteractionResult interactAt(net.minecraft.world.entity.player.Player, net.minecraft.world.entity.Entity, net.minecraft.world.phys.EntityHitResult, net.minecraft.world.InteractionHand);
+    Code:
+         0: aload_0
+         1: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+         4: aload_3
+         5: invokevirtual #676                // Method net/minecraft/world/phys/EntityHitResult.getLocation:()Lnet/minecraft/world/phys/Vec3;
+         8: aload_2
+         9: invokevirtual #680                // Method net/minecraft/world/entity/Entity.getX:()D
+        12: aload_2
+        13: invokevirtual #683                // Method net/minecraft/world/entity/Entity.getY:()D
+        16: aload_2
+        17: invokevirtual #686                // Method net/minecraft/world/entity/Entity.getZ:()D
+        20: invokevirtual #692                // Method net/minecraft/world/phys/Vec3.subtract:(DDD)Lnet/minecraft/world/phys/Vec3;
+        23: astore        5
+        25: aload_0
+        26: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        29: aload_2
+        30: aload_1
+        31: invokevirtual #644                // Method net/minecraft/world/entity/player/Player.isShiftKeyDown:()Z
+        34: aload         4
+        36: aload         5
+        38: invokestatic  #695                // Method net/minecraft/network/protocol/game/ServerboundInteractPacket.createInteractionPacket:(Lnet/minecraft/world/entity/Entity;ZLnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/network/protocol/game/ServerboundInteractPacket;
+        41: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        44: aload_0
+        45: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+        48: getstatic     #535                // Field net/minecraft/world/level/GameType.SPECTATOR:Lnet/minecraft/world/level/GameType;
+        51: if_acmpne     58
+        54: getstatic     #585                // Field net/minecraft/world/InteractionResult.PASS:Lnet/minecraft/world/InteractionResult$Pass;
+        57: areturn
+        58: aload_2
+        59: aload_1
+        60: aload         5
+        62: aload         4
+        64: invokevirtual #698                // Method net/minecraft/world/entity/Entity.interactAt:(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;
+        67: areturn
+
+  public void handleInventoryMouseClick(int, int, int, net.minecraft.world.inventory.ClickType, net.minecraft.world.entity.player.Player);
+    Code:
+         0: aload         5
+         2: getfield      #710                // Field net/minecraft/world/entity/player/Player.containerMenu:Lnet/minecraft/world/inventory/AbstractContainerMenu;
+         5: astore        6
+         7: iload_1
+         8: aload         6
+        10: getfield      #715                // Field net/minecraft/world/inventory/AbstractContainerMenu.containerId:I
+        13: if_icmpeq     40
+        16: getstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+        19: ldc_w         #717                // String Ignoring click in mismatching container. Click in {}, player has {}.
+        22: iload_1
+        23: invokestatic  #723                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+        26: aload         6
+        28: getfield      #715                // Field net/minecraft/world/inventory/AbstractContainerMenu.containerId:I
+        31: invokestatic  #723                // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;
+        34: invokeinterface #726,  4          // InterfaceMethod org/slf4j/Logger.warn:(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
+        39: return
+        40: aload         6
+        42: getfield      #730                // Field net/minecraft/world/inventory/AbstractContainerMenu.slots:Lnet/minecraft/core/NonNullList;
+        45: astore        7
+        47: aload         7
+        49: invokevirtual #735                // Method net/minecraft/core/NonNullList.size:()I
+        52: istore        8
+        54: iload         8
+        56: invokestatic  #741                // Method com/google/common/collect/Lists.newArrayListWithCapacity:(I)Ljava/util/ArrayList;
+        59: astore        9
+        61: aload         7
+        63: invokevirtual #745                // Method net/minecraft/core/NonNullList.iterator:()Ljava/util/Iterator;
+        66: astore        10
+        68: aload         10
+        70: invokeinterface #754,  1          // InterfaceMethod java/util/Iterator.hasNext:()Z
+        75: ifeq          109
+        78: aload         10
+        80: invokeinterface #757,  1          // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;
+        85: checkcast     #759                // class net/minecraft/world/inventory/Slot
+        88: astore        11
+        90: aload         9
+        92: aload         11
+        94: invokevirtual #762                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+        97: invokevirtual #765                // Method net/minecraft/world/item/ItemStack.copy:()Lnet/minecraft/world/item/ItemStack;
+       100: invokeinterface #770,  2          // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+       105: pop
+       106: goto          68
+       109: aload         6
+       111: iload_2
+       112: iload_3
+       113: aload         4
+       115: aload         5
+       117: invokevirtual #774                // Method net/minecraft/world/inventory/AbstractContainerMenu.clicked:(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V
+       120: new           #776                // class it/unimi/dsi/fastutil/ints/Int2ObjectOpenHashMap
+       123: dup
+       124: invokespecial #777                // Method it/unimi/dsi/fastutil/ints/Int2ObjectOpenHashMap."<init>":()V
+       127: astore        10
+       129: iconst_0
+       130: istore        11
+       132: iload         11
+       134: iload         8
+       136: if_icmpge     206
+       139: aload         9
+       141: iload         11
+       143: invokeinterface #780,  2          // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+       148: checkcast     #80                 // class net/minecraft/world/item/ItemStack
+       151: astore        12
+       153: aload         7
+       155: iload         11
+       157: invokevirtual #781                // Method net/minecraft/core/NonNullList.get:(I)Ljava/lang/Object;
+       160: checkcast     #759                // class net/minecraft/world/inventory/Slot
+       163: invokevirtual #762                // Method net/minecraft/world/inventory/Slot.getItem:()Lnet/minecraft/world/item/ItemStack;
+       166: astore        13
+       168: aload         12
+       170: aload         13
+       172: invokestatic  #784                // Method net/minecraft/world/item/ItemStack.matches:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z
+       175: ifne          200
+       178: aload         10
+       180: iload         11
+       182: aload         13
+       184: aload_0
+       185: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+       188: invokevirtual #788                // Method net/minecraft/client/multiplayer/ClientPacketListener.decoratedHashOpsGenenerator:()Lnet/minecraft/network/HashedPatchMap$HashGenerator;
+       191: invokestatic  #794                // InterfaceMethod net/minecraft/network/HashedStack.create:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/network/HashedPatchMap$HashGenerator;)Lnet/minecraft/network/HashedStack;
+       194: invokeinterface #800,  3          // InterfaceMethod it/unimi/dsi/fastutil/ints/Int2ObjectMap.put:(ILjava/lang/Object;)Ljava/lang/Object;
+       199: pop
+       200: iinc          11, 1
+       203: goto          132
+       206: aload         6
+       208: invokevirtual #803                // Method net/minecraft/world/inventory/AbstractContainerMenu.getCarried:()Lnet/minecraft/world/item/ItemStack;
+       211: aload_0
+       212: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+       215: invokevirtual #788                // Method net/minecraft/client/multiplayer/ClientPacketListener.decoratedHashOpsGenenerator:()Lnet/minecraft/network/HashedPatchMap$HashGenerator;
+       218: invokestatic  #794                // InterfaceMethod net/minecraft/network/HashedStack.create:(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/network/HashedPatchMap$HashGenerator;)Lnet/minecraft/network/HashedStack;
+       221: astore        11
+       223: aload_0
+       224: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+       227: new           #805                // class net/minecraft/network/protocol/game/ServerboundContainerClickPacket
+       230: dup
+       231: iload_1
+       232: aload         6
+       234: invokevirtual #808                // Method net/minecraft/world/inventory/AbstractContainerMenu.getStateId:()I
+       237: iload_2
+       238: i2l
+       239: invokestatic  #814                // Method com/google/common/primitives/Shorts.checkedCast:(J)S
+       242: iload_3
+       243: i2l
+       244: invokestatic  #819                // Method com/google/common/primitives/SignedBytes.checkedCast:(J)B
+       247: aload         4
+       249: aload         10
+       251: aload         11
+       253: invokespecial #822                // Method net/minecraft/network/protocol/game/ServerboundContainerClickPacket."<init>":(IISBLnet/minecraft/world/inventory/ClickType;Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;Lnet/minecraft/network/HashedStack;)V
+       256: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+       259: return
+
+  public void handlePlaceRecipe(int, net.minecraft.world.item.crafting.display.RecipeDisplayId, boolean);
+    Code:
+         0: aload_0
+         1: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         4: new           #844                // class net/minecraft/network/protocol/game/ServerboundPlaceRecipePacket
+         7: dup
+         8: iload_1
+         9: aload_2
+        10: iload_3
+        11: invokespecial #846                // Method net/minecraft/network/protocol/game/ServerboundPlaceRecipePacket."<init>":(ILnet/minecraft/world/item/crafting/display/RecipeDisplayId;Z)V
+        14: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        17: return
+
+  public void handleInventoryButtonClick(int, int);
+    Code:
+         0: aload_0
+         1: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         4: new           #851                // class net/minecraft/network/protocol/game/ServerboundContainerButtonClickPacket
+         7: dup
+         8: iload_1
+         9: iload_2
+        10: invokespecial #853                // Method net/minecraft/network/protocol/game/ServerboundContainerButtonClickPacket."<init>":(II)V
+        13: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        16: return
+
+  public void handleCreativeModeItemAdd(net.minecraft.world.item.ItemStack, int);
+    Code:
+         0: aload_0
+         1: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         4: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+         7: invokevirtual #593                // Method net/minecraft/client/player/LocalPlayer.hasInfiniteMaterials:()Z
+        10: ifeq          46
+        13: aload_0
+        14: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        17: aload_1
+        18: invokevirtual #858                // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+        21: invokevirtual #861                // Method net/minecraft/world/item/Item.requiredFeatures:()Lnet/minecraft/world/flag/FeatureFlagSet;
+        24: invokevirtual #556                // Method net/minecraft/client/multiplayer/ClientPacketListener.isFeatureEnabled:(Lnet/minecraft/world/flag/FeatureFlagSet;)Z
+        27: ifeq          46
+        30: aload_0
+        31: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        34: new           #863                // class net/minecraft/network/protocol/game/ServerboundSetCreativeModeSlotPacket
+        37: dup
+        38: iload_2
+        39: aload_1
+        40: invokespecial #866                // Method net/minecraft/network/protocol/game/ServerboundSetCreativeModeSlotPacket."<init>":(ILnet/minecraft/world/item/ItemStack;)V
+        43: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        46: return
+
+  public void handleCreativeModeItemDrop(net.minecraft.world.item.ItemStack);
+    Code:
+         0: aload_0
+         1: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         4: getfield      #872                // Field net/minecraft/client/Minecraft.screen:Lnet/minecraft/client/gui/screens/Screen;
+         7: instanceof    #874                // class net/minecraft/client/gui/screens/inventory/AbstractContainerScreen
+        10: ifeq          30
+        13: aload_0
+        14: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        17: getfield      #872                // Field net/minecraft/client/Minecraft.screen:Lnet/minecraft/client/gui/screens/Screen;
+        20: instanceof    #876                // class net/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen
+        23: ifne          30
+        26: iconst_1
+        27: goto          31
+        30: iconst_0
+        31: istore_2
+        32: aload_0
+        33: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        36: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        39: invokevirtual #593                // Method net/minecraft/client/player/LocalPlayer.hasInfiniteMaterials:()Z
+        42: ifeq          102
+        45: iload_2
+        46: ifne          102
+        49: aload_1
+        50: invokevirtual #542                // Method net/minecraft/world/item/ItemStack.isEmpty:()Z
+        53: ifne          102
+        56: aload_0
+        57: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        60: aload_1
+        61: invokevirtual #858                // Method net/minecraft/world/item/ItemStack.getItem:()Lnet/minecraft/world/item/Item;
+        64: invokevirtual #861                // Method net/minecraft/world/item/Item.requiredFeatures:()Lnet/minecraft/world/flag/FeatureFlagSet;
+        67: invokevirtual #556                // Method net/minecraft/client/multiplayer/ClientPacketListener.isFeatureEnabled:(Lnet/minecraft/world/flag/FeatureFlagSet;)Z
+        70: ifeq          102
+        73: aload_0
+        74: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+        77: new           #863                // class net/minecraft/network/protocol/game/ServerboundSetCreativeModeSlotPacket
+        80: dup
+        81: iconst_m1
+        82: aload_1
+        83: invokespecial #866                // Method net/minecraft/network/protocol/game/ServerboundSetCreativeModeSlotPacket."<init>":(ILnet/minecraft/world/item/ItemStack;)V
+        86: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        89: aload_0
+        90: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        93: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        96: invokevirtual #880                // Method net/minecraft/client/player/LocalPlayer.getDropSpamThrottler:()Lnet/minecraft/util/TickThrottler;
+        99: invokevirtual #885                // Method net/minecraft/util/TickThrottler.increment:()V
+       102: return
+
+  public void releaseUsingItem(net.minecraft.world.entity.player.Player);
+    Code:
+         0: aload_0
+         1: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+         4: aload_0
+         5: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         8: new           #13                 // class net/minecraft/network/protocol/game/ServerboundPlayerActionPacket
+        11: dup
+        12: getstatic     #889                // Field net/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action.RELEASE_USE_ITEM:Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;
+        15: getstatic     #892                // Field net/minecraft/core/BlockPos.ZERO:Lnet/minecraft/core/BlockPos;
+        18: getstatic     #318                // Field net/minecraft/core/Direction.DOWN:Lnet/minecraft/core/Direction;
+        21: invokespecial #292                // Method net/minecraft/network/protocol/game/ServerboundPlayerActionPacket."<init>":(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)V
+        24: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        27: aload_1
+        28: invokevirtual #894                // Method net/minecraft/world/entity/player/Player.releaseUsingItem:()V
+        31: return
+
+  public void piercingAttack(net.minecraft.world.item.component.PiercingWeapon);
+    Code:
+         0: aload_0
+         1: invokevirtual #335                // Method ensureHasSentCarriedItem:()V
+         4: aload_0
+         5: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         8: new           #13                 // class net/minecraft/network/protocol/game/ServerboundPlayerActionPacket
+        11: dup
+        12: getstatic     #900                // Field net/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action.STAB:Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;
+        15: getstatic     #892                // Field net/minecraft/core/BlockPos.ZERO:Lnet/minecraft/core/BlockPos;
+        18: getstatic     #318                // Field net/minecraft/core/Direction.DOWN:Lnet/minecraft/core/Direction;
+        21: invokespecial #292                // Method net/minecraft/network/protocol/game/ServerboundPlayerActionPacket."<init>":(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;)V
+        24: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        27: aload_0
+        28: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        31: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        34: invokevirtual #903                // Method net/minecraft/client/player/LocalPlayer.onAttack:()V
+        37: aload_0
+        38: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        41: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        44: invokevirtual #906                // Method net/minecraft/client/player/LocalPlayer.lungeForwardMaybe:()V
+        47: aload_1
+        48: aload_0
+        49: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        52: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        55: invokevirtual #911                // Method net/minecraft/world/item/component/PiercingWeapon.makeSound:(Lnet/minecraft/world/entity/Entity;)V
+        58: return
+
+  public boolean hasExperience();
+    Code:
+         0: aload_0
+         1: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         4: invokevirtual #132                // Method net/minecraft/world/level/GameType.isSurvival:()Z
+         7: ireturn
+
+  public boolean hasMissTime();
+    Code:
+         0: aload_0
+         1: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         4: invokevirtual #917                // Method net/minecraft/world/level/GameType.isCreative:()Z
+         7: ifne          14
+        10: iconst_1
+        11: goto          15
+        14: iconst_0
+        15: ireturn
+
+  public boolean isServerControlledInventory();
+    Code:
+         0: aload_0
+         1: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+         4: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+         7: invokevirtual #921                // Method net/minecraft/client/player/LocalPlayer.isPassenger:()Z
+        10: ifeq          33
+        13: aload_0
+        14: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        17: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        20: invokevirtual #925                // Method net/minecraft/client/player/LocalPlayer.getVehicle:()Lnet/minecraft/world/entity/Entity;
+        23: instanceof    #927                // class net/minecraft/world/entity/HasCustomInventoryScreen
+        26: ifeq          33
+        29: iconst_1
+        30: goto          34
+        33: iconst_0
+        34: ireturn
+
+  public boolean isSpectator();
+    Code:
+         0: aload_0
+         1: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         4: getstatic     #535                // Field net/minecraft/world/level/GameType.SPECTATOR:Lnet/minecraft/world/level/GameType;
+         7: if_acmpne     14
+        10: iconst_1
+        11: goto          15
+        14: iconst_0
+        15: ireturn
+
+  public net.minecraft.world.level.GameType getPreviousPlayerMode();
+    Code:
+         0: aload_0
+         1: getfield      #118                // Field previousLocalPlayerMode:Lnet/minecraft/world/level/GameType;
+         4: areturn
+
+  public net.minecraft.world.level.GameType getPlayerMode();
+    Code:
+         0: aload_0
+         1: getfield      #92                 // Field localPlayerMode:Lnet/minecraft/world/level/GameType;
+         4: areturn
+
+  public boolean isDestroying();
+    Code:
+         0: aload_0
+         1: getfield      #280                // Field isDestroying:Z
+         4: ireturn
+
+  public int getDestroyStage();
+    Code:
+         0: aload_0
+         1: getfield      #320                // Field destroyProgress:F
+         4: fconst_0
+         5: fcmpl
+         6: ifle          21
+         9: aload_0
+        10: getfield      #320                // Field destroyProgress:F
+        13: ldc_w         #932                // float 10.0f
+        16: fmul
+        17: f2i
+        18: goto          22
+        21: iconst_m1
+        22: ireturn
+
+  public void handlePickItemFromBlock(net.minecraft.core.BlockPos, boolean);
+    Code:
+         0: aload_0
+         1: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         4: new           #936                // class net/minecraft/network/protocol/game/ServerboundPickItemFromBlockPacket
+         7: dup
+         8: aload_1
+         9: iload_2
+        10: invokespecial #938                // Method net/minecraft/network/protocol/game/ServerboundPickItemFromBlockPacket."<init>":(Lnet/minecraft/core/BlockPos;Z)V
+        13: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        16: return
+
+  public void handlePickItemFromEntity(net.minecraft.world.entity.Entity, boolean);
+    Code:
+         0: aload_0
+         1: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         4: new           #942                // class net/minecraft/network/protocol/game/ServerboundPickItemFromEntityPacket
+         7: dup
+         8: aload_1
+         9: invokevirtual #943                // Method net/minecraft/world/entity/Entity.getId:()I
+        12: iload_2
+        13: invokespecial #946                // Method net/minecraft/network/protocol/game/ServerboundPickItemFromEntityPacket."<init>":(IZ)V
+        16: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        19: return
+
+  public void handleSlotStateChanged(int, int, boolean);
+    Code:
+         0: aload_0
+         1: getfield      #96                 // Field connection:Lnet/minecraft/client/multiplayer/ClientPacketListener;
+         4: new           #950                // class net/minecraft/network/protocol/game/ServerboundContainerSlotStateChangedPacket
+         7: dup
+         8: iload_1
+         9: iload_2
+        10: iload_3
+        11: invokespecial #952                // Method net/minecraft/network/protocol/game/ServerboundContainerSlotStateChangedPacket."<init>":(IIZ)V
+        14: invokevirtual #298                // Method net/minecraft/client/multiplayer/ClientPacketListener.send:(Lnet/minecraft/network/protocol/Packet;)V
+        17: return
+
+  private net.minecraft.network.protocol.Packet method_41929(net.minecraft.world.InteractionHand, net.minecraft.world.entity.player.Player, org.apache.commons.lang3.mutable.MutableObject, int);
+    Code:
+         0: new           #954                // class net/minecraft/network/protocol/game/ServerboundUseItemPacket
+         3: dup
+         4: aload_1
+         5: iload         4
+         7: aload_2
+         8: invokevirtual #957                // Method net/minecraft/world/entity/player/Player.getYRot:()F
+        11: aload_2
+        12: invokevirtual #960                // Method net/minecraft/world/entity/player/Player.getXRot:()F
+        15: invokespecial #963                // Method net/minecraft/network/protocol/game/ServerboundUseItemPacket."<init>":(Lnet/minecraft/world/InteractionHand;IFF)V
+        18: astore        5
+        20: aload_2
+        21: aload_1
+        22: invokevirtual #964                // Method net/minecraft/world/entity/player/Player.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+        25: astore        6
+        27: aload_2
+        28: invokevirtual #965                // Method net/minecraft/world/entity/player/Player.getCooldowns:()Lnet/minecraft/world/item/ItemCooldowns;
+        31: aload         6
+        33: invokevirtual #581                // Method net/minecraft/world/item/ItemCooldowns.isOnCooldown:(Lnet/minecraft/world/item/ItemStack;)Z
+        36: ifeq          49
+        39: aload_3
+        40: getstatic     #585                // Field net/minecraft/world/InteractionResult.PASS:Lnet/minecraft/world/InteractionResult$Pass;
+        43: invokevirtual #969                // Method org/apache/commons/lang3/mutable/MutableObject.setValue:(Ljava/lang/Object;)V
+        46: aload         5
+        48: areturn
+        49: aload         6
+        51: aload_0
+        52: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        55: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        58: aload_2
+        59: aload_1
+        60: invokevirtual #973                // Method net/minecraft/world/item/ItemStack.use:(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;
+        63: astore        7
+        65: aload         7
+        67: instanceof    #26                 // class net/minecraft/world/InteractionResult$Success
+        70: ifeq          103
+        73: aload         7
+        75: checkcast     #26                 // class net/minecraft/world/InteractionResult$Success
+        78: astore        9
+        80: aload         9
+        82: invokevirtual #976                // Method net/minecraft/world/InteractionResult$Success.heldItemTransformedTo:()Lnet/minecraft/world/item/ItemStack;
+        85: aload_2
+        86: aload_1
+        87: invokedynamic #986,  0            // InvokeDynamic #6:get:(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Ljava/util/function/Supplier;
+        92: invokestatic  #992                // Method java/util/Objects.requireNonNullElseGet:(Ljava/lang/Object;Ljava/util/function/Supplier;)Ljava/lang/Object;
+        95: checkcast     #80                 // class net/minecraft/world/item/ItemStack
+        98: astore        8
+       100: goto          110
+       103: aload_2
+       104: aload_1
+       105: invokevirtual #964                // Method net/minecraft/world/entity/player/Player.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+       108: astore        8
+       110: aload         8
+       112: aload         6
+       114: if_acmpeq     124
+       117: aload_2
+       118: aload_1
+       119: aload         8
+       121: invokevirtual #996                // Method net/minecraft/world/entity/player/Player.setItemInHand:(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V
+       124: aload_3
+       125: aload         7
+       127: invokevirtual #969                // Method org/apache/commons/lang3/mutable/MutableObject.setValue:(Ljava/lang/Object;)V
+       130: aload         5
+       132: areturn
+
+  private static net.minecraft.world.item.ItemStack method_62152(net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokevirtual #964                // Method net/minecraft/world/entity/player/Player.getItemInHand:(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;
+         5: areturn
+
+  private net.minecraft.network.protocol.Packet method_41933(org.apache.commons.lang3.mutable.MutableObject, net.minecraft.client.player.LocalPlayer, net.minecraft.world.InteractionHand, net.minecraft.world.phys.BlockHitResult, int);
+    Code:
+         0: aload_1
+         1: aload_0
+         2: aload_2
+         3: aload_3
+         4: aload         4
+         6: invokevirtual #1001               // Method performUseItemOn:(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;
+         9: invokevirtual #969                // Method org/apache/commons/lang3/mutable/MutableObject.setValue:(Ljava/lang/Object;)V
+        12: new           #1003               // class net/minecraft/network/protocol/game/ServerboundUseItemOnPacket
+        15: dup
+        16: aload_3
+        17: aload         4
+        19: iload         5
+        21: invokespecial #1006               // Method net/minecraft/network/protocol/game/ServerboundUseItemOnPacket."<init>":(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;I)V
+        24: areturn
+
+  private net.minecraft.network.protocol.Packet method_41932(net.minecraft.core.BlockPos, net.minecraft.core.Direction, int);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokevirtual #1008               // Method destroyBlock:(Lnet/minecraft/core/BlockPos;)Z
+         5: pop
+         6: new           #13                 // class net/minecraft/network/protocol/game/ServerboundPlayerActionPacket
+         9: dup
+        10: getstatic     #1011               // Field net/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action.STOP_DESTROY_BLOCK:Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;
+        13: aload_1
+        14: aload_2
+        15: iload_3
+        16: invokespecial #1014               // Method net/minecraft/network/protocol/game/ServerboundPlayerActionPacket."<init>":(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)V
+        19: areturn
+
+  private net.minecraft.network.protocol.Packet method_41935(net.minecraft.core.BlockPos, net.minecraft.core.Direction, int);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokevirtual #1008               // Method destroyBlock:(Lnet/minecraft/core/BlockPos;)Z
+         5: pop
+         6: new           #13                 // class net/minecraft/network/protocol/game/ServerboundPlayerActionPacket
+         9: dup
+        10: getstatic     #1017               // Field net/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action.START_DESTROY_BLOCK:Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;
+        13: aload_1
+        14: aload_2
+        15: iload_3
+        16: invokespecial #1014               // Method net/minecraft/network/protocol/game/ServerboundPlayerActionPacket."<init>":(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)V
+        19: areturn
+
+  private net.minecraft.network.protocol.Packet method_41930(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.core.Direction, int);
+    Code:
+         0: aload_1
+         1: invokevirtual #175                // Method net/minecraft/world/level/block/state/BlockState.isAir:()Z
+         4: ifne          11
+         7: iconst_1
+         8: goto          12
+        11: iconst_0
+        12: istore        5
+        14: iload         5
+        16: ifeq          47
+        19: aload_0
+        20: getfield      #320                // Field destroyProgress:F
+        23: fconst_0
+        24: fcmpl
+        25: ifne          47
+        28: aload_1
+        29: aload_0
+        30: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        33: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+        36: aload_2
+        37: aload_0
+        38: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        41: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        44: invokevirtual #1020               // Method net/minecraft/world/level/block/state/BlockState.attack:(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;)V
+        47: iload         5
+        49: ifeq          88
+        52: aload_1
+        53: aload_0
+        54: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        57: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        60: aload_0
+        61: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+        64: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+        67: invokevirtual #345                // Method net/minecraft/client/player/LocalPlayer.level:()Lnet/minecraft/world/level/Level;
+        70: aload_2
+        71: invokevirtual #349                // Method net/minecraft/world/level/block/state/BlockState.getDestroyProgress:(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F
+        74: fconst_1
+        75: fcmpl
+        76: iflt          88
+        79: aload_0
+        80: aload_2
+        81: invokevirtual #1008               // Method destroyBlock:(Lnet/minecraft/core/BlockPos;)Z
+        84: pop
+        85: goto          150
+        88: aload_0
+        89: iconst_1
+        90: putfield      #280                // Field isDestroying:Z
+        93: aload_0
+        94: aload_2
+        95: putfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+        98: aload_0
+        99: aload_0
+       100: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       103: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+       106: invokevirtual #153                // Method net/minecraft/client/player/LocalPlayer.getMainHandItem:()Lnet/minecraft/world/item/ItemStack;
+       109: putfield      #85                 // Field destroyingItem:Lnet/minecraft/world/item/ItemStack;
+       112: aload_0
+       113: fconst_0
+       114: putfield      #320                // Field destroyProgress:F
+       117: aload_0
+       118: fconst_0
+       119: putfield      #351                // Field destroyTicks:F
+       122: aload_0
+       123: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       126: getfield      #139                // Field net/minecraft/client/Minecraft.level:Lnet/minecraft/client/multiplayer/ClientLevel;
+       129: aload_0
+       130: getfield      #94                 // Field minecraft:Lnet/minecraft/client/Minecraft;
+       133: getfield      #123                // Field net/minecraft/client/Minecraft.player:Lnet/minecraft/client/player/LocalPlayer;
+       136: invokevirtual #324                // Method net/minecraft/client/player/LocalPlayer.getId:()I
+       139: aload_0
+       140: getfield      #78                 // Field destroyBlockPos:Lnet/minecraft/core/BlockPos;
+       143: aload_0
+       144: invokevirtual #414                // Method getDestroyStage:()I
+       147: invokevirtual #328                // Method net/minecraft/client/multiplayer/ClientLevel.destroyBlockProgress:(ILnet/minecraft/core/BlockPos;I)V
+       150: new           #13                 // class net/minecraft/network/protocol/game/ServerboundPlayerActionPacket
+       153: dup
+       154: getstatic     #1017               // Field net/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action.START_DESTROY_BLOCK:Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;
+       157: aload_2
+       158: aload_3
+       159: iload         4
+       161: invokespecial #1014               // Method net/minecraft/network/protocol/game/ServerboundPlayerActionPacket."<init>":(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)V
+       164: areturn
+
+  private net.minecraft.network.protocol.Packet method_41936(net.minecraft.core.BlockPos, net.minecraft.core.Direction, int);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokevirtual #1008               // Method destroyBlock:(Lnet/minecraft/core/BlockPos;)Z
+         5: pop
+         6: new           #13                 // class net/minecraft/network/protocol/game/ServerboundPlayerActionPacket
+         9: dup
+        10: getstatic     #1017               // Field net/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action.START_DESTROY_BLOCK:Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;
+        13: aload_1
+        14: aload_2
+        15: iload_3
+        16: invokespecial #1014               // Method net/minecraft/network/protocol/game/ServerboundPlayerActionPacket."<init>":(Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)V
+        19: areturn
+
+  static {};
+    Code:
+         0: invokestatic  #1027               // Method com/mojang/logging/LogUtils.getLogger:()Lorg/slf4j/Logger;
+         3: putstatic     #204                // Field LOGGER:Lorg/slf4j/Logger;
+         6: return
+}
