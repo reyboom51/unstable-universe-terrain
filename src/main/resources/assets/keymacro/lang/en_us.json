@@ -1,0 +1,10 @@
+{
+	"key.category.keymacro.keymacro": "Key Macro",
+	"key.keymacro.trigger": "Run macro (first key, then second key)",
+	"key.keymacro.settings": "Key Macro settings",
+	"keymacro.settings.title": "Key Macro Settings",
+	"keymacro.settings.first": "First key: %s",
+	"keymacro.settings.second": "Second key: %s",
+	"keymacro.settings.listening": "> press a key or mouse button <",
+	"keymacro.settings.help": "Click a button, then press the key to use. Esc cancels."
+}

@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "keymacro",
+	"version": "${version}",
+	"name": "Key Macro",
+	"description": "Press one keybind (default `) and it presses two other keys for you, first key then second key, in the same tick. Change the keys in the settings screen (Mod Menu or the Key Macro Settings keybind).",
+	"authors": ["Rey"],
+	"license": "MIT",
+	"icon": "assets/keymacro/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.keymacro.KeyMacroClient"],
+		"modmenu": ["dev.keymacro.ModMenuIntegration"]
+	},
+	"mixins": ["keymacro.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

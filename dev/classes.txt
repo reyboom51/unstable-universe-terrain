@@ -1,0 +1,6 @@
+net.minecraft.client.KeyMapping
+com.mojang.blaze3d.platform.InputConstants
+com.mojang.blaze3d.platform.InputConstants$Type
+net.minecraft.client.input.KeyEvent
+net.minecraft.client.input.MouseButtonEvent
+net.minecraft.client.gui.screens.Screen
