@@ -23,6 +23,11 @@ jobs:
         id: build
         continue-on-error: true
         run: ./gradlew build --stacktrace 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: build bots add-on
+        run: |
+          cd bots
+          chmod +x ./gradlew
+          ./gradlew build --stacktrace 2>&1 | tee ../bots-build.log; exit ${PIPESTATUS[0]}
       - name: server smoke test
         id: smoke
         if: steps.build.outcome == 'success'
@@ -50,7 +55,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out
-          cp build.log /tmp/out/ || true
+          cp build.log bots-build.log /tmp/out/ 2>/dev/null || true
           cp server.log smoke.log server-errors.log /tmp/out/ 2>/dev/null || true
           MC=""
           for j in $(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep -v sources); do
@@ -66,6 +71,7 @@ jobs:
           fi
           JAR=$(ls build/libs/*.jar 2>/dev/null | grep -v sources | head -1)
           [ -n "$JAR" ] && cp "$JAR" /tmp/out/
+          cp bots/build/libs/*[!s].jar /tmp/out/ 2>/dev/null || true
           cd /tmp/out
           git init -q -b out
           git add .
@@ -77,7 +83,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: unstable-universe-terrain
-          path: build/libs/*[!s].jar
+          path: |
+            build/libs/*[!s].jar
+            bots/build/libs/*[!s].jar
       - name: publish GitHub release
         if: github.ref == 'refs/heads/release'
         env:
