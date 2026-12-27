@@ -8,13 +8,23 @@ It controls [VexBot](https://modrinth.com/mod/vexbot) through VexBot's own comma
 
 Put these in your `mods` folder: Fabric API, VexBot (the Fabric 1.21.11 jar), Accurate Unstable Universe, and this mod's jar.
 
-## Set up a world (cheats on)
+Updating? Delete the old bots jar first.
 
-1. **Use a new world or a backup.** The withers blow up spawn, as in Season 2. To stop block damage run `/gamerule minecraft:mob_griefing false`; for no withers run `/unstablebots withers 0`.
-2. Stand at spawn and run `/unstablebots start`.
+## Commands (cheats on)
 
-That's it with AUU installed: the add-on asks AUU where its cities are, and `/auu` takes you to them. To move a group, stand somewhere and run `/unstablebots place <name>`, or give coordinates: `/unstablebots place <name> <x> <y> <z>`. Without AUU, place every group this way. `/unstablebots status` lists the names.
+- `/unstablebots enable mafia_city` turns a place on. Its bots stay until you disable it, however far away you go.
+- `/unstablebots disable mafia_city` turns it off. `/unstablebots disable` turns everything off.
+- `/unstablebots enable all` turns every place on. That is about 70 bots, so it may lag.
+- `/unstablebots status` lists the places and who is there.
+- `/unstable enable` and `/unstable disable` work too, and `mafiacity` is fine for `mafia_city`.
 
-Bots appear when you come within 128 blocks of a place and leave when you go. In Lakerek's temple, ring a bell to wake him.
+Places: `spawn`, `bandits`, `capital_city`, `farlands_civilization`, `city_of_gods`, `lakerek_temple`, `mist_civilization`, `mistral_cave`, `pirate_city`, `wraith_island`, `mafia_city`, `null_hq`, `law_hq`, `merchant_city`, `highwater_city`, `steampunk_city`, `northern_council`.
 
-Other commands: `/unstablebots status`, `stop`, `reload`. Names, gear, chat lines and counts are in `unstable-bots.json` in the world folder.
+The add-on asks AUU where its cities are, and `/auu` takes you to them. To move a place, stand somewhere and run `/unstablebots place <name>`, or give coordinates: `/unstablebots place <name> <x> <y> <z>`.
+
+## Good to know
+
+- Nobody attacks first. Hit someone and they fight back, and nearby guards of the same place help them.
+- Enabling `spawn` brings 3 withers, which blow it up. Run `/unstablebots withers 0` first if you don't want them, or `/gamerule minecraft:mob_griefing false` to stop the block damage.
+- Ring a bell near Lakerek to wake him, then hit him to fight.
+- Names, gear, chat lines and counts are in `unstable-bots.json` in the world folder. Run `/unstablebots reload` after editing it.

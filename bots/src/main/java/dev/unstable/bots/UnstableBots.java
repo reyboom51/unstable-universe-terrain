@@ -2,6 +2,7 @@ package dev.unstable.bots;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,8 @@ import java.util.Random;
 
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 
 import org.slf4j.Logger;
@@ -32,6 +35,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelResource;
@@ -42,7 +46,7 @@ import dev.unstable.bots.WorldPlan.Role;
 
 /**
  * Fills places in a world with the people who live there, by sending VexBot's own commands.
- * Bots only exist while a real player is near their place, so far-apart places cost nothing.
+ * A place's bots stay from /unstablebots enable until disable, and only fight people who hit them first.
  */
 public class UnstableBots implements ModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("unstablebots");
@@ -64,7 +68,8 @@ public class UnstableBots implements ModInitializer {
 
 	private final Random rng = new Random();
 	private final Map<String, Bot> bots = new LinkedHashMap<>();
-	private final Map<Group, Boolean> active = new LinkedHashMap<>();
+	/** Chunks we keep loaded while a far-away place is filling up. After that its bots keep it loaded themselves. */
+	private final Map<Group, List<ChunkPos>> held = new LinkedHashMap<>();
 	private WorldPlan plan = new WorldPlan();
 	private boolean planBroken;
 	private long nextWither;
@@ -75,29 +80,51 @@ public class UnstableBots implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(this::load);
 		ServerTickEvents.END_SERVER_TICK.register(this::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof ServerPlayer p) onDeath(p);
+			if (!(entity instanceof ServerPlayer p)) return;
+			onHit(p, source.getEntity());
+			onDeath(p);
 		});
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof ServerPlayer p) onHit(p, source.getEntity());
+		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> plan.groups.forEach(g -> release(server, g)));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (player instanceof ServerPlayer p && level.getBlockState(hit.getBlockPos()).is(Blocks.BELL)) wakeBoss(p);
 			return InteractionResult.PASS;
 		});
-		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
-				Commands.literal("unstablebots").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-						.then(Commands.literal("start").executes(this::start))
-						.then(Commands.literal("stop").executes(this::stop))
-						.then(Commands.literal("status").executes(this::status))
-						.then(Commands.literal("reload").executes(c -> {
-							clearAll(c.getSource().getServer());
-							load(c.getSource().getServer());
-							return planBroken ? fail(c, "unstable-bots.json has a mistake in it. See the log.") : ok(c, "Reloaded.");
-						}))
-						.then(Commands.literal("withers").then(Commands.argument("count", IntegerArgumentType.integer(0, 20))
-								.executes(this::withers)))
-						.then(Commands.literal("place").then(Commands.argument("place", StringArgumentType.word())
-								.suggests((c, b) -> SharedSuggestionProvider.suggest(plan.groups.stream().map(g -> g.id), b))
-								.executes(c -> place(c, BlockPos.containing(c.getSource().getPosition())))
-								.then(Commands.argument("pos", BlockPosArgument.blockPos())
-										.executes(c -> place(c, BlockPosArgument.getBlockPos(c, "pos"))))))));
+		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> {
+			dispatcher.register(root("unstablebots")
+					.then(Commands.literal("stop").executes(this::disableAll))
+					.then(Commands.literal("status").executes(this::status))
+					.then(Commands.literal("reload").executes(c -> {
+						clearAll(c.getSource().getServer());
+						load(c.getSource().getServer());
+						return planBroken ? fail(c, "unstable-bots.json has a mistake in it. See the log.") : ok(c, "Reloaded.");
+					}))
+					.then(Commands.literal("withers").then(Commands.argument("count", IntegerArgumentType.integer(0, 20))
+							.executes(this::withers)))
+					.then(Commands.literal("place").then(placeName()
+							.executes(c -> place(c, BlockPos.containing(c.getSource().getPosition())))
+							.then(Commands.argument("pos", BlockPosArgument.blockPos())
+									.executes(c -> place(c, BlockPosArgument.getBlockPos(c, "pos")))))));
+			// short form; joins the terrain mod's /unstable when that is installed too
+			dispatcher.register(root("unstable"));
+		});
+	}
+
+	private LiteralArgumentBuilder<CommandSourceStack> root(String name) {
+		return Commands.literal(name).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("enable")
+						.then(Commands.literal("all").executes(this::enableAll))
+						.then(placeName().executes(this::enable)))
+				.then(Commands.literal("disable").executes(this::disableAll)
+						.then(Commands.literal("all").executes(this::disableAll))
+						.then(placeName().executes(this::disable)));
+	}
+
+	private RequiredArgumentBuilder<CommandSourceStack, String> placeName() {
+		return Commands.argument("place", StringArgumentType.word())
+				.suggests((c, b) -> SharedSuggestionProvider.suggest(plan.groups.stream().map(g -> g.id), b));
 	}
 
 	// ---- saving ----
@@ -116,21 +143,20 @@ public class UnstableBots implements ModInitializer {
 			planBroken = true;
 		}
 		bots.clear();
-		active.clear();
+		held.clear();
 		nextWither = 0;
 		nextLine = 0;
 		for (Group g : plan.groups) {
 			for (Member m : g.members) bots.put(m.name, new Bot(g, m));
 		}
-		if (plan.enabled) findPlaces(server);
+		if (AuuPlaces.installed()) findPlaces(server);
 	}
 
 	/** Fills in every place AUU can tell us about. Places set by hand have no AUU name and stay as they are. */
-	private int findPlaces(MinecraftServer server) {
+	private void findPlaces(MinecraftServer server) {
 		AuuPlaces auu = AuuPlaces.open(server);
-		int found = 0;
 		for (Group g : plan.groups) {
-			if (g.auu == null || !AuuPlaces.installed()) continue;
+			if (g.auu == null) continue;
 			AuuPlaces.Spot s = null;
 			if (g.auu.startsWith("@")) {
 				String[] p = g.auu.substring(1).split(" ");
@@ -149,9 +175,7 @@ public class UnstableBots implements ModInitializer {
 			g.surface = s.surface();
 			g.dimension = "minecraft:overworld";
 			g.placed = true;
-			found++;
 		}
-		return found;
 	}
 
 	private boolean save(CommandContext<CommandSourceStack> c) {
@@ -193,27 +217,58 @@ public class UnstableBots implements ModInitializer {
 		g.placed = true;
 	}
 
-	private int start(CommandContext<CommandSourceStack> c) {
-		if (!hasVexBot(c.getSource().getServer())) return fail(c, "VexBot is not installed.");
-		Group spawn = plan.group("spawn");
-		if (spawn != null && !spawn.placed) moveTo(spawn, c.getSource(), BlockPos.containing(c.getSource().getPosition()));
-		plan.enabled = true;
-		int found = findPlaces(c.getSource().getServer());
-		if (!save(c)) return 0;
-		return ok(c, found > 0 ? "Bots are on. Found " + found + " places from AUU."
-				: "Bots are on. Go to each city and run /unstablebots place <name>.");
+	/** Why a place can't be turned on, or null when it can. */
+	private String problem(CommandContext<CommandSourceStack> c, Group g) {
+		if (!hasVexBot(c.getSource().getServer())) return "VexBot is not installed.";
+		if (g == null) return "Unknown place. Press Tab to see the names.";
+		if (g.placed) return null;
+		return g.auu != null && AuuPlaces.installed()
+				? "AUU has no " + g.id + " in this world. Turn it on in /auu > Settings > Builds, or stand somewhere and run /unstablebots place " + g.id + "."
+				: "I don't know where " + g.id + " is. Stand there and run /unstablebots place " + g.id + ".";
 	}
 
-	private int stop(CommandContext<CommandSourceStack> c) {
+	private int enable(CommandContext<CommandSourceStack> c) {
+		if (AuuPlaces.installed()) findPlaces(c.getSource().getServer()); // a build may have been switched on since
+		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		String problem = problem(c, g);
+		if (problem != null) return fail(c, problem);
+		g.on = true;
+		if (!save(c)) return 0;
+		return ok(c, g.id + " is on: " + g.members.size() + " bots are arriving at " + g.x + " " + g.y + " " + g.z
+				+ ". They stay until you run /unstablebots disable " + g.id + ".");
+	}
+
+	private int enableAll(CommandContext<CommandSourceStack> c) {
+		if (AuuPlaces.installed()) findPlaces(c.getSource().getServer());
+		int places = 0, people = 0;
+		for (Group g : plan.groups) {
+			if (problem(c, g) != null) continue;
+			g.on = true;
+			places++;
+			people += g.members.size();
+		}
+		if (places == 0) return fail(c, "No place is ready. Stand somewhere and run /unstablebots place <name>.");
+		return save(c) ? ok(c, places + " places are on, " + people + " bots in total. If the game lags, disable some.") : 0;
+	}
+
+	private int disable(CommandContext<CommandSourceStack> c) {
+		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		if (g == null) return fail(c, "Unknown place. Press Tab to see the names.");
+		clear(c.getSource().getServer(), g);
+		g.on = false;
+		return save(c) ? ok(c, g.id + " is off.") : 0;
+	}
+
+	private int disableAll(CommandContext<CommandSourceStack> c) {
 		clearAll(c.getSource().getServer());
-		plan.enabled = false;
-		return save(c) ? ok(c, "Bots are off.") : 0;
+		for (Group g : plan.groups) g.on = false;
+		return save(c) ? ok(c, "All bots are off.") : 0;
 	}
 
 	private int place(CommandContext<CommandSourceStack> c, BlockPos pos) {
 		Group g = plan.group(StringArgumentType.getString(c, "place"));
 		if (g == null) return fail(c, "Unknown place.");
-		deactivate(c.getSource().getServer(), g);
+		clear(c.getSource().getServer(), g);
 		moveTo(g, c.getSource(), pos);
 		g.auu = null;
 		return save(c) ? ok(c, g.id + " is now at " + g.x + " " + g.y + " " + g.z + ".") : 0;
@@ -229,10 +284,10 @@ public class UnstableBots implements ModInitializer {
 
 	private int status(CommandContext<CommandSourceStack> c) {
 		MinecraftServer server = c.getSource().getServer();
-		StringBuilder sb = new StringBuilder(plan.enabled ? "Bots are on." : "Bots are off.");
+		StringBuilder sb = new StringBuilder("Places:");
 		for (Group g : plan.groups) {
 			long online = g.members.stream().filter(m -> online(server, m.name) != null).count();
-			sb.append("\n ").append(g.id).append(": ").append(online).append("/").append(g.members.size());
+			sb.append("\n ").append(g.id).append(g.on ? " ON: " : " off: ").append(online).append("/").append(g.members.size());
 			sb.append(g.placed ? " at " + g.x + " " + g.y + " " + g.z : " not placed");
 		}
 		return ok(c, sb.toString());
@@ -263,24 +318,8 @@ public class UnstableBots implements ModInitializer {
 		return !bots.containsKey(p.getScoreboardName());
 	}
 
-	/** Closest real player to a point, or null when none is within range. */
-	private ServerPlayer nearestReal(ServerLevel level, double x, double y, double z, double range, boolean canFight) {
-		ServerPlayer nearest = null;
-		double best = range * range;
-		for (ServerPlayer p : level.players()) {
-			if (!isReal(p) || !p.isAlive() || p.isSpectator() || (canFight && p.isCreative())) continue;
-			double d = p.distanceToSqr(x, y, z);
-			if (d <= best) {
-				best = d;
-				nearest = p;
-			}
-		}
-		return nearest;
-	}
-
-	/** A real player at this place. Surface places ignore height, since theirs may only be a rough guess. */
+	/** A real player at this place, at any height. */
 	private ServerPlayer visitor(ServerLevel level, Group g, double range) {
-		if (!g.surface) return nearestReal(level, g.x, g.y, g.z, range, false);
 		for (ServerPlayer p : level.players()) {
 			double dx = p.getX() - g.x, dz = p.getZ() - g.z;
 			if (isReal(p) && p.isAlive() && !p.isSpectator() && dx * dx + dz * dz <= range * range) return p;
@@ -316,38 +355,56 @@ public class UnstableBots implements ModInitializer {
 	// ---- the loop ----
 
 	private void tick(MinecraftServer server) {
-		if (!plan.enabled || server.getTickCount() % 20 != 0 || !hasVexBot(server)) return;
+		if (server.getTickCount() % 20 != 0 || !hasVexBot(server)) return;
 		long now = server.getTickCount();
 		boolean spawnedOne = false;
 		for (Group g : plan.groups) {
-			ServerLevel level = g.placed ? levelOf(server, g) : null;
+			ServerLevel level = g.on && g.placed ? levelOf(server, g) : null;
 			if (level == null) continue;
-			boolean on = active.getOrDefault(g, false);
-			double range = on ? plan.activeDistance * 1.5 : plan.activeDistance;
-			boolean near = visitor(level, g, range) != null;
-			if (!near) {
-				if (on) deactivate(server, g);
-				continue;
-			}
-			active.put(g, true);
+			boolean waiting = false;
 			for (Member m : g.members) {
 				Bot b = bots.get(m.name);
 				if (b == null || b.group != g) continue;
 				ServerPlayer body = online(server, m.name);
-				if (body == null || !body.isAlive()) {
+				if (body == null) {
+					if (now < b.spawnAt) continue;
+					waiting = true;
 					// one new bot a second keeps arriving somewhere from stalling the game
-					if (body == null && !spawnedOne && now >= b.spawnAt) {
+					if (!spawnedOne && ready(level, g)) {
 						spawnedOne = true;
 						spawn(server, level, b, now);
 					}
 					continue;
 				}
+				if (!body.isAlive()) continue;
 				if (!b.geared) gear(server, b);
 				act(server, level, b, body, now);
 			}
+			if (!waiting && g.members.stream().allMatch(m -> online(server, m.name) != null)) release(server, g);
 			if (g.withers > 0) keepWithers(server, level, g, now);
 			chatter(server, level, g, now);
 		}
+	}
+
+	/** Asks for the middle of a place to load, and says whether it has. Loading happens in the background. */
+	private boolean ready(ServerLevel level, Group g) {
+		int cx = g.x >> 4, cz = g.z >> 4;
+		List<ChunkPos> chunks = held.get(g);
+		if (chunks == null) {
+			chunks = new ArrayList<>();
+			for (int x = cx - 1; x <= cx + 1; x++) {
+				// only remember chunks nobody else had forced, so letting go never undoes someone's forceload
+				for (int z = cz - 1; z <= cz + 1; z++) if (level.setChunkForced(x, z, true)) chunks.add(new ChunkPos(x, z));
+			}
+			held.put(g, chunks);
+		}
+		return level.hasChunk(cx, cz);
+	}
+
+	private void release(MinecraftServer server, Group g) {
+		List<ChunkPos> chunks = held.remove(g);
+		ServerLevel level = chunks == null ? null : levelOf(server, g);
+		if (level != null) for (ChunkPos c : chunks) level.setChunkForced(c.x, c.z, false);
 	}
 
 	private void spawn(MinecraftServer server, ServerLevel level, Bot b, long now) {
@@ -378,24 +435,39 @@ public class UnstableBots implements ModInitializer {
 	}
 
 	private void act(MinecraftServer server, ServerLevel level, Bot b, ServerPlayer body, long now) {
-		if (b.member.role == Role.HOSTILE && b.target == null) {
-			ServerPlayer p = nearestReal(level, body.getX(), body.getY(), body.getZ(), plan.hostileDistance, true);
-			if (p != null) attack(server, b, p);
-		}
 		if (b.target != null) {
 			ServerPlayer t = online(server, b.target);
-			double giveUp = plan.hostileDistance * 2.0;
+			double giveUp = plan.chaseDistance;
 			if (t != null && t.isAlive() && t.level() == body.level() && t.distanceToSqr(body) < giveUp * giveUp) return;
-			b.target = null;
-			run(server, "vexbot attack stop " + b.member.name);
-			runIn(server, b.group, "vexbot goto " + b.member.name + " " + xyz(spot(level, b.group)));
-			b.nextMove = now + 600;
+			calm(server, level, b, now);
 			return;
 		}
-		boolean walks = b.member.role == Role.WANDER || b.member.role == Role.HOSTILE;
+		boolean walks = b.member.role == Role.WANDER || b.member.role == Role.GUARD;
 		if (walks && now >= b.nextMove) {
 			b.nextMove = now + 300 + rng.nextInt(600);
 			runIn(server, b.group, "vexbot goto " + b.member.name + " " + xyz(spot(level, b.group)));
+		}
+	}
+
+	private void calm(MinecraftServer server, ServerLevel level, Bot b, long now) {
+		b.target = null;
+		b.nextMove = now + 600;
+		run(server, "vexbot attack stop " + b.member.name);
+		runIn(server, b.group, "vexbot goto " + b.member.name + " " + xyz(spot(level, b.group)));
+	}
+
+	/** Someone hit a bot: it fights back, and guards of the same place standing close by help it. */
+	private void onHit(ServerPlayer victim, Entity by) {
+		Bot hit = bots.get(victim.getScoreboardName());
+		if (hit == null || !(by instanceof ServerPlayer p) || !isReal(p) || p.isCreative() || !p.isAlive()) return;
+		MinecraftServer server = victim.level().getServer();
+		for (Member m : hit.group.members) {
+			Bot b = bots.get(m.name);
+			if (b == null || b.group != hit.group || b.target != null) continue;
+			if (b != hit && m.role != Role.GUARD) continue;
+			ServerPlayer body = online(server, m.name);
+			if (body == null || !body.isAlive() || body.level() != p.level()) continue;
+			if (body.distanceToSqr(victim) <= (double) plan.helpDistance * plan.helpDistance) attack(server, b, p);
 		}
 	}
 
@@ -414,23 +486,23 @@ public class UnstableBots implements ModInitializer {
 		run(server, "vexbot say " + m.name + " " + g.lines.get(rng.nextInt(g.lines.size())));
 	}
 
-	// ---- Lakerek: AFK until someone rings a bell in his temple ----
+	// ---- Lakerek: AFK until someone rings a bell in his temple, or hits him ----
 
 	private void wakeBoss(ServerPlayer ringer) {
-		if (!plan.enabled || !isReal(ringer) || ringer.isCreative()) return;
+		if (!isReal(ringer)) return;
 		MinecraftServer server = ringer.level().getServer();
 		for (Bot b : bots.values()) {
 			if (b.member.role != Role.BOSS || b.target != null) continue;
 			ServerPlayer body = online(server, b.member.name);
 			if (body == null || !body.isAlive() || body.level() != ringer.level() || body.distanceToSqr(ringer) > 48 * 48) continue;
-			run(server, "vexbot say " + b.member.name + " who woke me up?");
-			attack(server, b, ringer);
+			run(server, "vexbot say " + b.member.name + " who woke me up? hit me if you want a fight");
+			run(server, "vexbot lookat " + b.member.name + " " + ringer.getScoreboardName());
 		}
 	}
 
 	private void onDeath(ServerPlayer p) {
 		Bot b = bots.get(p.getScoreboardName());
-		if (b == null || !active.getOrDefault(b.group, false)) return;
+		if (b == null || !b.group.on) return;
 		MinecraftServer server = p.level().getServer();
 		boolean boss = b.member.role == Role.BOSS;
 		b.target = null;
@@ -473,19 +545,19 @@ public class UnstableBots implements ModInitializer {
 
 	// ---- leaving ----
 
-	private void deactivate(MinecraftServer server, Group g) {
-		if (!active.getOrDefault(g, false)) return;
-		active.put(g, false);
+	private void clear(MinecraftServer server, Group g) {
+		release(server, g);
 		for (Member m : g.members) {
 			Bot b = bots.get(m.name);
 			if (b == null || b.group != g) continue;
 			b.target = null;
-			if (online(server, m.name) != null) run(server, "vexbot kill " + m.name);
+			b.spawnAt = 0;
+			if (g.on && online(server, m.name) != null) run(server, "vexbot kill " + m.name);
 		}
-		if (g.withers > 0) killWithers(server);
+		if (g.on && g.withers > 0) killWithers(server);
 	}
 
 	private void clearAll(MinecraftServer server) {
-		for (Group g : plan.groups) deactivate(server, g);
+		for (Group g : plan.groups) clear(server, g);
 	}
 }

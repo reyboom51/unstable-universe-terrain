@@ -5,9 +5,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.annotations.SerializedName;
 
 /** Who lives where in one world. Saved as unstable-bots.json inside the world folder. */
 public class WorldPlan {
@@ -16,9 +18,10 @@ public class WorldPlan {
 		WANDER,
 		/** Stays put. */
 		HOLD,
-		/** Walks around and attacks real players who come close. */
-		HOSTILE,
-		/** Stays put until a bell is rung nearby, then fights whoever rang it. */
+		/** Walks around, and also fights anyone who hits a neighbour. Called HOSTILE before 0.3. */
+		@SerializedName(value = "GUARD", alternate = "HOSTILE")
+		GUARD,
+		/** Stays put, wakes up when a bell is rung nearby. */
 		BOSS
 	}
 
@@ -37,7 +40,9 @@ public class WorldPlan {
 
 	public static class Group {
 		public String id;
-		/** Off until someone runs /unstablebots place while standing there. */
+		/** Turned on with /unstablebots enable. Its bots stay until it is disabled, however far away you are. */
+		public boolean on;
+		/** Whether the position below is known. */
 		public boolean placed;
 		/** The name AUU knows this place by. When set, its position is looked up each time the world starts. */
 		public String auu;
@@ -70,10 +75,10 @@ public class WorldPlan {
 		}
 	}
 
-	public boolean enabled;
-	/** Bots appear when a real player is this close to a place, and leave at 1.5 times this distance. */
-	public int activeDistance = 128;
-	public int hostileDistance = 32;
+	/** Guards this close to someone who gets hit join the fight. */
+	public int helpDistance = 24;
+	/** Bots stop chasing beyond this. */
+	public int chaseDistance = 64;
 	public int respawnSeconds = 60;
 	public int bossRespawnSeconds = 1200;
 	public List<Group> groups = defaults();
@@ -83,9 +88,9 @@ public class WorldPlan {
 		Group spawn = new Group("spawn", 48, true, List.of("which way is Capital City?", "RUN, WITHER", "does anyone have food",
 				"take the obsidian road out", "I just joined, what is happening"));
 		spawn.withers = 3;
-		out.add(spawn.add(Role.WANDER, "none", "Tomas_", "NiaPlays", "Brixton", "CallaLily", "OdoTheNew", "PimPim"));
+		out.add(spawn.add(Role.WANDER, "none", "Tomas_", "NiaPlays", "Brixton", "CallaLily", "OdoTheNew", "PimPim").auu("@0 100 0"));
 		out.add(new Group("bandits", 40, true, List.of("drop your stuff", "wrong road, buddy", "nobody leaves spawn rich"))
-				.add(Role.HOSTILE, "iron", "Skar", "Ruk", "Gloomy", "Thornn", "Snag").auu("@-780 90 20"));
+				.add(Role.GUARD, "iron", "Skar", "Ruk", "Gloomy", "Thornn", "Snag").auu("@-780 90 20"));
 		out.add(new Group("capital_city", 40, true, List.of("welcome to Capital City", "taxes are due again", "stay off the spawn road"))
 				.add(Role.WANDER, "random", "Hollis", "MaraM", "DexTrade", "IslaB", "Fennn").auu("capital_city"));
 		out.add(new Group("farlands_civilization", 40, true, List.of("which district are you?", "the test is one wither and five items",
@@ -95,7 +100,7 @@ public class WorldPlan {
 		out.add(new Group("city_of_gods", 24, false, List.of("we were here on day one", "you are a guest here", "do not go past the city"))
 				.add(Role.HOLD, "netherite", "Serpentbound333")
 				.add(Role.WANDER, "netherite", "Firestar2008", "GeeGeeGamer")
-				.add(Role.HOSTILE, "netherite", "Nitenly").auu("city_of_gods"));
+				.add(Role.GUARD, "netherite", "Nitenly").auu("city_of_gods"));
 		out.add(new Group("lakerek_temple", 8, false, List.of("Lakerek is resting", "do not ring the bell"))
 				.add(Role.BOSS, "netherite", "Lakerek")
 				.add(Role.HOLD, "diamond", "Mxsterwu").auu("farlands_lak_temple"));
@@ -110,13 +115,13 @@ public class WorldPlan {
 		pirates.auuOffsetZ = 744; // AUU arrives at sea, north of the city
 		out.add(pirates);
 		out.add(new Group("wraith_island", 32, true, List.of("you should not be here", "turn back"))
-				.add(Role.HOSTILE, "netherite", "WraithOne", "WraithTwo", "WraithThree"));
+				.add(Role.GUARD, "netherite", "WraithOne", "WraithTwo", "WraithThree"));
 		out.add(new Group("mafia_city", 24, false, List.of("the family sees everything", "you owe us", "nobody quits the Mafia"))
 				.add(Role.HOLD, "netherite", "ashswagg")
-				.add(Role.HOSTILE, "diamond", "MafiaGold", "MafiaDiamond", "MafiaIron").auu("mafia_city"));
+				.add(Role.GUARD, "diamond", "MafiaGold", "MafiaDiamond", "MafiaIron").auu("mafia_city"));
 		out.add(new Group("null_hq", 32, true, List.of("NULL is watching", "wrong door"))
 				.add(Role.HOLD, "netherite", "SpokeIsHere")
-				.add(Role.HOSTILE, "netherite", "NullHunter1", "NullHunter2", "NullHunter3").auu("null_hq"));
+				.add(Role.GUARD, "netherite", "NullHunter1", "NullHunter2", "NullHunter3").auu("null_hq"));
 		out.add(new Group("law_hq", 24, false, List.of("papers, please", "the LAW does not sleep"))
 				.add(Role.HOLD, "netherite", "LettuceK")
 				.add(Role.WANDER, "diamond", "LawmanCole", "LawmanBirch", "LawmanAda").auu("law_hq"));
@@ -151,7 +156,15 @@ public class WorldPlan {
 				}
 			}
 			// worlds saved by an older version get the places added since, not placed yet
-			for (Group g : defaults()) if (plan.group(g.id) == null) plan.groups.add(g);
+			for (Group g : defaults()) {
+				Group old = plan.group(g.id);
+				if (old == null) {
+					plan.groups.add(g);
+				} else if (!old.placed && old.auu == null) {
+					old.auu = g.auu;
+					old.auuOffsetZ = g.auuOffsetZ;
+				}
+			}
 			return plan;
 		} catch (com.google.gson.JsonParseException e) {
 			throw new IOException(e.getMessage(), e);
@@ -162,8 +175,13 @@ public class WorldPlan {
 		Files.writeString(file, GSON.toJson(this));
 	}
 
+	/** Forgiving about spelling: mafiacity, Mafia_City and mafia-city all find mafia_city. */
 	Group group(String id) {
-		for (Group g : groups) if (g.id.equals(id)) return g;
+		for (Group g : groups) if (plain(g.id).equals(plain(id))) return g;
 		return null;
+	}
+
+	private static String plain(String id) {
+		return id.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
 	}
 }
