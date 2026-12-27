@@ -416,11 +416,17 @@ public class UnstableBots implements ModInitializer {
 	private int status(CommandContext<CommandSourceStack> c) {
 		MinecraftServer server = c.getSource().getServer();
 		StringBuilder sb = new StringBuilder("Places:");
+		List<String> off = new ArrayList<>();
 		for (Group g : plan.groups) {
 			long online = g.members.stream().filter(m -> online(server, m.name) != null).count();
+			if (!g.on && online == 0) {
+				off.add(g.id);
+				continue;
+			}
 			sb.append("\n ").append(g.id).append(g.on ? " ON: " : " off: ").append(online).append("/").append(g.members.size());
-			sb.append(g.placed ? " at " + where(g) : g.auu != null && g.missing == null && AuuPlaces.installed() ? " found when enabled" : " not placed");
+			sb.append(g.placed ? " at " + where(g) : g.missing != null ? " (AUU says: " + g.missing + ")" : " not placed");
 		}
+		if (!off.isEmpty()) sb.append("\n Off: ").append(String.join(", ", off));
 		return ok(c, sb.toString());
 	}
 
@@ -479,14 +485,21 @@ public class UnstableBots implements ModInitializer {
 		return new BlockPos(g.x, g.y, g.z);
 	}
 
-	/** AUU gives rough heights for indoor places, and a hand-placed one may be in mid-air: move it to the nearest floor. */
+	/** AUU gives rough heights for indoor places, and a hand-placed one may be in mid-air: move it to a floor. */
 	private static void settle(ServerLevel level, Group g) {
 		g.settled = true;
 		if (g.surface) return;
-		for (int d = 0; d <= 48; d++) {
-			for (int y : new int[] {g.y - d, g.y + d}) {
-				if (!standable(level, new BlockPos(g.x, y, g.z))) continue;
-				g.y = y;
+		BlockPos p = new BlockPos(g.x, g.y, g.z);
+		// from the air it is the floor below, even when the roof is nearer
+		for (int d = 0; d <= 48 && level.getBlockState(p.below(d)).isAir(); d++) {
+			if (!standable(level, p.below(d))) continue;
+			g.y -= d;
+			return;
+		}
+		for (int d = 1; d <= 48; d++) {
+			for (int dy : new int[] {-d, d}) {
+				if (!standable(level, p.above(dy))) continue;
+				g.y += dy;
 				return;
 			}
 		}

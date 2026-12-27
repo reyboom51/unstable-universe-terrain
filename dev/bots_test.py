@@ -37,8 +37,12 @@ def check(label, value):
     results[label] = bool(value)
 
 def group_count(name):
-    m = re.search(name + r" (?:ON|off): (\d+)/(\d+)", cmd("unstablebots status"))
-    return (int(m[1]), int(m[2])) if m else (0, -1)
+    """Bots here and bots expected. A place that is off with nobody left counts (0, 0), an unknown one (0, -1)."""
+    out = cmd("unstablebots status")
+    m = re.search(r"\b" + name + r" (?:ON|off): (\d+)/(\d+)", out)
+    if m:
+        return int(m[1]), int(m[2])
+    return (0, 0) if re.search(r"Off: .*\b" + name + r"\b", out) else (0, -1)
 
 def passed(c):
     return "passed" in cmd(c).lower()
@@ -157,7 +161,7 @@ cmd("vexbot kill Tester")
 cmd("unstable disable")
 time.sleep(4)
 out = cmd("unstablebots status")
-check("disable clears everything", " ON" not in out and all(int(n) == 0 for n in re.findall(r": (\d+)/", out)))
+check("disable clears everything", " ON" not in out and "/" not in out and "spawn" in out)
 print("RESULTS", results, flush=True)
 print("FAILED", [k for k, v in results.items() if not v], flush=True)
 cmd("stop")

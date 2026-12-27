@@ -15,7 +15,7 @@ Updating? Delete the old bots jar first.
 - `/unstablebots enable mafia_city` turns a place on. Its bots stay until you disable it, however far away you go.
 - `/unstablebots disable mafia_city` turns it off. `/unstablebots disable` turns everything off.
 - `/unstablebots enable all` turns every place on. That is over 130 bots, so expect lag.
-- `/unstablebots status` lists the places and who is there.
+- `/unstablebots status` shows how many bots are at each place that is on, and lists the rest.
 - `/unstable enable` and `/unstable disable` work too, and `mafiacity` is fine for `mafia_city`.
 
 Places: `spawn`, `bandits`, `capital_city`, `farlands_civilization`, `city_of_gods`, `lakerek_temple`, `mist_civilization`, `mistral_cave`, `pirate_city`, `wraith_island`, `mafia_city`, `null_hq`, `law_hq`, `merchant_city`, `highwater_city`, `steampunk_city`, `northern_council`, `zam_empire`, `yungi_civ`, `orbitals`, `monarch`, `null_perimeter`, `smugglers_pass`, `season2_tower`, `grid_portal`, `cog_outpost`, `beanstalk`, `sculpia`, `the_abode`, `memory_7`, `trial_chamber_farm`, `the_mouth`, `tentacle_palace`, `the_maze`, `underworld_ruins`, `underworld_castle`, `minutetech_end_base`, `spoke_end_island`.
