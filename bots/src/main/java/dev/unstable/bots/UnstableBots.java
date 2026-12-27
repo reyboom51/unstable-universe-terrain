@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -94,7 +95,9 @@ public class UnstableBots implements ModInitializer {
 								.executes(this::withers)))
 						.then(Commands.literal("place").then(Commands.argument("place", StringArgumentType.word())
 								.suggests((c, b) -> SharedSuggestionProvider.suggest(plan.groups.stream().map(g -> g.id), b))
-								.executes(this::place)))));
+								.executes(c -> place(c, BlockPos.containing(c.getSource().getPosition())))
+								.then(Commands.argument("pos", BlockPosArgument.blockPos())
+										.executes(c -> place(c, BlockPosArgument.getBlockPos(c, "pos"))))))));
 	}
 
 	// ---- saving ----
@@ -152,8 +155,7 @@ public class UnstableBots implements ModInitializer {
 		return server.getCommands().getDispatcher().getRoot().getChild("vexbot") != null;
 	}
 
-	private static void moveTo(Group g, CommandSourceStack src) {
-		BlockPos p = BlockPos.containing(src.getPosition());
+	private static void moveTo(Group g, CommandSourceStack src, BlockPos p) {
 		g.x = p.getX();
 		g.y = p.getY();
 		g.z = p.getZ();
@@ -164,7 +166,7 @@ public class UnstableBots implements ModInitializer {
 	private int start(CommandContext<CommandSourceStack> c) {
 		if (!hasVexBot(c.getSource().getServer())) return fail(c, "VexBot is not installed.");
 		Group spawn = plan.group("spawn");
-		if (spawn != null && !spawn.placed) moveTo(spawn, c.getSource());
+		if (spawn != null && !spawn.placed) moveTo(spawn, c.getSource(), BlockPos.containing(c.getSource().getPosition()));
 		plan.enabled = true;
 		return save(c) ? ok(c, "Bots are on. Go to each city and run /unstablebots place <name>.") : 0;
 	}
@@ -175,11 +177,11 @@ public class UnstableBots implements ModInitializer {
 		return save(c) ? ok(c, "Bots are off.") : 0;
 	}
 
-	private int place(CommandContext<CommandSourceStack> c) {
+	private int place(CommandContext<CommandSourceStack> c, BlockPos pos) {
 		Group g = plan.group(StringArgumentType.getString(c, "place"));
 		if (g == null) return fail(c, "Unknown place.");
 		deactivate(c.getSource().getServer(), g);
-		moveTo(g, c.getSource());
+		moveTo(g, c.getSource(), pos);
 		return save(c) ? ok(c, g.id + " is now at " + g.x + " " + g.y + " " + g.z + ".") : 0;
 	}
 
@@ -242,6 +244,16 @@ public class UnstableBots implements ModInitializer {
 		return nearest;
 	}
 
+	/** A real player at this place. Surface places ignore height, since theirs may only be a rough guess. */
+	private ServerPlayer visitor(ServerLevel level, Group g, double range) {
+		if (!g.surface) return nearestReal(level, g.x, g.y, g.z, range, false);
+		for (ServerPlayer p : level.players()) {
+			double dx = p.getX() - g.x, dz = p.getZ() - g.z;
+			if (isReal(p) && p.isAlive() && !p.isSpectator() && dx * dx + dz * dz <= range * range) return p;
+		}
+		return null;
+	}
+
 	/** Somewhere to stand inside the place. Falls back to the exact spot it was placed at. */
 	private BlockPos spot(ServerLevel level, Group g) {
 		for (int i = 0; i < 16; i++) {
@@ -278,7 +290,7 @@ public class UnstableBots implements ModInitializer {
 			if (level == null) continue;
 			boolean on = active.getOrDefault(g, false);
 			double range = on ? plan.activeDistance * 1.5 : plan.activeDistance;
-			boolean near = nearestReal(level, g.x, g.y, g.z, range, false) != null;
+			boolean near = visitor(level, g, range) != null;
 			if (!near) {
 				if (on) deactivate(server, g);
 				continue;
@@ -361,7 +373,7 @@ public class UnstableBots implements ModInitializer {
 
 	private void chatter(MinecraftServer server, ServerLevel level, Group g, long now) {
 		if (now < nextLine || g.lines.isEmpty() || g.members.isEmpty()) return;
-		if (nearestReal(level, g.x, g.y, g.z, g.radius + 24, false) == null) return;
+		if (visitor(level, g, g.radius + 24) == null) return;
 		Member m = g.members.get(rng.nextInt(g.members.size()));
 		if (m.role == Role.BOSS || online(server, m.name) == null) return;
 		nextLine = now + 600 + rng.nextInt(1200);

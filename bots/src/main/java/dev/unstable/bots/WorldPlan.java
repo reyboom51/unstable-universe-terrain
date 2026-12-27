@@ -90,6 +90,15 @@ public class WorldPlan {
 		out.add(new Group("lakerek_temple", 8, false, List.of("Lakerek is resting", "do not ring the bell"))
 				.add(Role.BOSS, "netherite", "Lakerek")
 				.add(Role.HOLD, "diamond", "Mxsterwu"));
+		out.add(new Group("mist_civilization", 40, true, List.of("keep the fires lit", "how did you find us?", "nobody comes this far"))
+				.add(Role.WANDER, "iron", "FrostEira", "FrostHalden", "FrostYrsa", "FrostBram", "FrostSigne"));
+		out.add(new Group("mistral_cave", 12, false, List.of("mind the ice", "quiet, it echoes in here"))
+				.add(Role.WANDER, "iron", "CaveOrrin", "CaveTilda"));
+		out.add(new Group("pirate_city", 40, true, List.of("all hail King Jaden", "that ship is not for sale", "hands off the treasure"))
+				.add(Role.HOLD, "netherite", "Jaden_MAN")
+				.add(Role.WANDER, "random", "PirateFinn", "PirateMorgan", "PirateSalt", "PirateRook", "PirateCoral"));
+		out.add(new Group("wraith_island", 32, true, List.of("you should not be here", "turn back"))
+				.add(Role.HOSTILE, "netherite", "WraithOne", "WraithTwo", "WraithThree"));
 		return out;
 	}
 
@@ -112,6 +121,8 @@ public class WorldPlan {
 					if (m.gear == null) m.gear = "none";
 				}
 			}
+			// worlds saved by an older version get the places added since, not placed yet
+			for (Group g : defaults()) if (plan.group(g.id) == null) plan.groups.add(g);
 			return plan;
 		} catch (com.google.gson.JsonParseException e) {
 			throw new IOException(e.getMessage(), e);

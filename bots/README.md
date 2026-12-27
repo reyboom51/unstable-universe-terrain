@@ -12,7 +12,8 @@ Put these in your `mods` folder: Fabric API, VexBot (the Fabric 1.21.11 jar), Ac
 
 1. **Use a new world or a backup.** The withers blow up spawn, as in Season 2. To stop block damage run `/gamerule minecraft:mob_griefing false`; for no withers run `/unstablebots withers 0`.
 2. Stand at spawn and run `/unstablebots start`.
-3. Go to each place and run `/unstablebots place <name>` where its people should be: `bandits`, `capital_city`, `farlands_civilization`, `city_of_gods`, `lakerek_temple`.
+3. Go to each place and run `/unstablebots place <name>` where its people should be: `bandits`, `capital_city`, `farlands_civilization`, `city_of_gods`, `lakerek_temple`, `mist_civilization`, `mistral_cave`, `pirate_city`, `wraith_island`.
+   If you know the coordinates you can type them instead: `/unstablebots place <name> <x> <y> <z>`.
 
 Bots appear when you come within 128 blocks of a place and leave when you go. In Lakerek's temple, ring a bell to wake him.
 
