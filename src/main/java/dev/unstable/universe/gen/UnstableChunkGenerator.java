@@ -39,19 +39,16 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 	public static final MapCodec<UnstableChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			BiomeSource.CODEC.fieldOf("biome_source").forGetter(ChunkGenerator::getBiomeSource),
 			NoiseGeneratorSettings.CODEC.fieldOf("settings").forGetter(NoiseBasedChunkGenerator::generatorSettings),
-			Codec.STRING.optionalFieldOf("mode", "overworld").forGetter(g -> g.mode),
-			Toggles.CODEC.optionalFieldOf("disabled", Toggles.ALL_ON).forGetter(g -> g.toggles)
+			Codec.STRING.optionalFieldOf("mode", "overworld").forGetter(g -> g.mode)
 	).apply(i, i.stable(UnstableChunkGenerator::new)));
 
 	private static final Identifier SEED_ID = Identifier.fromNamespaceAndPath(UnstableUniverse.MOD_ID, "terrain");
 
 	public final String mode;
-	public final Toggles toggles;
 
-	public UnstableChunkGenerator(BiomeSource biomeSource, Holder<NoiseGeneratorSettings> settings, String mode, Toggles toggles) {
+	public UnstableChunkGenerator(BiomeSource biomeSource, Holder<NoiseGeneratorSettings> settings, String mode) {
 		super(biomeSource, settings);
 		this.mode = mode;
-		this.toggles = toggles;
 	}
 
 	@Override
@@ -76,18 +73,18 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 	}
 
 	/** How the chunk's columns are split between vanilla and fully custom terrain. 0 none, 1 some, 2 all. */
-	private int fullness(ChunkAccess chunk) {
+	private static int fullness(ChunkAccess chunk) {
 		int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
 		int full = 0;
 		int[][] probes = {{0, 0}, {15, 0}, {0, 15}, {15, 15}, {8, 8}};
 		for (int[] p : probes) {
-			if (Regions.zoneAt(bx + p[0], bz + p[1], toggles).full) full++;
+			if (Regions.zoneAt(bx + p[0], bz + p[1]).full) full++;
 		}
 		return full == 0 ? 0 : full == probes.length ? 2 : 1;
 	}
 
-	private Zone centerZone(ChunkAccess chunk) {
-		return Regions.zoneAt(chunk.getPos().getMinBlockX() + 8, chunk.getPos().getMinBlockZ() + 8, toggles);
+	private static Zone centerZone(ChunkAccess chunk) {
+		return Regions.zoneAt(chunk.getPos().getMinBlockX() + 8, chunk.getPos().getMinBlockZ() + 8);
 	}
 
 	@Override
@@ -110,15 +107,15 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 		int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
 		boolean any = false;
 		for (int[] p : new int[][] {{0, 0}, {15, 0}, {0, 15}, {15, 15}, {8, 8}}) {
-			if (Regions.zoneAt(bx + p[0], bz + p[1], toggles) != Zone.VANILLA) any = true;
+			if (Regions.zoneAt(bx + p[0], bz + p[1]) != Zone.VANILLA) any = true;
 		}
 		if (!any) return;
 		ChunkWriter w = new ChunkWriter(chunk);
-		if (fullness(chunk) > 0) FarlandsGen.generate(w, seed, toggles);
+		if (fullness(chunk) > 0) FarlandsGen.generate(w, seed);
 		for (int lx = 0; lx < 16; lx++) {
 			for (int lz = 0; lz < 16; lz++) {
 				int x = bx + lx, z = bz + lz;
-				Zone zone = Regions.zoneAt(x, z, toggles);
+				Zone zone = Regions.zoneAt(x, z);
 				if (zone == Zone.AMPLIFIED) OverworldMods.amplify(w, lx, lz, Regions.amplifyFactor(x, z));
 				else if (zone == Zone.GREAT_SEA) OverworldMods.sea(w, seed, lx, lz, x, z);
 			}
@@ -131,12 +128,12 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 		if (isOverworld() && fullness(chunk) == 2) return;
 		super.buildSurface(region, structureManager, randomState, chunk);
 		if (isOverworld()) {
-			if (centerZone(chunk) == Zone.MIST || Regions.zoneAt(chunk.getPos().getMinBlockX(), chunk.getPos().getMinBlockZ(), toggles) == Zone.MIST) {
+			if (centerZone(chunk) == Zone.MIST || Regions.zoneAt(chunk.getPos().getMinBlockX(), chunk.getPos().getMinBlockZ()) == Zone.MIST) {
 				ChunkWriter w = new ChunkWriter(chunk);
-				OverworldMods.mist(w, seedOf(randomState), toggles);
+				OverworldMods.mist(w, seedOf(randomState));
 				w.finish();
 			}
-		} else if ((isNether() && toggles.isOn(Toggles.Terrain.UNDERWORLD)) || isUnderworld()) {
+		} else if (isNether() || isUnderworld()) {
 			ChunkWriter w = new ChunkWriter(chunk);
 			BlockState replacement = isNether() ? Blocks.NETHERRACK.defaultBlockState() : ChunkWriter.AIR;
 			for (int lx = 0; lx < 16; lx++) {
@@ -178,7 +175,7 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 	public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
 		super.applyBiomeDecoration(level, chunk, structureManager);
 		if (isOverworld()) {
-			if (toggles.isOn(Toggles.Terrain.FARLANDS)) Orbitals.place(level, chunk);
+			Orbitals.place(level, chunk);
 		} else if (isUnderworld()) {
 			UnderworldGen.decorate(level, chunk);
 		}

@@ -26,10 +26,6 @@ It works in singleplayer with nothing else to set up. World generation runs on t
 
 **The Underworld.** In an Unstable world the Nether has no bedrock floor. Dig through it and fall out the bottom, and you land in the Underworld with no fall damage. There is no bedrock there at all, only void below. Build a Nether portal to get back to the Nether. Its towers are guarded by wither skeletons in enchanted diamond gear.
 
-## Turning terrains on and off
-
-Each terrain can be switched off per world. The world-type button offers three presets: **Unstable** (everything), **Unstable (no Farlands)** (also removes the Spokelands and the orbital array) and **Unstable (Amplified + Underworld only)**. For any other mix, use a datapack that overrides a preset: add a `"disabled"` list to the overworld generator and its biome source, and to the Nether generator. Valid ids: `amplified`, `great_sea`, `mist`, `farlands`, `underworld`. A disabled terrain generates as normal Minecraft; disabling `underworld` keeps the Nether's bedrock floor. There is no in-game checkbox screen yet.
-
 ## Orbital strike cannons
 
 1. Get to the orbital array (`/unstable tp orbitals` with cheats, or travel there). Red pillars are **Stab Shot** stations, orange pillars are **Nuke Shot** stations.

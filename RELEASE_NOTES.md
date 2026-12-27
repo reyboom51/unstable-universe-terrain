@@ -1,5 +1,3 @@
-**1.1.0**: Terrain toggles. New world-type presets "Unstable (no Farlands)" and "Unstable (Amplified + Underworld only)"; datapacks can set a `disabled` list (amplified, great_sea, mist, farlands, underworld).
-
 **1.0.1**: Stab Shot shafts are now reliably continuous all the way down.
 
 First release of the **Unstable** world type for Fabric 1.21.11 (needs Fabric API).
