@@ -5,6 +5,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -16,7 +17,8 @@ import net.minecraft.world.level.Level;
 final class AuuPlaces {
 	private static final String WORLDGEN = "com.slatt.accurateunstableuniverse.worldgen.";
 
-	record Spot(int x, int y, int z, boolean surface) {}
+	/** Where a place is, or only why AUU does not have it. */
+	record Spot(String dimension, int x, int y, int z, boolean surface, String missing) {}
 
 	private final Object snapshot;
 	private final Method find;
@@ -55,18 +57,25 @@ final class AuuPlaces {
 		}
 	}
 
-	/** Null when the place is switched off in this world or unknown to this AUU version. */
-	Spot find(String name) {
+	/** Tries each name in turn. Null only when AUU could not be asked at all. */
+	Spot find(String names) {
+		Spot last = null;
+		for (String name : names.split("\\|")) {
+			last = ask(name);
+			if (last != null && last.missing() == null) return last;
+		}
+		return last;
+	}
+
+	private Spot ask(String name) {
 		try {
 			Object plan = find.invoke(null, snapshot, name, 0L);
 			List<?> spots = (List<?>) read(plan, "spots");
-			if (spots == null || spots.isEmpty()) {
-				UnstableBots.LOG.info("AUU has no {} in this world: {}", name, read(plan, "error"));
-				return null;
-			}
+			if (spots == null || spots.isEmpty()) return new Spot(null, 0, 0, 0, false, String.valueOf(read(plan, "error")));
+			String dimension = ((ResourceKey<?>) read(plan, "dimension")).identifier().toString();
 			Object s = spots.get(0);
 			boolean surface = !((Enum<?>) read(s, "landing")).name().equals("NEAR_FLOOR");
-			return new Spot((int) read(s, "x"), (int) read(s, "y"), (int) read(s, "z"), surface);
+			return new Spot(dimension, (int) read(s, "x"), (int) read(s, "y"), (int) read(s, "z"), surface, null);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			UnstableBots.LOG.warn("Could not ask AUU for {}", name, e);
 			return null;

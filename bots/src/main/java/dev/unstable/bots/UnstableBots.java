@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 
@@ -28,6 +29,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -103,6 +105,23 @@ public class UnstableBots implements ModInitializer {
 					}))
 					.then(Commands.literal("withers").then(Commands.argument("count", IntegerArgumentType.integer(0, 20))
 							.executes(this::withers)))
+					.then(Commands.literal("size").then(placeName()
+							.then(Commands.argument("blocks", IntegerArgumentType.integer(1, 128)).executes(this::size))))
+					.then(Commands.literal("people").then(placeName()
+							.then(Commands.argument("count", IntegerArgumentType.integer(0, 50)).executes(this::people))))
+					.then(Commands.literal("add").then(placeName().then(Commands.argument("bot", StringArgumentType.word())
+							.executes(c -> add(c, "wander", "none"))
+							.then(oneOf("job", "wander", "hold", "guard", "boss")
+									.executes(c -> add(c, StringArgumentType.getString(c, "job"), "none"))
+									.then(oneOf("gear", "none", "iron", "diamond", "netherite", "random")
+											.executes(c -> add(c, StringArgumentType.getString(c, "job"), StringArgumentType.getString(c, "gear"))))))))
+					.then(Commands.literal("remove").then(placeName().then(Commands.argument("bot", StringArgumentType.word())
+							.suggests((c, b) -> {
+								Group g = plan.group(StringArgumentType.getString(c, "place"));
+								return SharedSuggestionProvider.suggest(g == null ? List.of() : g.members.stream().map(m -> m.name).toList(), b);
+							})
+							.executes(this::remove))))
+					.then(Commands.literal("delete").then(placeName().executes(this::delete)))
 					.then(Commands.literal("place").then(placeName()
 							.executes(c -> place(c, BlockPos.containing(c.getSource().getPosition())))
 							.then(Commands.argument("pos", BlockPosArgument.blockPos())
@@ -127,6 +146,10 @@ public class UnstableBots implements ModInitializer {
 				.suggests((c, b) -> SharedSuggestionProvider.suggest(plan.groups.stream().map(g -> g.id), b));
 	}
 
+	private static RequiredArgumentBuilder<CommandSourceStack, String> oneOf(String name, String... words) {
+		return Commands.argument(name, StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(words, b));
+	}
+
 	// ---- saving ----
 
 	private static Path file(MinecraftServer server) {
@@ -149,22 +172,24 @@ public class UnstableBots implements ModInitializer {
 		for (Group g : plan.groups) {
 			for (Member m : g.members) bots.put(m.name, new Bot(g, m));
 		}
-		if (AuuPlaces.installed()) findPlaces(server);
+		findPlaces(server, plan.groups.stream().filter(g -> g.on).toList());
 	}
 
-	/** Fills in every place AUU can tell us about. Places set by hand have no AUU name and stay as they are. */
-	private void findPlaces(MinecraftServer server) {
+	/** Asks AUU where these places are. Places set by hand have no AUU name and stay as they are. */
+	private void findPlaces(MinecraftServer server, List<Group> groups) {
+		if (!AuuPlaces.installed()) return;
 		AuuPlaces auu = AuuPlaces.open(server);
-		for (Group g : plan.groups) {
+		for (Group g : groups) {
 			if (g.auu == null) continue;
 			AuuPlaces.Spot s = null;
 			if (g.auu.startsWith("@")) {
 				String[] p = g.auu.substring(1).split(" ");
-				s = new AuuPlaces.Spot(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), true);
+				s = new AuuPlaces.Spot("minecraft:overworld", Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), true, null);
 			} else if (auu != null) {
 				s = auu.find(g.auu);
 			}
-			if (s == null) {
+			g.missing = s == null ? null : s.missing();
+			if (s == null || g.missing != null) {
 				// a wrong old position is worse than none: AUU may have this build switched off here
 				if (auu != null) g.placed = false;
 				continue;
@@ -173,8 +198,9 @@ public class UnstableBots implements ModInitializer {
 			g.y = s.y();
 			g.z = s.z() + g.auuOffsetZ;
 			g.surface = s.surface();
-			g.dimension = "minecraft:overworld";
+			g.dimension = s.dimension();
 			g.placed = true;
+			g.settled = false;
 		}
 	}
 
@@ -210,36 +236,44 @@ public class UnstableBots implements ModInitializer {
 	}
 
 	private static void moveTo(Group g, CommandSourceStack src, BlockPos p) {
+		ServerLevel level = src.getLevel();
+		// under a roof or in a cave its people stay on that floor; under open sky they walk the ground
+		if (level.dimensionType().hasCeiling()) {
+			g.surface = false;
+		} else if (level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) {
+			g.surface = p.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) - 1;
+		}
 		g.x = p.getX();
 		g.y = p.getY();
 		g.z = p.getZ();
-		g.dimension = src.getLevel().dimension().identifier().toString();
+		g.dimension = level.dimension().identifier().toString();
 		g.placed = true;
+		g.settled = false;
 	}
 
 	/** Why a place can't be turned on, or null when it can. */
 	private String problem(CommandContext<CommandSourceStack> c, Group g) {
 		if (!hasVexBot(c.getSource().getServer())) return "VexBot is not installed.";
-		if (g == null) return "Unknown place. Press Tab to see the names.";
+		if (g == null) return "Unknown place. Press Tab to see the names, or stand somewhere and make it with /unstablebots place <name>.";
 		if (g.placed) return null;
-		return g.auu != null && AuuPlaces.installed()
-				? "AUU has no " + g.id + " in this world. Turn it on in /auu > Settings > Builds, or stand somewhere and run /unstablebots place " + g.id + "."
+		return g.missing != null
+				? "AUU says: " + g.missing + " Or stand somewhere and run /unstablebots place " + g.id + "."
 				: "I don't know where " + g.id + " is. Stand there and run /unstablebots place " + g.id + ".";
 	}
 
 	private int enable(CommandContext<CommandSourceStack> c) {
-		if (AuuPlaces.installed()) findPlaces(c.getSource().getServer()); // a build may have been switched on since
 		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		if (g != null) findPlaces(c.getSource().getServer(), List.of(g)); // a build may have been switched on since
 		String problem = problem(c, g);
 		if (problem != null) return fail(c, problem);
 		g.on = true;
 		if (!save(c)) return 0;
-		return ok(c, g.id + " is on: " + g.members.size() + " bots are arriving at " + g.x + " " + g.y + " " + g.z
+		return ok(c, g.id + " is on: " + g.members.size() + " bots are arriving at " + where(g)
 				+ ". They stay until you run /unstablebots disable " + g.id + ".");
 	}
 
 	private int enableAll(CommandContext<CommandSourceStack> c) {
-		if (AuuPlaces.installed()) findPlaces(c.getSource().getServer());
+		findPlaces(c.getSource().getServer(), plan.groups);
 		int places = 0, people = 0;
 		for (Group g : plan.groups) {
 			if (problem(c, g) != null) continue;
@@ -265,13 +299,110 @@ public class UnstableBots implements ModInitializer {
 		return save(c) ? ok(c, "All bots are off.") : 0;
 	}
 
+	private static String where(Group g) {
+		String dim = g.dimension.replace("minecraft:", "");
+		return g.x + " " + g.y + " " + g.z + (dim.equals("overworld") ? "" : " in " + dim);
+	}
+
+	/** Moves a place here, or makes a new one when nobody has used the name yet. */
 	private int place(CommandContext<CommandSourceStack> c, BlockPos pos) {
-		Group g = plan.group(StringArgumentType.getString(c, "place"));
-		if (g == null) return fail(c, "Unknown place.");
-		clear(c.getSource().getServer(), g);
+		String id = StringArgumentType.getString(c, "place");
+		if (!id.matches("[A-Za-z0-9_-]*[A-Za-z0-9][A-Za-z0-9_-]*") || id.length() > 32 || id.equalsIgnoreCase("all")) {
+			return fail(c, "Pick another name: letters, numbers, _ and - only, and not \"all\".");
+		}
+		MinecraftServer server = c.getSource().getServer();
+		Group g = plan.group(id);
+		boolean fresh = g == null;
+		if (fresh) {
+			g = plan.create(id);
+			for (int i = 0; i < 4; i++) join(g, freeName(server), Role.WANDER, "none");
+		} else {
+			clear(server, g);
+		}
 		moveTo(g, c.getSource(), pos);
 		g.auu = null;
-		return save(c) ? ok(c, g.id + " is now at " + g.x + " " + g.y + " " + g.z + ".") : 0;
+		if (!save(c)) return 0;
+		return ok(c, fresh
+				? "Made " + g.id + " at " + where(g) + " with " + g.members.size() + " people. Run /unstablebots enable " + g.id + " to bring them in."
+				: g.id + " is now at " + where(g) + ".");
+	}
+
+	private int size(CommandContext<CommandSourceStack> c) {
+		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		if (g == null) return fail(c, "Unknown place. Press Tab to see the names.");
+		g.radius = IntegerArgumentType.getInteger(c, "blocks");
+		return save(c) ? ok(c, "People in " + g.id + " now walk up to " + g.radius + " blocks from its middle.") : 0;
+	}
+
+	private int people(CommandContext<CommandSourceStack> c) {
+		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		if (g == null) return fail(c, "Unknown place. Press Tab to see the names.");
+		MinecraftServer server = c.getSource().getServer();
+		int count = IntegerArgumentType.getInteger(c, "count");
+		// leaders are listed first, so they are the last to go
+		while (g.members.size() > count) leave(server, g, g.members.getLast());
+		while (g.members.size() < count) join(g, freeName(server), Role.WANDER, "none");
+		return save(c) ? ok(c, g.id + " has " + count + " people.") : 0;
+	}
+
+	private int add(CommandContext<CommandSourceStack> c, String job, String gear) {
+		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		if (g == null) return fail(c, "Unknown place. Press Tab to see the names.");
+		String name = StringArgumentType.getString(c, "bot");
+		if (!name.matches("[A-Za-z0-9_]{1,16}")) return fail(c, "Bot names are up to 16 letters, numbers and _.");
+		if (!List.of("wander", "hold", "guard", "boss").contains(job)) return fail(c, "The job is wander, hold, guard or boss.");
+		if (!List.of("none", "iron", "diamond", "netherite", "random").contains(gear)) {
+			return fail(c, "The gear is none, iron, diamond, netherite or random.");
+		}
+		MinecraftServer server = c.getSource().getServer();
+		Group home = plan.home(name);
+		if (home != null && home != g) return fail(c, name + " already lives in " + home.id + ". Remove them there first.");
+		if (home == null && online(server, name) != null) return fail(c, name + " is already in this world.");
+		// adding someone again changes their job and gear
+		if (home == g) leave(server, g, member(g, name));
+		join(g, name, Role.valueOf(job.toUpperCase(Locale.ROOT)), gear);
+		return save(c) ? ok(c, name + " lives in " + g.id + " now.") : 0;
+	}
+
+	private int remove(CommandContext<CommandSourceStack> c) {
+		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		if (g == null) return fail(c, "Unknown place. Press Tab to see the names.");
+		Member m = member(g, StringArgumentType.getString(c, "bot"));
+		if (m == null) return fail(c, "Nobody by that name lives in " + g.id + ".");
+		leave(c.getSource().getServer(), g, m);
+		return save(c) ? ok(c, m.name + " left " + g.id + ".") : 0;
+	}
+
+	private int delete(CommandContext<CommandSourceStack> c) {
+		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		if (g == null) return fail(c, "Unknown place. Press Tab to see the names.");
+		if (!g.custom) return fail(c, g.id + " comes with the mod. Use /unstablebots disable " + g.id + " instead.");
+		MinecraftServer server = c.getSource().getServer();
+		clear(server, g);
+		for (Member m : List.copyOf(g.members)) leave(server, g, m);
+		plan.groups.remove(g);
+		return save(c) ? ok(c, g.id + " is gone.") : 0;
+	}
+
+	private String freeName(MinecraftServer server) {
+		return plan.freeName(name -> online(server, name) != null);
+	}
+
+	private static Member member(Group g, String name) {
+		for (Member m : g.members) if (m.name.equalsIgnoreCase(name)) return m;
+		return null;
+	}
+
+	private void join(Group g, String name, Role role, String gear) {
+		g.add(role, gear, name);
+		bots.put(name, new Bot(g, g.members.getLast()));
+	}
+
+	private void leave(MinecraftServer server, Group g, Member m) {
+		dismiss(server, g, m);
+		g.members.remove(m);
+		Bot b = bots.get(m.name);
+		if (b != null && b.group == g) bots.remove(m.name);
 	}
 
 	private int withers(CommandContext<CommandSourceStack> c) {
@@ -288,7 +419,7 @@ public class UnstableBots implements ModInitializer {
 		for (Group g : plan.groups) {
 			long online = g.members.stream().filter(m -> online(server, m.name) != null).count();
 			sb.append("\n ").append(g.id).append(g.on ? " ON: " : " off: ").append(online).append("/").append(g.members.size());
-			sb.append(g.placed ? " at " + g.x + " " + g.y + " " + g.z : " not placed");
+			sb.append(g.placed ? " at " + where(g) : g.auu != null && g.missing == null && AuuPlaces.installed() ? " found when enabled" : " not placed");
 		}
 		return ok(c, sb.toString());
 	}
@@ -329,6 +460,7 @@ public class UnstableBots implements ModInitializer {
 
 	/** Somewhere to stand inside the place. Falls back to the exact spot it was placed at. */
 	private BlockPos spot(ServerLevel level, Group g) {
+		if (!g.settled && level.hasChunk(g.x >> 4, g.z >> 4)) settle(level, g);
 		for (int i = 0; i < 16; i++) {
 			int x = g.x + rng.nextInt(g.radius * 2 + 1) - g.radius;
 			int z = g.z + rng.nextInt(g.radius * 2 + 1) - g.radius;
@@ -341,11 +473,28 @@ public class UnstableBots implements ModInitializer {
 			}
 			for (int dy = 3; dy >= -4; dy--) {
 				BlockPos p = new BlockPos(x, g.y + dy, z);
-				if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()
-						&& level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) return p;
+				if (standable(level, p)) return p;
 			}
 		}
 		return new BlockPos(g.x, g.y, g.z);
+	}
+
+	/** AUU gives rough heights for indoor places, and a hand-placed one may be in mid-air: move it to the nearest floor. */
+	private static void settle(ServerLevel level, Group g) {
+		g.settled = true;
+		if (g.surface) return;
+		for (int d = 0; d <= 48; d++) {
+			for (int y : new int[] {g.y - d, g.y + d}) {
+				if (!standable(level, new BlockPos(g.x, y, g.z))) continue;
+				g.y = y;
+				return;
+			}
+		}
+	}
+
+	private static boolean standable(ServerLevel level, BlockPos p) {
+		return level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()
+				&& level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP);
 	}
 
 	private static String xyz(BlockPos p) {
@@ -435,6 +584,12 @@ public class UnstableBots implements ModInitializer {
 	}
 
 	private void act(MinecraftServer server, ServerLevel level, Bot b, ServerPlayer body, long now) {
+		if (body.level() != level) { // wandered through a portal, or came back to life at world spawn
+			b.target = null;
+			run(server, "vexbot attack stop " + b.member.name);
+			runIn(server, b.group, "tp " + b.member.name + " " + xyz(spot(level, b.group)));
+			return;
+		}
 		if (b.target != null) {
 			ServerPlayer t = online(server, b.target);
 			double giveUp = plan.chaseDistance;
@@ -547,14 +702,16 @@ public class UnstableBots implements ModInitializer {
 
 	private void clear(MinecraftServer server, Group g) {
 		release(server, g);
-		for (Member m : g.members) {
-			Bot b = bots.get(m.name);
-			if (b == null || b.group != g) continue;
-			b.target = null;
-			b.spawnAt = 0;
-			if (g.on && online(server, m.name) != null) run(server, "vexbot kill " + m.name);
-		}
+		for (Member m : g.members) dismiss(server, g, m);
 		if (g.on && g.withers > 0) killWithers(server);
+	}
+
+	private void dismiss(MinecraftServer server, Group g, Member m) {
+		Bot b = bots.get(m.name);
+		if (b == null || b.group != g) return;
+		if (g.on && online(server, m.name) != null) run(server, "vexbot kill " + m.name);
+		b.target = null;
+		b.spawnAt = 0;
 	}
 
 	private void clearAll(MinecraftServer server) {
