@@ -1,168 +1,445 @@
 package dev.unstable.bots;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.LevelResource;
+
+import dev.unstable.bots.WorldPlan.Group;
+import dev.unstable.bots.WorldPlan.Member;
+import dev.unstable.bots.WorldPlan.Role;
 
 /**
- * Fills the world with bot players by sending VexBot's own commands: roamers walk between towns,
- * bandits sit at camps and attack real players who come close. Nothing of VexBot is copied or bundled.
+ * Fills places in a world with the people who live there, by sending VexBot's own commands.
+ * Bots only exist while a real player is near their place, so far-apart places cost nothing.
  */
 public class UnstableBots implements ModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("unstablebots");
+	private static final String WITHER_TAG = "unstablebots_wither";
 
 	private static class Bot {
-		final String name;
-		final boolean bandit;
-		BotConfig.Place home;
-		String target; // real player a bandit is attacking
-		long nextRoam;
+		final Group group;
+		final Member member;
+		boolean geared;
+		String target;
+		long nextMove;
+		long spawnAt;
 
-		Bot(String name, boolean bandit) {
-			this.name = name;
-			this.bandit = bandit;
+		Bot(Group group, Member member) {
+			this.group = group;
+			this.member = member;
 		}
 	}
 
 	private final Random rng = new Random();
-	private final Map<String, Bot> bots = new HashMap<>();
-	private BotConfig config = new BotConfig();
-	private long started = -1;
-	private boolean spawned;
+	private final Map<String, Bot> bots = new LinkedHashMap<>();
+	private final Map<Group, Boolean> active = new LinkedHashMap<>();
+	private WorldPlan plan = new WorldPlan();
+	private boolean planBroken;
+	private long nextWither;
+	private long nextLine;
 
 	@Override
 	public void onInitialize() {
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			config = BotConfig.load(FabricLoader.getInstance().getConfigDir().resolve("unstable-bots.json"));
-			bots.clear();
-			spawned = false;
-			started = -1;
-		});
+		ServerLifecycleEvents.SERVER_STARTED.register(this::load);
 		ServerTickEvents.END_SERVER_TICK.register(this::tick);
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer p) onDeath(p);
+		});
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (player instanceof ServerPlayer p && level.getBlockState(hit.getBlockPos()).is(Blocks.BELL)) wakeBoss(p);
+			return InteractionResult.PASS;
+		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> dispatcher.register(
 				Commands.literal("unstablebots").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-						.then(Commands.literal("status").executes(c -> {
-							long present = bots.keySet().stream().filter(n -> c.getSource().getServer().getPlayerList().getPlayerByName(n) != null).count();
-							c.getSource().sendSuccess(() -> Component.literal(present + " of " + bots.size() + " bots online"), false);
-							return 1;
-						}))
+						.then(Commands.literal("start").executes(this::start))
+						.then(Commands.literal("stop").executes(this::stop))
+						.then(Commands.literal("status").executes(this::status))
 						.then(Commands.literal("reload").executes(c -> {
-							config = BotConfig.load(FabricLoader.getInstance().getConfigDir().resolve("unstable-bots.json"));
-							c.getSource().sendSuccess(() -> Component.literal("Config reloaded. New counts apply after a restart."), false);
-							return 1;
-						}))));
+							clearAll(c.getSource().getServer());
+							load(c.getSource().getServer());
+							return planBroken ? fail(c, "unstable-bots.json has a mistake in it. See the log.") : ok(c, "Reloaded.");
+						}))
+						.then(Commands.literal("withers").then(Commands.argument("count", IntegerArgumentType.integer(0, 20))
+								.executes(this::withers)))
+						.then(Commands.literal("place").then(Commands.argument("place", StringArgumentType.word())
+								.suggests((c, b) -> SharedSuggestionProvider.suggest(plan.groups.stream().map(g -> g.id), b))
+								.executes(this::place)))));
 	}
 
-	private void run(MinecraftServer server, String command) {
-		CommandSourceStack src = server.createCommandSourceStack().withSuppressedOutput();
-		server.getCommands().performPrefixedCommand(src, command);
+	// ---- saving ----
+
+	private static Path file(MinecraftServer server) {
+		return server.getWorldPath(LevelResource.ROOT).resolve("unstable-bots.json");
 	}
 
-	private int surfaceY(ServerLevel level, int x, int z) {
-		level.getChunk(x >> 4, z >> 4);
-		return level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-	}
-
-	private int[] pointIn(ServerLevel level, BotConfig.Place p) {
-		int x = p.x + rng.nextInt(p.radius * 2 + 1) - p.radius;
-		int z = p.z + rng.nextInt(p.radius * 2 + 1) - p.radius;
-		return new int[] {x, surfaceY(level, x, z), z};
-	}
-
-	private void spawnAll(MinecraftServer server) {
-		ServerLevel level = server.overworld();
-		if (config.towns.isEmpty() || config.camps.isEmpty()) return;
-		List<Bot> list = new ArrayList<>();
-		for (int i = 0; i < config.roamers; i++) list.add(new Bot(pick(config.roamerNames, i), false));
-		for (int i = 0; i < config.bandits; i++) list.add(new Bot("[B]" + pick(config.banditNames, i), true));
-		for (Bot b : list) {
-			b.home = b.bandit ? config.camps.get(rng.nextInt(config.camps.size())) : config.towns.get(rng.nextInt(config.towns.size()));
-			b.nextRoam = started + 20L * config.roamIntervalSeconds + rng.nextInt(20 * 60);
-			bots.put(b.name, b);
+	private void load(MinecraftServer server) {
+		planBroken = false;
+		try {
+			plan = WorldPlan.load(file(server));
+		} catch (IOException e) {
+			LOG.error("Bots are off: could not read {}", file(server), e);
+			plan = new WorldPlan();
+			planBroken = true;
 		}
-		for (Bot b : bots.values()) spawnBot(server, level, b);
-	}
-
-	private static String pick(List<String> names, int i) {
-		String base = names.get(i % names.size());
-		return i < names.size() ? base : base + (i / names.size() + 1);
-	}
-
-	private void spawnBot(MinecraftServer server, ServerLevel level, Bot b) {
-		int[] p = pointIn(level, b.home);
-		String kit = b.bandit ? config.banditKit : config.roamerKit;
-		run(server, "vexbot spawn " + b.name + " " + p[0] + " " + p[1] + " " + p[2] + (kit.isBlank() ? "" : " " + kit));
-	}
-
-	private void tick(MinecraftServer server) {
-		if (!config.enabled) return;
-		long now = server.getTickCount();
-		if (started < 0) started = now;
-		if (now % 20 != 0) return;
-		if (!spawned) {
-			// wait for VexBot's command tree and the spawn chunks
-			if (now - started < 200 || server.getCommands().getDispatcher().getRoot().getChild("vexbot") == null) return;
-			spawned = true;
-			spawnAll(server);
-			return;
-		}
-		ServerLevel level = server.overworld();
-		for (Bot b : bots.values()) {
-			ServerPlayer bot = server.getPlayerList().getPlayerByName(b.name);
-			if (bot == null) {
-				if (now % 600 == 0) spawnBot(server, level, b); // respawn every 30 s while missing
-				continue;
-			}
-			if (b.bandit) tickBandit(server, level, b, bot);
-			else if (now >= b.nextRoam) {
-				BotConfig.Place dest = config.towns.get(rng.nextInt(config.towns.size()));
-				int[] p = pointIn(level, dest);
-				run(server, "vexbot goto " + b.name + " " + p[0] + " " + p[1] + " " + p[2]);
-				b.nextRoam = now + 20L * config.roamIntervalSeconds + rng.nextInt(20 * 60);
-			}
+		bots.clear();
+		active.clear();
+		nextWither = 0;
+		nextLine = 0;
+		for (Group g : plan.groups) {
+			for (Member m : g.members) bots.put(m.name, new Bot(g, m));
 		}
 	}
 
-	private void tickBandit(MinecraftServer server, ServerLevel level, Bot b, ServerPlayer bot) {
+	private boolean save(CommandContext<CommandSourceStack> c) {
+		if (planBroken) {
+			fail(c, "unstable-bots.json has a mistake in it. Fix it, then run /unstablebots reload.");
+			return false;
+		}
+		try {
+			plan.save(file(c.getSource().getServer()));
+			return true;
+		} catch (IOException e) {
+			LOG.error("Could not save the bot plan", e);
+			fail(c, "Could not save unstable-bots.json. See the log.");
+			return false;
+		}
+	}
+
+	// ---- commands ----
+
+	private static int ok(CommandContext<CommandSourceStack> c, String text) {
+		c.getSource().sendSuccess(() -> Component.literal(text), false);
+		return 1;
+	}
+
+	private static int fail(CommandContext<CommandSourceStack> c, String text) {
+		c.getSource().sendFailure(Component.literal(text));
+		return 0;
+	}
+
+	private static boolean hasVexBot(MinecraftServer server) {
+		return server.getCommands().getDispatcher().getRoot().getChild("vexbot") != null;
+	}
+
+	private static void moveTo(Group g, CommandSourceStack src) {
+		BlockPos p = BlockPos.containing(src.getPosition());
+		g.x = p.getX();
+		g.y = p.getY();
+		g.z = p.getZ();
+		g.dimension = src.getLevel().dimension().identifier().toString();
+		g.placed = true;
+	}
+
+	private int start(CommandContext<CommandSourceStack> c) {
+		if (!hasVexBot(c.getSource().getServer())) return fail(c, "VexBot is not installed.");
+		Group spawn = plan.group("spawn");
+		if (spawn != null && !spawn.placed) moveTo(spawn, c.getSource());
+		plan.enabled = true;
+		return save(c) ? ok(c, "Bots are on. Go to each city and run /unstablebots place <name>.") : 0;
+	}
+
+	private int stop(CommandContext<CommandSourceStack> c) {
+		clearAll(c.getSource().getServer());
+		plan.enabled = false;
+		return save(c) ? ok(c, "Bots are off.") : 0;
+	}
+
+	private int place(CommandContext<CommandSourceStack> c) {
+		Group g = plan.group(StringArgumentType.getString(c, "place"));
+		if (g == null) return fail(c, "Unknown place.");
+		deactivate(c.getSource().getServer(), g);
+		moveTo(g, c.getSource());
+		return save(c) ? ok(c, g.id + " is now at " + g.x + " " + g.y + " " + g.z + ".") : 0;
+	}
+
+	private int withers(CommandContext<CommandSourceStack> c) {
+		Group g = plan.group("spawn");
+		if (g == null) return fail(c, "There is no spawn place.");
+		g.withers = IntegerArgumentType.getInteger(c, "count");
+		if (g.withers == 0) killWithers(c.getSource().getServer());
+		return save(c) ? ok(c, "Spawn keeps " + g.withers + " withers.") : 0;
+	}
+
+	private int status(CommandContext<CommandSourceStack> c) {
+		MinecraftServer server = c.getSource().getServer();
+		StringBuilder sb = new StringBuilder(plan.enabled ? "Bots are on." : "Bots are off.");
+		for (Group g : plan.groups) {
+			long online = g.members.stream().filter(m -> online(server, m.name) != null).count();
+			sb.append("\n ").append(g.id).append(": ").append(online).append("/").append(g.members.size());
+			sb.append(g.placed ? " at " + g.x + " " + g.y + " " + g.z : " not placed");
+		}
+		return ok(c, sb.toString());
+	}
+
+	// ---- helpers ----
+
+	private static void run(MinecraftServer server, String command) {
+		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
+	}
+
+	private static void runIn(MinecraftServer server, Group g, String command) {
+		run(server, "execute in " + g.dimension + " run " + command);
+	}
+
+	private static ServerPlayer online(MinecraftServer server, String name) {
+		return server.getPlayerList().getPlayerByName(name);
+	}
+
+	private static ServerLevel levelOf(MinecraftServer server, Group g) {
+		for (ServerLevel level : server.getAllLevels()) {
+			if (level.dimension().identifier().toString().equals(g.dimension)) return level;
+		}
+		return null;
+	}
+
+	private boolean isReal(ServerPlayer p) {
+		return !bots.containsKey(p.getScoreboardName());
+	}
+
+	/** Closest real player to a point, or null when none is within range. */
+	private ServerPlayer nearestReal(ServerLevel level, double x, double y, double z, double range, boolean canFight) {
 		ServerPlayer nearest = null;
-		double best = (double) config.banditAggroRadius * config.banditAggroRadius;
-		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-			if (bots.containsKey(p.getGameProfile().name()) || p.isSpectator() || p.level() != bot.level()) continue;
-			double d = p.distanceToSqr(bot);
-			if (d < best) {
+		double best = range * range;
+		for (ServerPlayer p : level.players()) {
+			if (!isReal(p) || !p.isAlive() || p.isSpectator() || (canFight && p.isCreative())) continue;
+			double d = p.distanceToSqr(x, y, z);
+			if (d <= best) {
 				best = d;
 				nearest = p;
 			}
 		}
-		if (nearest != null) {
-			String name = nearest.getGameProfile().name();
-			if (!name.equals(b.target)) {
-				b.target = name;
-				run(server, "vexbot attack " + name + " " + b.name);
+		return nearest;
+	}
+
+	/** Somewhere to stand inside the place. Falls back to the exact spot it was placed at. */
+	private BlockPos spot(ServerLevel level, Group g) {
+		for (int i = 0; i < 16; i++) {
+			int x = g.x + rng.nextInt(g.radius * 2 + 1) - g.radius;
+			int z = g.z + rng.nextInt(g.radius * 2 + 1) - g.radius;
+			if (!level.hasChunk(x >> 4, z >> 4)) continue;
+			if (g.surface) {
+				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				BlockPos p = new BlockPos(x, y, z);
+				if (y > level.getMinY() && level.getFluidState(p.below()).isEmpty()) return p;
+				continue;
 			}
-		} else if (b.target != null) {
-			b.target = null;
-			run(server, "vexbot attack stop " + b.name);
-			int[] p = pointIn(level, b.home);
-			run(server, "vexbot goto " + b.name + " " + p[0] + " " + p[1] + " " + p[2]);
+			for (int dy = 3; dy >= -4; dy--) {
+				BlockPos p = new BlockPos(x, g.y + dy, z);
+				if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir()
+						&& level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) return p;
+			}
 		}
+		return new BlockPos(g.x, g.y, g.z);
+	}
+
+	private static String xyz(BlockPos p) {
+		return p.getX() + " " + p.getY() + " " + p.getZ();
+	}
+
+	// ---- the loop ----
+
+	private void tick(MinecraftServer server) {
+		if (!plan.enabled || server.getTickCount() % 20 != 0 || !hasVexBot(server)) return;
+		long now = server.getTickCount();
+		boolean spawnedOne = false;
+		for (Group g : plan.groups) {
+			ServerLevel level = g.placed ? levelOf(server, g) : null;
+			if (level == null) continue;
+			boolean on = active.getOrDefault(g, false);
+			double range = on ? plan.activeDistance * 1.5 : plan.activeDistance;
+			boolean near = nearestReal(level, g.x, g.y, g.z, range, false) != null;
+			if (!near) {
+				if (on) deactivate(server, g);
+				continue;
+			}
+			active.put(g, true);
+			for (Member m : g.members) {
+				Bot b = bots.get(m.name);
+				if (b == null || b.group != g) continue;
+				ServerPlayer body = online(server, m.name);
+				if (body == null || !body.isAlive()) {
+					// one new bot a second keeps arriving somewhere from stalling the game
+					if (body == null && !spawnedOne && now >= b.spawnAt) {
+						spawnedOne = true;
+						spawn(server, level, b, now);
+					}
+					continue;
+				}
+				if (!b.geared) gear(server, b);
+				act(server, level, b, body, now);
+			}
+			if (g.withers > 0) keepWithers(server, level, g, now);
+			chatter(server, level, g, now);
+		}
+	}
+
+	private void spawn(MinecraftServer server, ServerLevel level, Bot b, long now) {
+		b.geared = false;
+		b.target = null;
+		b.nextMove = now + 100;
+		b.spawnAt = now + 200; // try again if VexBot did not make it
+		runIn(server, b.group, "vexbot spawn " + b.member.name + " " + xyz(spot(level, b.group)));
+	}
+
+	private void gear(MinecraftServer server, Bot b) {
+		b.geared = true;
+		String name = b.member.name;
+		switch (b.member.gear) {
+			case "none" -> { }
+			case "random" -> run(server, "vexbot randomgear " + name);
+			default -> {
+				String tier = "minecraft:" + b.member.gear;
+				run(server, "item replace entity " + name + " armor.head with " + tier + "_helmet");
+				run(server, "item replace entity " + name + " armor.chest with " + tier + "_chestplate");
+				run(server, "item replace entity " + name + " armor.legs with " + tier + "_leggings");
+				run(server, "item replace entity " + name + " armor.feet with " + tier + "_boots");
+				run(server, "item replace entity " + name + " hotbar.0 with " + tier + "_sword");
+				run(server, "item replace entity " + name + " hotbar.1 with minecraft:golden_apple 8");
+				if (b.member.role == Role.BOSS) run(server, "item replace entity " + name + " weapon.offhand with minecraft:totem_of_undying");
+			}
+		}
+	}
+
+	private void act(MinecraftServer server, ServerLevel level, Bot b, ServerPlayer body, long now) {
+		if (b.member.role == Role.HOSTILE && b.target == null) {
+			ServerPlayer p = nearestReal(level, body.getX(), body.getY(), body.getZ(), plan.hostileDistance, true);
+			if (p != null) attack(server, b, p);
+		}
+		if (b.target != null) {
+			ServerPlayer t = online(server, b.target);
+			double giveUp = plan.hostileDistance * 2.0;
+			if (t != null && t.isAlive() && t.level() == body.level() && t.distanceToSqr(body) < giveUp * giveUp) return;
+			b.target = null;
+			run(server, "vexbot attack stop " + b.member.name);
+			runIn(server, b.group, "vexbot goto " + b.member.name + " " + xyz(spot(level, b.group)));
+			b.nextMove = now + 600;
+			return;
+		}
+		boolean walks = b.member.role == Role.WANDER || b.member.role == Role.HOSTILE;
+		if (walks && now >= b.nextMove) {
+			b.nextMove = now + 300 + rng.nextInt(600);
+			runIn(server, b.group, "vexbot goto " + b.member.name + " " + xyz(spot(level, b.group)));
+		}
+	}
+
+	private void attack(MinecraftServer server, Bot b, ServerPlayer p) {
+		b.target = p.getScoreboardName();
+		run(server, "vexbot goto " + b.member.name + " stop");
+		run(server, "vexbot attack " + b.target + " " + b.member.name);
+	}
+
+	private void chatter(MinecraftServer server, ServerLevel level, Group g, long now) {
+		if (now < nextLine || g.lines.isEmpty() || g.members.isEmpty()) return;
+		if (nearestReal(level, g.x, g.y, g.z, g.radius + 24, false) == null) return;
+		Member m = g.members.get(rng.nextInt(g.members.size()));
+		if (m.role == Role.BOSS || online(server, m.name) == null) return;
+		nextLine = now + 600 + rng.nextInt(1200);
+		run(server, "vexbot say " + m.name + " " + g.lines.get(rng.nextInt(g.lines.size())));
+	}
+
+	// ---- Lakerek: AFK until someone rings a bell in his temple ----
+
+	private void wakeBoss(ServerPlayer ringer) {
+		if (!plan.enabled || !isReal(ringer) || ringer.isCreative()) return;
+		MinecraftServer server = ringer.level().getServer();
+		for (Bot b : bots.values()) {
+			if (b.member.role != Role.BOSS || b.target != null) continue;
+			ServerPlayer body = online(server, b.member.name);
+			if (body == null || !body.isAlive() || body.level() != ringer.level() || body.distanceToSqr(ringer) > 48 * 48) continue;
+			run(server, "vexbot say " + b.member.name + " who woke me up?");
+			attack(server, b, ringer);
+		}
+	}
+
+	private void onDeath(ServerPlayer p) {
+		Bot b = bots.get(p.getScoreboardName());
+		if (b == null || !active.getOrDefault(b.group, false)) return;
+		MinecraftServer server = p.level().getServer();
+		boolean boss = b.member.role == Role.BOSS;
+		b.target = null;
+		b.spawnAt = server.getTickCount() + 20L * (boss ? plan.bossRespawnSeconds : plan.respawnSeconds);
+		if (boss) {
+			run(server, "weather thunder 60s");
+			for (Member m : b.group.members) {
+				if (m.role != Role.BOSS && online(server, m.name) != null) run(server, "vexbot say " + m.name + " you should not have done that");
+			}
+		}
+	}
+
+	// ---- withers around spawn ----
+
+	private static List<? extends Entity> withersIn(ServerLevel level) {
+		return level.getEntities(EntityType.WITHER, w -> w.isAlive() && w.getTags().contains(WITHER_TAG));
+	}
+
+	private void keepWithers(MinecraftServer server, ServerLevel level, Group g, long now) {
+		List<? extends Entity> withers = withersIn(level);
+		double leash = g.radius * 2.0;
+		for (Entity w : withers) {
+			double dx = w.getX() - g.x, dz = w.getZ() - g.z;
+			if (dx * dx + dz * dz > leash * leash) {
+				BlockPos p = spot(level, g).above(12);
+				w.teleportTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+			}
+		}
+		if (withers.size() < g.withers && now >= nextWither) {
+			nextWither = now + 600;
+			runIn(server, g, "summon minecraft:wither " + xyz(spot(level, g).above(12)) + " {Tags:[\"" + WITHER_TAG + "\"]}");
+		}
+	}
+
+	private static void killWithers(MinecraftServer server) {
+		for (ServerLevel level : server.getAllLevels()) {
+			for (Entity w : List.copyOf(withersIn(level))) w.discard();
+		}
+	}
+
+	// ---- leaving ----
+
+	private void deactivate(MinecraftServer server, Group g) {
+		if (!active.getOrDefault(g, false)) return;
+		active.put(g, false);
+		for (Member m : g.members) {
+			Bot b = bots.get(m.name);
+			if (b == null || b.group != g) continue;
+			b.target = null;
+			if (online(server, m.name) != null) run(server, "vexbot kill " + m.name);
+		}
+		if (g.withers > 0) killWithers(server);
+	}
+
+	private void clearAll(MinecraftServer server) {
+		for (Group g : plan.groups) deactivate(server, g);
 	}
 }

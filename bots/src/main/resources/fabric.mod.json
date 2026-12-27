@@ -6,7 +6,7 @@
 	"description": "Server add-on that fills a world with roaming bot players and bandits by driving the VexBot mod's commands. Needs VexBot. Works on top of Accurate Unstable Universe or the Unstable Universe Terrain mod.",
 	"authors": ["Unstable Universe fan add-on"],
 	"license": "MIT",
-	"environment": "server",
+	"environment": "*",
 	"entrypoints": {
 		"main": ["dev.unstable.bots.UnstableBots"]
 	},
@@ -14,7 +14,9 @@
 		"fabricloader": ">=0.18.1",
 		"minecraft": "~1.21.11",
 		"java": ">=21",
-		"fabric-api": "*",
+		"fabric-api": "*"
+	},
+	"suggests": {
 		"vexbot": "*"
 	}
 }
