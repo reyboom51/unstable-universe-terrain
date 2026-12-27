@@ -122,6 +122,36 @@ public class UnstableBots implements ModInitializer {
 		for (Group g : plan.groups) {
 			for (Member m : g.members) bots.put(m.name, new Bot(g, m));
 		}
+		if (plan.enabled) findPlaces(server);
+	}
+
+	/** Fills in every place AUU can tell us about. Places set by hand have no AUU name and stay as they are. */
+	private int findPlaces(MinecraftServer server) {
+		AuuPlaces auu = AuuPlaces.open(server);
+		int found = 0;
+		for (Group g : plan.groups) {
+			if (g.auu == null || !AuuPlaces.installed()) continue;
+			AuuPlaces.Spot s = null;
+			if (g.auu.startsWith("@")) {
+				String[] p = g.auu.substring(1).split(" ");
+				s = new AuuPlaces.Spot(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), true);
+			} else if (auu != null) {
+				s = auu.find(g.auu);
+			}
+			if (s == null) {
+				// a wrong old position is worse than none: AUU may have this build switched off here
+				if (auu != null) g.placed = false;
+				continue;
+			}
+			g.x = s.x();
+			g.y = s.y();
+			g.z = s.z() + g.auuOffsetZ;
+			g.surface = s.surface();
+			g.dimension = "minecraft:overworld";
+			g.placed = true;
+			found++;
+		}
+		return found;
 	}
 
 	private boolean save(CommandContext<CommandSourceStack> c) {
@@ -168,7 +198,10 @@ public class UnstableBots implements ModInitializer {
 		Group spawn = plan.group("spawn");
 		if (spawn != null && !spawn.placed) moveTo(spawn, c.getSource(), BlockPos.containing(c.getSource().getPosition()));
 		plan.enabled = true;
-		return save(c) ? ok(c, "Bots are on. Go to each city and run /unstablebots place <name>.") : 0;
+		int found = findPlaces(c.getSource().getServer());
+		if (!save(c)) return 0;
+		return ok(c, found > 0 ? "Bots are on. Found " + found + " places from AUU."
+				: "Bots are on. Go to each city and run /unstablebots place <name>.");
 	}
 
 	private int stop(CommandContext<CommandSourceStack> c) {
@@ -182,6 +215,7 @@ public class UnstableBots implements ModInitializer {
 		if (g == null) return fail(c, "Unknown place.");
 		deactivate(c.getSource().getServer(), g);
 		moveTo(g, c.getSource(), pos);
+		g.auu = null;
 		return save(c) ? ok(c, g.id + " is now at " + g.x + " " + g.y + " " + g.z + ".") : 0;
 	}
 

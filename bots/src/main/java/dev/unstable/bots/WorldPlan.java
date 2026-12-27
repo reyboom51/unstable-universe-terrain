@@ -39,6 +39,10 @@ public class WorldPlan {
 		public String id;
 		/** Off until someone runs /unstablebots place while standing there. */
 		public boolean placed;
+		/** The name AUU knows this place by. When set, its position is looked up each time the world starts. */
+		public String auu;
+		/** Added to the position AUU gives, for places whose arrival point is outside the walls. */
+		public int auuOffsetZ;
 		public String dimension = "minecraft:overworld";
 		public int x, y, z;
 		public int radius;
@@ -59,6 +63,11 @@ public class WorldPlan {
 			for (String n : names) members.add(new Member(n, role, gear));
 			return this;
 		}
+
+		Group auu(String name) {
+			auu = name;
+			return this;
+		}
 	}
 
 	public boolean enabled;
@@ -76,29 +85,49 @@ public class WorldPlan {
 		spawn.withers = 3;
 		out.add(spawn.add(Role.WANDER, "none", "Tomas_", "NiaPlays", "Brixton", "CallaLily", "OdoTheNew", "PimPim"));
 		out.add(new Group("bandits", 40, true, List.of("drop your stuff", "wrong road, buddy", "nobody leaves spawn rich"))
-				.add(Role.HOSTILE, "iron", "Skar", "Ruk", "Gloomy", "Thornn", "Snag"));
+				.add(Role.HOSTILE, "iron", "Skar", "Ruk", "Gloomy", "Thornn", "Snag").auu("@-780 90 20"));
 		out.add(new Group("capital_city", 40, true, List.of("welcome to Capital City", "taxes are due again", "stay off the spawn road"))
-				.add(Role.WANDER, "random", "Hollis", "MaraM", "DexTrade", "IslaB", "Fennn"));
+				.add(Role.WANDER, "random", "Hollis", "MaraM", "DexTrade", "IslaB", "Fennn").auu("capital_city"));
 		out.add(new Group("farlands_civilization", 40, true, List.of("which district are you?", "the test is one wither and five items",
 				"true farmers don't kill", "warriors, to the wall"))
 				.add(Role.WANDER, "none", "BuilderJuno", "BuilderSable", "FarmerWren", "FarmerOak")
-				.add(Role.WANDER, "diamond", "WarriorKade", "WarriorReva", "WarriorMoss"));
+				.add(Role.WANDER, "diamond", "WarriorKade", "WarriorReva", "WarriorMoss").auu("@-32493 100 12555790"));
 		out.add(new Group("city_of_gods", 24, false, List.of("we were here on day one", "you are a guest here", "do not go past the city"))
 				.add(Role.HOLD, "netherite", "Serpentbound333")
 				.add(Role.WANDER, "netherite", "Firestar2008", "GeeGeeGamer")
-				.add(Role.HOSTILE, "netherite", "Nitenly"));
+				.add(Role.HOSTILE, "netherite", "Nitenly").auu("city_of_gods"));
 		out.add(new Group("lakerek_temple", 8, false, List.of("Lakerek is resting", "do not ring the bell"))
 				.add(Role.BOSS, "netherite", "Lakerek")
-				.add(Role.HOLD, "diamond", "Mxsterwu"));
+				.add(Role.HOLD, "diamond", "Mxsterwu").auu("farlands_lak_temple"));
 		out.add(new Group("mist_civilization", 40, true, List.of("keep the fires lit", "how did you find us?", "nobody comes this far"))
-				.add(Role.WANDER, "iron", "FrostEira", "FrostHalden", "FrostYrsa", "FrostBram", "FrostSigne"));
+				.add(Role.WANDER, "iron", "FrostEira", "FrostHalden", "FrostYrsa", "FrostBram", "FrostSigne").auu("mist_civilization"));
 		out.add(new Group("mistral_cave", 12, false, List.of("mind the ice", "quiet, it echoes in here"))
-				.add(Role.WANDER, "iron", "CaveOrrin", "CaveTilda"));
-		out.add(new Group("pirate_city", 40, true, List.of("all hail King Jaden", "that ship is not for sale", "hands off the treasure"))
-				.add(Role.HOLD, "netherite", "Jaden_MAN")
-				.add(Role.WANDER, "random", "PirateFinn", "PirateMorgan", "PirateSalt", "PirateRook", "PirateCoral"));
+				.add(Role.WANDER, "iron", "CaveOrrin", "CaveTilda").auu("mistral_cave"));
+		Group pirates = new Group("pirate_city", 64, true, List.of("all hail King Jaden", "that ship is not for sale", "hands off the treasure"))
+				.add(Role.WANDER, "netherite", "Jaden_MAN")
+				.add(Role.WANDER, "random", "PirateFinn", "PirateMorgan", "PirateSalt", "PirateRook", "PirateCoral")
+				.auu("sea_pirate_civilization");
+		pirates.auuOffsetZ = 744; // AUU arrives at sea, north of the city
+		out.add(pirates);
 		out.add(new Group("wraith_island", 32, true, List.of("you should not be here", "turn back"))
 				.add(Role.HOSTILE, "netherite", "WraithOne", "WraithTwo", "WraithThree"));
+		out.add(new Group("mafia_city", 24, false, List.of("the family sees everything", "you owe us", "nobody quits the Mafia"))
+				.add(Role.HOLD, "netherite", "ashswagg")
+				.add(Role.HOSTILE, "diamond", "MafiaGold", "MafiaDiamond", "MafiaIron").auu("mafia_city"));
+		out.add(new Group("null_hq", 32, true, List.of("NULL is watching", "wrong door"))
+				.add(Role.HOLD, "netherite", "SpokeIsHere")
+				.add(Role.HOSTILE, "netherite", "NullHunter1", "NullHunter2", "NullHunter3").auu("null_hq"));
+		out.add(new Group("law_hq", 24, false, List.of("papers, please", "the LAW does not sleep"))
+				.add(Role.HOLD, "netherite", "LettuceK")
+				.add(Role.WANDER, "diamond", "LawmanCole", "LawmanBirch", "LawmanAda").auu("law_hq"));
+		out.add(new Group("merchant_city", 32, false, List.of("best prices past spawn", "no refunds", "emeralds only"))
+				.add(Role.WANDER, "none", "TraderPell", "TraderIvo", "TraderSuri", "TraderBo").auu("merchant_city"));
+		out.add(new Group("highwater_city", 40, true, List.of("tide is up", "mind the edge"))
+				.add(Role.WANDER, "none", "WaterLena", "WaterOtis", "WaterMika").auu("highwater_city"));
+		out.add(new Group("steampunk_city", 32, false, List.of("do not touch that lever", "who broke the clock"))
+				.add(Role.WANDER, "iron", "GearHattie", "GearRolf", "GearDot").auu("steampunk"));
+		out.add(new Group("northern_council", 24, false, List.of("the council is in session", "state your business"))
+				.add(Role.WANDER, "diamond", "CouncilVera", "CouncilHugh", "CouncilNils").auu("northern_council"));
 		return out;
 	}
 
