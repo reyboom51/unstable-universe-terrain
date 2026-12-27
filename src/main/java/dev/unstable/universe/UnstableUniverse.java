@@ -76,7 +76,8 @@ public class UnstableUniverse implements ModInitializer {
 	// ---- Underworld: fall out of the bottom of the Nether and you land in it ----
 
 	private static boolean isUnstableNether(ServerLevel level) {
-		return level.getChunkSource().getGenerator() instanceof UnstableChunkGenerator g && g.isNether();
+		return level.getChunkSource().getGenerator() instanceof UnstableChunkGenerator g && g.isNether()
+				&& g.toggles.isOn(dev.unstable.universe.gen.Toggles.Terrain.UNDERWORLD);
 	}
 
 	private static void underworldTick(MinecraftServer server) {

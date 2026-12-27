@@ -40,11 +40,11 @@ public final class FarlandsGen {
 			Blocks.STONE, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.DIRT, Blocks.GRAVEL, Blocks.ANDESITE,
 			Blocks.CRACKED_STONE_BRICKS, Blocks.COARSE_DIRT};
 
-	public static void generate(ChunkWriter w, long seed) {
+	public static void generate(ChunkWriter w, long seed, Toggles toggles) {
 		for (int lx = 0; lx < 16; lx++) {
 			for (int lz = 0; lz < 16; lz++) {
 				int x = w.baseX + lx, z = w.baseZ + lz;
-				Zone zone = Regions.zoneAt(x, z);
+				Zone zone = Regions.zoneAt(x, z, toggles);
 				if (!zone.full) continue;
 				w.clearColumn(lx, lz);
 				switch (zone) {

@@ -22,14 +22,17 @@ public class UnstableBiomeSource extends BiomeSource {
 			RegistryOps.retrieveElement(Biomes.CHERRY_GROVE),
 			RegistryOps.retrieveElement(Biomes.FLOWER_FOREST),
 			RegistryOps.retrieveElement(Biomes.DESERT),
-			RegistryOps.retrieveElement(Biomes.PLAINS)
+			RegistryOps.retrieveElement(Biomes.PLAINS),
+			Toggles.CODEC.optionalFieldOf("disabled", Toggles.ALL_ON).forGetter(s -> s.toggles)
 	).apply(i, i.stable(UnstableBiomeSource::new)));
 
+	private final Toggles toggles;
 	private final BiomeSource delegate;
 	private final Holder<Biome> deepOcean, beach, snowy, cherry, flowerForest, desert, plains;
 
 	public UnstableBiomeSource(BiomeSource delegate, Holder<Biome> deepOcean, Holder<Biome> beach, Holder<Biome> snowy,
-			Holder<Biome> cherry, Holder<Biome> flowerForest, Holder<Biome> desert, Holder<Biome> plains) {
+			Holder<Biome> cherry, Holder<Biome> flowerForest, Holder<Biome> desert, Holder<Biome> plains, Toggles toggles) {
+		this.toggles = toggles;
 		this.delegate = delegate;
 		this.deepOcean = deepOcean;
 		this.beach = beach;
@@ -54,7 +57,7 @@ public class UnstableBiomeSource extends BiomeSource {
 	@Override
 	public Holder<Biome> getNoiseBiome(int qx, int qy, int qz, Climate.Sampler sampler) {
 		int x = qx << 2, z = qz << 2;
-		Zone zone = Regions.zoneAt(x, z);
+		Zone zone = Regions.zoneAt(x, z, toggles);
 		return switch (zone) {
 			case GREAT_SEA -> Regions.seaDepthFactor(x, z) < 0.5 ? beach : deepOcean;
 			case MIST -> snowy;

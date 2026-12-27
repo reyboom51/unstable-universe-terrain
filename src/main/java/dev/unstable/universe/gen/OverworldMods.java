@@ -38,11 +38,11 @@ final class OverworldMods {
 	}
 
 	/** The Mist: everything frozen over, with snow on every surface and packed-ice spires. */
-	static void mist(ChunkWriter w, long seed) {
+	static void mist(ChunkWriter w, long seed, Toggles toggles) {
 		for (int lx = 0; lx < 16; lx++) {
 			for (int lz = 0; lz < 16; lz++) {
 				int x = w.baseX + lx, z = w.baseZ + lz;
-				if (Regions.zoneAt(x, z) != Zone.MIST) continue;
+				if (Regions.zoneAt(x, z, toggles) != Zone.MIST) continue;
 				int top = w.top(lx, lz);
 				BlockState s = w.get(lx, top, lz);
 				if (s.is(Blocks.WATER)) {

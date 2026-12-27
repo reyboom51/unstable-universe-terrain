@@ -1,3 +1,5 @@
 {
-  "generator.unstableuniverse.unstable": "Unstable"
+  "generator.unstableuniverse.unstable": "Unstable",
+  "generator.unstableuniverse.unstable_no_farlands": "Unstable (no Farlands)",
+  "generator.unstableuniverse.unstable_near_only": "Unstable (Amplified + Underworld only)"
 }

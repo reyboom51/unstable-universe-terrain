@@ -29,7 +29,18 @@ public final class Regions {
 	public static final int SPOKE_FLOWER_LEN = 50_000;
 	public static final int SPOKE_WART_LEN = 50_000;
 
+	/** The region at a column with every terrain on. */
 	public static Zone zoneAt(int x, int z) {
+		return zoneAt(x, z, Toggles.ALL_ON);
+	}
+
+	/** The region at a column; a switched-off terrain counts as vanilla. */
+	public static Zone zoneAt(int x, int z, Toggles toggles) {
+		Zone zone = rawZoneAt(x, z);
+		return toggles.allows(zone) ? zone : Zone.VANILLA;
+	}
+
+	private static Zone rawZoneAt(int x, int z) {
 		if (x >= FARLANDS || z >= FARLANDS) {
 			int d = Math.max(x, z);
 			Zone zone = FAR_ZONES[0];
