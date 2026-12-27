@@ -53,26 +53,11 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew build --stacktrace 2>&1 | tee ../bots-build.log; exit ${PIPESTATUS[0]}
-      - name: bots smoke test with VexBot
-        id: botsmoke
-        if: steps.bots.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 15
-        run: |
-          set -o pipefail
-          mkdir -p bots/run bots/testmods
-          URL=$(curl -sfG https://api.modrinth.com/v2/project/vexbot/version --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["1.21.11"]' | jq -r '.[0].files | (map(select(.primary))[0] // .[0]).url')
-          echo "VexBot: $URL"
-          curl -sfL -o bots/testmods/vexbot.jar "$URL"
-          echo "eula=true" > bots/run/eula.txt
-          printf '%s\n' 'level-type=minecraft\:flat' enable-rcon=true rcon.password=test rcon.port=25576 server-port=25566 online-mode=false spawn-protection=0 pause-when-empty-seconds=0 > bots/run/server.properties
-          (cd bots && ./gradlew runServer --args=nogui > ../bots-server.log 2>&1 &)
-          timeout 720 python3 dev/bots_test.py | tee bots-smoke.log
       - name: dump API signatures (for development)
         if: always()
         run: |
           mkdir -p /tmp/out
-          cp build.log bots-build.log bots-smoke.log bots-server.log /tmp/out/ 2>/dev/null || true
+          cp build.log bots-build.log /tmp/out/ 2>/dev/null || true
           cp server.log smoke.log server-errors.log /tmp/out/ 2>/dev/null || true
           MC=""
           for j in $(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep -v sources); do
@@ -95,7 +80,7 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${GITHUB_SHA} (${{ steps.build.outcome }})"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" out
       - name: fail if build failed
-        if: steps.build.outcome != 'success' || steps.bots.outcome != 'success' || steps.botsmoke.outcome != 'success'
+        if: steps.build.outcome != 'success' || steps.bots.outcome != 'success'
         run: exit 1
       - uses: actions/upload-artifact@v7
         with:
@@ -115,3 +100,31 @@ jobs:
           else
             gh release create "$TAG" "$JAR" --target "$GITHUB_SHA" --title "Unstable Universe Terrain $TAG" --notes-file RELEASE_NOTES.md
           fi
+
+  bots-test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: bots smoke test with VexBot
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          chmod +x bots/gradlew
+          mkdir -p bots/run bots/testmods
+          URL=$(curl -sfG https://api.modrinth.com/v2/project/vexbot/version --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["1.21.11"]' | jq -r '.[0].files | (map(select(.primary))[0] // .[0]).url')
+          echo "VexBot: $URL"
+          curl -sfL -o bots/testmods/vexbot.jar "$URL"
+          echo "eula=true" > bots/run/eula.txt
+          printf '%s\n' 'level-type=minecraft\:flat' enable-rcon=true rcon.password=test rcon.port=25576 server-port=25566 online-mode=false spawn-protection=0 pause-when-empty-seconds=0 > bots/run/server.properties
+          (cd bots && ./gradlew runServer --args=nogui > ../bots-server.log 2>&1; touch ../bots-server.exited) &
+          timeout 720 python3 dev/bots_test.py | tee bots-smoke.log
+      - name: server log
+        if: always()
+        run: tail -c 60000 bots-server.log

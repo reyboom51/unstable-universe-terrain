@@ -1,5 +1,5 @@
 """Smoke test for the bots add-on, run against a dev server that has the real VexBot installed."""
-import re, socket, struct, sys, time
+import os, re, socket, struct, sys, time
 
 def recv(s, n):
     b = b""
@@ -20,6 +20,8 @@ for _ in range(300):
         s = socket.create_connection(("127.0.0.1", 25576), timeout=120)
         break
     except OSError:
+        if os.path.exists("bots-server.exited"):
+            sys.exit("the server stopped before it was ready")
         time.sleep(2)
 else:
     sys.exit("rcon never came up")
