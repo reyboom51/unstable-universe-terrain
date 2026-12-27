@@ -83,9 +83,12 @@ check("unknown place explains", "make it with" in cmd("unstablebots enable nowhe
 cmd("unstablebots place spawn 0 -60 0")
 time.sleep(3)
 check("nothing on by itself", group_count("spawn")[0] == 0)
+cmd("unstablebots withers 0")
 check("enable", "spawn is on" in cmd("unstablebots enable spawn"))
-cmd("unstablebots withers 1")
 check("fills with nobody near", until(lambda: group_count("spawn")[0] == 6, 40))
+# the wither would really kill some of them, and the headcount checks below need all six
+cmd("effect give @a minecraft:resistance infinite 4 true")
+cmd("unstablebots withers 1")
 check("wither at spawn", until(lambda: passed("execute if entity @e[type=wither,tag=unstablebots_wither]"), 40))
 cmd("unstablebots withers 0")
 time.sleep(2)
