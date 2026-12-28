@@ -18,6 +18,10 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        try: [1, 2, 3]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -28,10 +32,13 @@ jobs:
       - name: build
         run: ./gradlew build -x runClientGameTest --stacktrace
       - name: play test (real client, virtual screen)
-        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace
+        run: |
+          (sleep 75; for i in 1 2; do for p in $(pgrep -f KnotClient); do echo "@@STACK $p"; jstack $p; done; sleep 10; done) &
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace
       - name: screenshots
         if: always()
         run: |
+          find . -name '*.png' -path '*screenshot*' | head
           for f in $(find build/run -name '*.png' | sort); do
             convert "$f" -quality 70 /tmp/shot.jpg
             echo "@@FILE $(basename "$f" .png).jpg"; base64 -w 200 /tmp/shot.jpg; echo "@@END"
