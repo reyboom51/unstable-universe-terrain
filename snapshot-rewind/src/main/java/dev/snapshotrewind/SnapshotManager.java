@@ -9,12 +9,15 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -38,6 +41,7 @@ import net.minecraft.world.ticks.SavedTick;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -104,21 +108,33 @@ public final class SnapshotManager {
 			}
 			save(server, player);
 			tell(player, "saved", false);
+			chime(player, 1.2f);
 		} else {
 			if (snapshot == null) {
 				if (player != null) tell(player, "none", true);
 				return;
 			}
+			long ticks = server.overworld().getGameTime() - snapshot.gameTime;
 			rewind(server);
 			// Dying means the old player object was replaced.
 			player = server.getPlayerList().getPlayer(requestedBy);
-			if (player != null) tell(player, "rewound", false);
+			if (player != null) {
+				tell(player, "rewound", false, String.format(Locale.ROOT, "%.1f", ticks / 20.0));
+				chime(player, 0.7f);
+			}
 		}
 		SnapshotRewind.LOGGER.info("{} took {} ms", action, (System.nanoTime() - start) / 1_000_000);
 	}
 
-	private static void tell(ServerPlayer player, String key, boolean always) {
-		if (always || SnapshotConfig.INSTANCE.messages) player.displayClientMessage(Component.translatable("snapshotrewind." + key), true);
+	private static void tell(ServerPlayer player, String key, boolean always, Object... args) {
+		if (always || SnapshotConfig.INSTANCE.messages) player.displayClientMessage(Component.translatable("snapshotrewind." + key, args), true);
+	}
+
+	/** A short ding only this player hears: high for saved, low for rewound. */
+	private static void chime(ServerPlayer player, float pitch) {
+		if (!SnapshotConfig.INSTANCE.messages) return;
+		player.connection.send(new ClientboundSoundPacket(SoundEvents.NOTE_BLOCK_PLING, SoundSource.PLAYERS,
+				player.getX(), player.getY(), player.getZ(), 0.6f, pitch, 0));
 	}
 
 	static Component status(MinecraftServer server) {

@@ -16,7 +16,7 @@ public class SnapshotConfig {
 
 	/** Instead of dying, the player who saved the snapshot goes straight back to it. */
 	public boolean autoRewindOnDeath = false;
-	/** Small "Snapshot saved" / "Rewound" text above the hotbar. */
+	/** Small "Snapshot saved" / "Rewound" text above the hotbar, with a short sound. */
 	public boolean messages = true;
 
 	public static void load() {

@@ -1,9 +1,11 @@
 package dev.snapshotrewind.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.snapshotrewind.client.SnapshotRewindClient;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,6 +82,37 @@ public class RewindTest implements FabricClientGameTest {
 			}
 			context.waitTicks(60);
 			world.getClientWorld().waitForChunksRender();
+
+			// 0: keys rebound to ones Minecraft already uses (Q drops items) or that another mod might share.
+			context.runOnClient(mc -> {
+				SnapshotRewindClient.SAVE.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_V));
+				SnapshotRewindClient.REWIND.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_Q));
+				mc.options.keySocialInteractions.setKey(InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_V));
+				KeyMapping.resetMapping();
+			});
+			context.getInput().pressKey(GLFW.GLFW_KEY_V);
+			context.waitTicks(3);
+			context.runOnClient(mc -> mc.setScreen(null));
+			context.takeScreenshot("0-saved-with-v");
+			context.getInput().holdKeyFor(o -> o.keyUp, 30);
+			String[] start = new String[1];
+			server.runOnServer(s -> {
+				start[0] = inventory(player(s));
+				check("walked away", true, player(s).getZ() > 1.5);
+			});
+			context.getInput().pressKey(GLFW.GLFW_KEY_Q);
+			context.waitTicks(3);
+			server.runOnServer(s -> {
+				check("shared keys V and Q rewind", true, Math.abs(player(s).getZ() - 0.5) < 0.1);
+				check("Q didn't lose the held item", start[0], inventory(player(s)));
+			});
+			context.takeScreenshot("0-rewound-with-q");
+			context.runOnClient(mc -> {
+				SnapshotRewindClient.SAVE.setKey(SnapshotRewindClient.SAVE.getDefaultKey());
+				SnapshotRewindClient.REWIND.setKey(SnapshotRewindClient.REWIND.getDefaultKey());
+				mc.options.keySocialInteractions.setKey(mc.options.keySocialInteractions.getDefaultKey());
+				KeyMapping.resetMapping();
+			});
 
 			// 1: save in mid-air, fail the clutch, die, rewind from the death screen.
 			server.runCommand("tp @a 0.5 -25 0.5 0 45");

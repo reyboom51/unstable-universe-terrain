@@ -5,7 +5,7 @@ Save the exact moment, fail the clutch, press one key, and you're back in mid-ai
 ## Install
 
 1. Install Fabric Loader for Minecraft 1.21.11.
-2. Put `snapshot-rewind-1.0.0.jar` and Fabric API in your `mods` folder (`%appdata%\.minecraft\mods`).
+2. Put `snapshot-rewind-1.0.1.jar` and Fabric API in your `mods` folder (`%appdata%\.minecraft\mods`).
 
 Works in your own singleplayer and LAN worlds. On a server, the server needs the mod too, and only operators can use it.
 
@@ -20,7 +20,7 @@ Works in your own singleplayer and LAN worlds. On a server, the server needs the
 ## Commands
 
 - `/snapshot save`, `/snapshot rewind`, `/snapshot auto`: same as the keys
-- `/snapshot messages`: hide or show the small text above the hotbar
+- `/snapshot messages`: hide or show the small text above the hotbar and its sound
 - `/snapshot status`, `/snapshot clear`
 
 ## What gets rewound
