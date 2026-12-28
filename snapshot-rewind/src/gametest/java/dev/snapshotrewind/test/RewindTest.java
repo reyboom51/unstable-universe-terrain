@@ -137,7 +137,14 @@ public class RewindTest implements FabricClientGameTest {
 				loading[0]++;
 			}
 			System.out.println("[TEST] loading screen after rewinding from death: " + loading[0] + " ticks");
-			world.getClientWorld().waitForChunksRender();
+			int[] chunks = new int[1];
+			while (chunks[0] < 100 && context.computeOnClient(mc -> !mc.level.getBlockState(CHEST).is(Blocks.CHEST))) {
+				context.runOnClient(mc -> System.out.println("[TEST] client at " + mc.player.position() + " sees " + mc.level.getBlockState(CHEST)
+						+ ", chunk loaded " + mc.level.hasChunk(0, 0)));
+				context.waitTick();
+				chunks[0]++;
+			}
+			System.out.println("[TEST] chest visible after " + chunks[0] + " more ticks");
 			context.runOnClient(mc -> {
 				check("no screen left open on client", "null", mc.screen);
 				check("client alive", 20f, mc.player.getHealth());

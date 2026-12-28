@@ -40,8 +40,7 @@ jobs:
         run: |
           find . -name '*.png' -path '*screenshot*' | head
           for f in $(find build/run -name '*.png' | sort); do
-            convert "$f" -quality 70 /tmp/shot.jpg
-            echo "@@FILE $(basename "$f" .png).jpg"; base64 -w 200 /tmp/shot.jpg; echo "@@END"
+            echo "@@FILE $(basename "$f")"; base64 -w 200 "$f"; echo "@@END"
           done
       - name: jar
         run: |
