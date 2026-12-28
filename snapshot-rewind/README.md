@@ -34,6 +34,7 @@ Works in your own singleplayer and LAN worlds. On a server, the server needs the
 
 - One snapshot at a time, kept in memory. Closing the world loses it.
 - Not rewound: chat, scoreboards, raids, maps, game rules, world border. A fishing hook in the water is removed.
+- If the weather changed after the save, rain takes a few seconds to fade back in or out.
 - Luck isn't rewound, so mobs and drops can turn out differently on the next try.
 - Rewinding from the death screen can flash a loading screen for a moment. Auto-rewind doesn't.
 - Chunks near the snapshot stay loaded until you clear it, which uses extra memory on long trips.
