@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.snapshotrewind.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["LevelChunkMixin", "ServerLevelMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

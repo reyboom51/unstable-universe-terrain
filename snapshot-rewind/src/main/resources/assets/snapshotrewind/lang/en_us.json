@@ -1,0 +1,18 @@
+{
+	"key.category.snapshotrewind.main": "Snapshot Rewind",
+	"key.snapshotrewind.save": "Save snapshot",
+	"key.snapshotrewind.rewind": "Rewind to snapshot",
+	"key.snapshotrewind.auto": "Toggle auto-rewind on death",
+	"snapshotrewind.saved": "Snapshot saved! Now move or change something, then rewind",
+	"snapshotrewind.rewound": "Rewound %s seconds",
+	"snapshotrewind.none": "No snapshot saved yet",
+	"snapshotrewind.dead": "You can't save a snapshot while dead",
+	"snapshotrewind.denied": "You need operator permission to use snapshots here",
+	"snapshotrewind.missing": "This server doesn't have Snapshot Rewind installed",
+	"snapshotrewind.auto.on": "Auto-rewind on death: ON",
+	"snapshotrewind.auto.off": "Auto-rewind on death: OFF",
+	"snapshotrewind.messages.on": "Snapshot messages: ON",
+	"snapshotrewind.messages.off": "Snapshot messages: OFF",
+	"snapshotrewind.cleared": "Snapshot cleared",
+	"snapshotrewind.status": "Snapshot from %s s ago: %s entities, %s chunks, %s blocks changed since"
+}
