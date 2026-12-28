@@ -67,7 +67,7 @@ public class RewindTest implements FabricClientGameTest {
 			var server = world.getServer();
 			world.getClientWorld().waitForChunksRender();
 			for (String command : new String[] {
-					"gamemode survival @a", "difficulty normal", "gamerule spawn_mobs false", "kill @e[type=!player]", "time set noon",
+					"gamemode survival @a", "difficulty normal", "gamerule spawn_mobs false", "gamerule random_tick_speed 0", "kill @e[type=!player]", "time set noon",
 					"setblock 3 -60 3 chest{Items:[{Slot:0b,id:\"diamond\",count:5}]}",
 					"setblock 5 -60 3 furnace{Items:[{Slot:0b,id:\"beef\",count:64},{Slot:1b,id:\"coal\",count:9}]}",
 					"fill -3 -60 6 3 -56 6 bricks", "setblock 0 -60 8 oak_sign", "setblock -4 -60 4 redstone_lamp",
@@ -131,8 +131,15 @@ public class RewindTest implements FabricClientGameTest {
 				check("weather", false, s.overworld().getLevelData().isThundering());
 				check("death stat undone", 0, p.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.DEATHS)));
 			});
+			int[] loading = new int[1];
+			while (loading[0] < 200 && context.computeOnClient(mc -> mc.screen != null)) {
+				context.waitTick();
+				loading[0]++;
+			}
+			System.out.println("[TEST] loading screen after rewinding from death: " + loading[0] + " ticks");
+			world.getClientWorld().waitForChunksRender();
 			context.runOnClient(mc -> {
-				check("no death screen on client", "null", mc.screen);
+				check("no screen left open on client", "null", mc.screen);
 				check("client alive", 20f, mc.player.getHealth());
 				check("client holds the bucket", "1 minecraft:water_bucket", mc.player.getInventory().getItem(0));
 				check("client sees the chest", true, mc.level.getBlockState(CHEST).is(Blocks.CHEST));
@@ -162,6 +169,7 @@ public class RewindTest implements FabricClientGameTest {
 
 			// 3: riding a boat in the overworld, rewind from the Nether.
 			server.runCommand("fill -2 -60 -2 2 -60 2 air");
+			context.waitTicks(100);
 			server.runCommand("tp @a 0.5 -60 -6.5 0 10");
 			server.runCommand("summon oak_boat 0.5 -60 -8.5");
 			server.runCommand("ride @p mount @n[type=oak_boat]");
@@ -184,6 +192,7 @@ public class RewindTest implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				check("back in the overworld", Level.OVERWORLD, player(s).level().dimension());
 				check("back in the boat", EntityType.OAK_BOAT, player(s).getVehicle() == null ? null : player(s).getVehicle().getType());
+				check("blocks after dimension trip", ground[0], blocks(s));
 				check("entities after dimension trip", ground[1], entities(s.overworld()));
 			});
 			context.runOnClient(mc -> check("client is in the boat", true, mc.player.getVehicle() != null));
@@ -204,6 +213,35 @@ public class RewindTest implements FabricClientGameTest {
 				check("blocks after far trip", ground[0], blocks(s));
 				check("entities after far trip", ground[1], entities(s.overworld()));
 			});
+
+			// 5: kill the Ender Dragon, then un-kill it.
+			server.runCommand("gamemode creative @a");
+			server.runCommand("execute in the_end run tp @a 0 90 0");
+			String[] dragon = new String[1];
+			for (int i = 0; i < 30 && dragon[0] == null; i++) {
+				context.waitTicks(20);
+				server.runOnServer(s -> {
+					ServerLevel end = s.getLevel(Level.END);
+					if (!end.getDragons().isEmpty()) dragon[0] = end.getDragons().getFirst().getUUID().toString();
+				});
+			}
+			context.getInput().pressKey(SnapshotRewindClient.SAVE);
+			context.waitTicks(5);
+			server.runOnServer(s -> {
+				ServerLevel end = s.getLevel(Level.END);
+				end.getDragons().getFirst().kill(end);
+			});
+			context.waitTicks(230);
+			server.runOnServer(s -> check("dragon killed", true, s.getLevel(Level.END).getDragonFight().hasPreviouslyKilledDragon()));
+			context.getInput().pressKey(SnapshotRewindClient.REWIND);
+			context.waitTicks(40);
+			server.runOnServer(s -> {
+				ServerLevel end = s.getLevel(Level.END);
+				check("same dragon is back", dragon[0], end.getDragons().isEmpty() ? null : end.getDragons().getFirst().getUUID());
+				check("dragon fight undone", false, end.getDragonFight().hasPreviouslyKilledDragon());
+			});
+			context.takeScreenshot("5-dragon-back");
+
 			server.runCommand("snapshot status");
 			server.runCommand("snapshot clear");
 			context.waitTicks(40);

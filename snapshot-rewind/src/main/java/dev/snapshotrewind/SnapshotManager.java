@@ -382,6 +382,7 @@ public final class SnapshotManager {
 			player.teleportTo(level, pos.getDoubleOr(0, 0), pos.getDoubleOr(1, 0), pos.getDoubleOr(2, 0), Set.of(), 0, 0, true);
 		}
 		player.load(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), data));
+		player.detectEquipmentUpdates();
 		state.progress().restore(player);
 
 		player.connection.teleport(new PositionMoveRotation(player.position(), player.getDeltaMovement(), player.getYRot(), player.getXRot()), Set.of());
