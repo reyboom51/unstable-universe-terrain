@@ -4,9 +4,22 @@
 	"version": "${version}",
 	"name": "Snapshot Rewind",
 	"description": "Press one key to save the whole world, press another to go back to that exact moment. Fail the clutch, rewind, try again.",
-	"authors": ["Rey"],
+	"authors": [
+		"Rey"
+	],
 	"license": "MIT",
 	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.snapshotrewind.SnapshotRewind"
+		],
+		"client": [
+			"dev.snapshotrewind.client.SnapshotRewindClient"
+		]
+	},
+	"mixins": [
+		"snapshotrewind.mixins.json"
+	],
 	"accessWidener": "snapshotrewind.accesswidener",
 	"depends": {
 		"fabricloader": ">=0.18.1",

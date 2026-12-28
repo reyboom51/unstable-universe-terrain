@@ -26,12 +26,18 @@ jobs:
           distribution: 'microsoft'
       - uses: gradle/actions/setup-gradle@v6
       - name: build
-        run: ./gradlew build --stacktrace
-      - name: api dump
+        run: ./gradlew build -x runClientGameTest --stacktrace
+      - name: play test (real client, virtual screen)
+        run: xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace
+      - name: screenshots
         if: always()
         run: |
-          for j in $(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft | grep -v sources); do
-            if unzip -l "$j" | grep -q 'net/minecraft/client/KeyMapping.class'; then MC="$j"; break; fi
+          for f in $(find build/run -name '*.png' | sort); do
+            convert "$f" -quality 70 /tmp/shot.jpg
+            echo "@@FILE $(basename "$f" .png).jpg"; base64 -w 200 /tmp/shot.jpg; echo "@@END"
           done
-          for c in $(cat dev/classes.txt); do echo "=== $c"; javap -cp "$MC" -p "$c" || true; done
-          python3 dev/bytecode.py "$MC" dev/bytecode.txt
+      - name: jar
+        run: |
+          for f in $(find build/libs -name '*.jar' | grep -v sources); do
+            sha256sum "$f"; echo "@@FILE $(basename "$f")"; base64 -w 200 "$f"; echo "@@END"
+          done
