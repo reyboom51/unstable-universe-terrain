@@ -1,6 +1,7 @@
 package dev.unstable.universe;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -19,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import dev.unstable.universe.gen.Landmark;
 import dev.unstable.universe.gen.UnderRegion;
@@ -42,7 +44,7 @@ public final class UniverseMenu extends ChestMenu {
 		Button[] buttons = build(page);
 		SimpleContainer screen = new SimpleContainer(ROWS * 9);
 		for (int i = 0; i < buttons.length; i++) {
-			screen.setItem(i, buttons[i] != null ? buttons[i].icon : icon(Items.BLACK_STAINED_GLASS_PANE, " ", ChatFormatting.BLACK));
+			screen.setItem(i, buttons[i] != null ? buttons[i].icon : filler());
 		}
 		String title = switch (page) {
 			case HOME -> "Unstable Universe";
@@ -85,6 +87,12 @@ public final class UniverseMenu extends ChestMenu {
 		List<Component> lines = new ArrayList<>();
 		for (String line : lore) lines.add(Component.literal(line).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY)));
 		if (!lines.isEmpty()) stack.set(DataComponents.LORE, new ItemLore(lines));
+		return stack;
+	}
+
+	private static ItemStack filler() {
+		ItemStack stack = new ItemStack(Items.BLACK_STAINED_GLASS_PANE);
+		stack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
 		return stack;
 	}
 

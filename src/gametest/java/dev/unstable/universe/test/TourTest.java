@@ -9,7 +9,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.inventory.ClickType;
+
+import dev.unstable.universe.UnstableUniverse;
 
 /** Plays the real game: makes an Unstable world, uses the menu, and visits every place, taking a picture of each. */
 public class TourTest implements FabricClientGameTest {
@@ -37,12 +42,16 @@ public class TourTest implements FabricClientGameTest {
 	public void runTest(ClientGameTestContext context) {
 		context.runOnClient(mc -> mc.options.renderDistance().set(10));
 		Properties p = new Properties();
-		p.setProperty("level-type", "unstableuniverse:unstable");
-		p.setProperty("level-seed", "12345");
 		p.setProperty("max-tick-time", "-1");
 		p.setProperty("view-distance", "10");
 		p.setProperty("simulation-distance", "4");
-		try (TestDedicatedServerContext server = context.worldBuilder().setUseConsistentSettings(false).createServer(p)) {
+		try (TestDedicatedServerContext server = context.worldBuilder().adjustSettings(ui -> {
+			var preset = ui.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET)
+					.getOrThrow(ResourceKey.create(Registries.WORLD_PRESET, UnstableUniverse.id("unstable")));
+			ui.setWorldType(new WorldCreationUiState.WorldTypeEntry(preset));
+			ui.setSeed("12345");
+			ui.setGenerateStructures(true);
+		}).createServer(p)) {
 			// Joining times out if the spawn area still has to be generated, so do that first.
 			server.runCommand("setworldspawn 0 100 0");
 			server.runCommand("gamerule respawn_radius 0");
@@ -73,7 +82,12 @@ public class TourTest implements FabricClientGameTest {
 				{{"threshold", "-85 35 45 -118 5"}, {"drowned_garden", "-14 -18 16 -138 20"}, {"frostspire", "-55 40 45 -130 8"},
 						{"sky_harbor", "-10 35 60 -145 15"}, {"ember_keep", "-45 40 40 -130 25"}}};
 		for (String[] place : parts[part]) {
+			server.runCommand("execute in minecraft:overworld run tp @a 0 300 0");
 			server.runCommand("execute as @a at @s run unstable tp " + place[0]);
+			context.waitTicks(5);
+			boolean arrived = context.computeOnClient(mc -> !(mc.player.getBlockX() == 0 && mc.player.getBlockZ() == 0
+					&& mc.level.dimension().identifier().getPath().equals("overworld")));
+			check("travel to " + place[0], arrived, dimension(context));
 			String[] v = place[1].split(" ");
 			server.runCommand("execute as @a at @s run tp @s ~" + v[0] + " ~" + v[1] + " ~" + v[2] + " " + v[3] + " " + v[4]);
 			context.waitTicks(600);
