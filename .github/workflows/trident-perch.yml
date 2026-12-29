@@ -1,0 +1,53 @@
+name: trident-perch
+on:
+  push:
+    branches: ['claude/project-thread-8e4edl']
+    paths: ['trident-perch/**', '.github/workflows/trident-perch.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: trident-perch
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: build
+        run: ./gradlew build -x runClientGameTest --stacktrace
+      - name: vanilla signatures (for debugging)
+        if: failure()
+        run: |
+          jar=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | grep -v intermediary | head -1)
+          javap -p -cp "$jar" net.minecraft.world.entity.projectile.arrow.ThrownTrident net.minecraft.world.entity.projectile.arrow.AbstractArrow net.minecraft.world.entity.player.Player net.minecraft.server.network.ServerGamePacketListenerImpl | grep -iE 'class|touch|despawn|ground|canFall|noBlocks|pickup'
+      - name: play test (real client, virtual screen)
+        # Fabric's test harness sometimes stalls while creating the world, with or without this mod; only that is retried.
+        run: |
+          for try in 1 2 3; do
+            if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log; then exit 0; fi
+            grep -q "Timeout loading world" test.log || exit 1
+          done
+          exit 1
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: trident-perch
+          path: |
+            trident-perch/build/libs/*.jar
+            trident-perch/build/run/clientGameTest/screenshots/*.png
+      - name: jar and screenshots in the log (artifacts can't be downloaded everywhere)
+        if: always()
+        run: |
+          for f in build/libs/*.jar build/run/clientGameTest/screenshots/*.png; do
+            echo "@@FILE $(basename "$f")"; base64 -w 200 "$f"; echo "@@END"
+          done
