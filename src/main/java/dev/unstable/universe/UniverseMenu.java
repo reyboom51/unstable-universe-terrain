@@ -27,7 +27,7 @@ import dev.unstable.universe.gen.UnderRegion;
 
 /** The /unstable screen. It is an ordinary chest screen, so players on a server need nothing installed. */
 public final class UniverseMenu extends ChestMenu {
-	public enum Page { HOME, REGIONS, FAR_LANDS, UNDERWORLD, LANDMARKS, SETTINGS }
+	public enum Page { HOME, REGIONS, FAR_LANDS, UNDERWORLD, LANDMARKS, BUILDS, SETTINGS }
 
 	private static final int ROWS = 6;
 
@@ -52,6 +52,7 @@ public final class UniverseMenu extends ChestMenu {
 			case FAR_LANDS -> "The Far Lands";
 			case UNDERWORLD -> "The Underworld";
 			case LANDMARKS -> "Landmarks";
+			case BUILDS -> "My builds";
 			case SETTINGS -> "World settings";
 		};
 		player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new UniverseMenu(id, inventory, screen, buttons), Component.literal(title)));
@@ -122,6 +123,7 @@ public final class UniverseMenu extends ChestMenu {
 				out[22] = page(Items.GRASS_BLOCK, Page.FAR_LANDS, "The Far Lands", "19 zones past 12,550,821");
 				out[24] = page(Items.SOUL_LANTERN, Page.UNDERWORLD, "The Underworld", "Six regions below the Nether");
 				out[30] = page(Items.BELL, Page.LANDMARKS, "Landmarks", "Big builds with loot inside");
+				out[31] = page(Items.BRICKS, Page.BUILDS, "My builds", "Builds you placed with /unstable build");
 				out[32] = page(Items.COMPARATOR, Page.SETTINGS, "World settings", "Switch regions and rules on or off");
 			}
 			case REGIONS -> fill(out, List.of(
@@ -164,6 +166,15 @@ public final class UniverseMenu extends ChestMenu {
 				List<Button> list = new ArrayList<>();
 				Item[] items = {Items.SPYGLASS, Items.CRYING_OBSIDIAN, Items.SEA_LANTERN, Items.PACKED_ICE, Items.LANTERN, Items.LAVA_BUCKET, Items.QUARTZ_BRICKS};
 				for (Landmark mark : Landmark.values()) list.add(go(items[mark.ordinal()], mark.id(), mark.title, mark.about));
+				fill(out, list);
+			}
+			case BUILDS -> {
+				List<Button> list = new ArrayList<>();
+				for (Builds.Placed p : Builds.placed()) if (list.size() < 28) list.add(go(Items.BRICKS, "build:" + p.name(), p.name(), p.x() + ", " + p.z()));
+				if (list.isEmpty()) {
+					list.add(new Button(icon(Items.PAPER, "No builds yet", ChatFormatting.YELLOW, "1. Download a .litematic or .schem file",
+							"2. Put it in config/unstableuniverse/builds", "3. Stand where you want it", "4. Type /unstable build place"), player -> {}));
+				}
 				fill(out, list);
 			}
 			case SETTINGS -> {

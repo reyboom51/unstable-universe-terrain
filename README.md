@@ -53,6 +53,16 @@ Options are saved per world in `unstableuniverse.json` in the world folder. Put 
 
 **The Underworld.** In an Unstable world the Nether has no bedrock floor. Dig through it and fall out the bottom, and you land in the Underworld with no fall damage. There is no bedrock there at all, only void below. Build a Nether portal to get back to the Nether. Its towers are guarded by wither skeletons in enchanted diamond gear.
 
+## Your own builds
+
+The mod can place any build you download as a `.litematic` (Litematica) or `.schem` (WorldEdit) file. No builds are bundled, so check each builder's terms before you share a world or video that uses theirs.
+
+1. Put the file in `config/unstableuniverse/builds` in your Minecraft folder.
+2. Stand where you want it. The build is centred on you with its bottom at your feet.
+3. Type `/unstable build place` and pick the file. Add coordinates to place it somewhere else.
+
+Air in the file is skipped, so it won't clear land. There is no undo: back up the world first. Entities are left out and command blocks are placed empty. `/unstable build stop` stops a build part way, `/unstable build list` shows files and placed builds, and the "My builds" page in the menu takes you back to them.
+
 ## Orbital strike cannons
 
 1. Get to the orbital array (`/unstable tp orbitals` with cheats, or travel there). Red pillars are **Stab Shot** stations, orange pillars are **Nuke Shot** stations.

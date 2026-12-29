@@ -68,6 +68,8 @@ public class UnstableUniverse implements ModInitializer {
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, id("underworld"), UnderworldBiomeSource.CODEC);
 
 		ServerLifecycleEvents.SERVER_STARTING.register(Settings::load);
+		ServerLifecycleEvents.SERVER_STARTING.register(Builds::load);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Builds.unload());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Settings.unload());
 		Rules.register();
 
@@ -76,12 +78,25 @@ public class UnstableUniverse implements ModInitializer {
 			OrbitalCannons.tick(server);
 			underworldTick(server);
 			skyTick(server);
+			Builds.tick();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("unstable")
 						.requires(OPERATOR)
 						.executes(UnstableUniverse::openMenu)
 						.then(Commands.literal("menu").executes(UnstableUniverse::openMenu))
+						.then(Commands.literal("build")
+								.then(Commands.literal("list").executes(UnstableUniverse::listBuilds))
+								.then(Commands.literal("stop").executes(c -> {
+									int stopped = Builds.stop();
+									c.getSource().sendSuccess(() -> Component.literal(stopped == 0 ? "Nothing was being placed." : "Stopped. Blocks already placed stay."), true);
+									return stopped;
+								}))
+								.then(Commands.literal("place").then(Commands.argument("file", StringArgumentType.string())
+										.suggests((c, b) -> SharedSuggestionProvider.suggest(Builds.files().stream().map(UnstableUniverse::quoted), b))
+										.executes(c -> Builds.place(c.getSource(), StringArgumentType.getString(c, "file"), BlockPos.containing(c.getSource().getPosition())) ? 1 : 0)
+										.then(Commands.argument("pos", BlockPosArgument.blockPos())
+												.executes(c -> Builds.place(c.getSource(), StringArgumentType.getString(c, "file"), BlockPosArgument.getBlockPos(c, "pos")) ? 1 : 0)))))
 						.then(Commands.literal("settings").executes(UnstableUniverse::listSettings))
 						.then(Commands.literal("set").then(Commands.argument("option", StringArgumentType.word())
 								.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Settings.Option.values()).map(o -> o.key), b))
@@ -182,6 +197,19 @@ public class UnstableUniverse implements ModInitializer {
 		return all;
 	}
 
+	private static String quoted(String name) {
+		return name.matches("[0-9A-Za-z_.+-]+") ? name : '"' + name + '"';
+	}
+
+	private static int listBuilds(CommandContext<CommandSourceStack> ctx) {
+		List<String> files = Builds.files();
+		StringBuilder sb = new StringBuilder(files.isEmpty() ? "No builds yet. Put .litematic or .schem files in config/unstableuniverse/builds" : "Builds you can place:");
+		for (String file : files) sb.append("\n ").append(file);
+		for (Builds.Placed p : Builds.placed()) sb.append("\nPlaced: ").append(p.name()).append(" at ").append(p.x()).append(", ").append(p.z()).append(" in ").append(p.dimension());
+		ctx.getSource().sendSystemMessage(Component.literal(sb.toString()));
+		return files.size();
+	}
+
 	private static int openMenu(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
 		UniverseMenu.open(ctx.getSource().getPlayerOrException(), UniverseMenu.Page.HOME);
 		return 1;
@@ -240,6 +268,15 @@ public class UnstableUniverse implements ModInitializer {
 	static String travel(ServerPlayer player, String name) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel over = server.overworld(), under = server.getLevel(UNDERWORLD), sky = server.getLevel(SKY);
+		if (name.startsWith("build:")) {
+			Builds.Placed placed = Builds.find(name.substring(6));
+			ServerLevel level = placed == null ? null : Builds.level(server, placed);
+			if (level == null) return "That build is gone.";
+			player.resetFallDistance();
+			player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 30));
+			player.teleportTo(level, placed.x() + 0.5, placed.y() + 1, placed.z() + 0.5, Set.<Relative>of(), player.getYRot(), player.getXRot(), false);
+			return null;
+		}
 		if (!(over.getChunkSource().getGenerator() instanceof UnstableChunkGenerator)) {
 			return "This world was not made with the Unstable world type.";
 		}

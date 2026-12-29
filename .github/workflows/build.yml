@@ -43,6 +43,7 @@ jobs:
           max-tick-time=-1
           PROPS
           sed -i 's/^ *//' run/server.properties
+          python3 dev/make_builds.py run/config/unstableuniverse/builds
           (./gradlew runServer --args=nogui > server.log 2>&1 &)
           set -o pipefail; rc=0; python3 dev/rcon_test.py | tee smoke.log || rc=$?
           sleep 15

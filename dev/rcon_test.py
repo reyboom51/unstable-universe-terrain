@@ -60,6 +60,7 @@ cmd("forceload add 1000590 590 1000610 610")                  # frostspire
 cmd("forceload add 12810960 -40 12811040 40")                # last city
 cmd("execute in unstableuniverse:sky run forceload add -16 -16 64 16")
 cmd("execute in unstableuniverse:underworld run forceload add 380 380 420 420")
+cmd("forceload add 12580380 -10 12580448 30")
 time.sleep(120)
 
 results = {}
@@ -89,6 +90,28 @@ check("ember keep guards", "execute in unstableuniverse:underworld positioned 40
 results["option changes"] = "now on" in cmd("unstable set death_roar 1")
 results["bad option refused"] = "Unknown" in cmd("unstable set nonsense 1")
 cmd("unstable settings")
+
+# build importer, with files written by dev/make_builds.py
+for f in ("test build.litematic", "test.schem", "broken.litematic"):
+    cmd(f'unstable build place "{f}" 12580408 100 8' if "schem" not in f else f'unstable build place "{f}" 12580440 100 8')
+time.sleep(10)
+cmd("unstable build list")
+def block(label, x, y, z, what): check(label, f"execute if block {x} {y} {z} {what}")
+# 40 x 20 x 30 box from a region with negative sizes: corner is centre - size / 2
+X, Y, Z = 12580408 - 20, 100, 8 - 15
+block("litematic first block", X, Y, Z, "minecraft:gold_block")
+block("litematic last block", X + 39, Y + 19, Z + 29, "minecraft:diamond_block")
+for i in (1, 7, 13, 20): block(f"litematic packed block {i}", X + i, Y + 3, Z + 5, f"minecraft:{['white','orange','magenta','light_blue','yellow','lime','pink'][i % 7]}_wool")
+block("old block name updated", X + 5, Y + 1, Z + 5, "minecraft:short_grass")
+block("block direction kept", X + 6, Y + 1, Z + 5, "minecraft:oak_log[axis=x]")
+check("chest contents kept", f'execute if items block {X + 7} {Y + 1} {Z + 5} container.4 minecraft:emerald')
+block("command block is placed", X + 8, Y + 1, Z + 5, "minecraft:command_block")
+results["command block is empty"] = "say" not in cmd(f"data get block {X + 8} {Y + 1} {Z + 5} Command")
+block("schem first block", 12580440 - 1, 100, 8 - 1, "minecraft:gold_block")
+block("schem log", 12580440, 100, 8 - 1, "minecraft:oak_log[axis=z]")
+block("schem last block", 12580440, 101, 8 + 1, "minecraft:diamond_block")
+results["missing build refused"] = "no build called" in cmd('unstable build place "nope.schem"')
+results["too tall refused"] = "Reading" in cmd('unstable build place "test build.litematic" 0 310 0')
 
 # scarcity options: look at new land with each one off (something is there), then on (nothing is)
 import re
