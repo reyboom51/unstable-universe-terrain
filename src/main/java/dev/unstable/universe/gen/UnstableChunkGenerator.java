@@ -27,12 +27,14 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
+import dev.unstable.universe.Settings;
 import dev.unstable.universe.UnstableUniverse;
 
 /**
  * Vanilla noise generation with the Unstable regions layered on top.
  * mode "overworld": Farlands, Spokelands, Great Sea, Mist, amplified belt, orbital array.
  * mode "nether": the Nether with no bedrock floor, so you can dig down into the Underworld.
+ * mode "sky": islands over nothing.
  * mode "underworld": an open, spiky, expanded Nether with towers and no bedrock at all.
  */
 public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
@@ -68,7 +70,11 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 		return "underworld".equals(mode);
 	}
 
-	static long seedOf(RandomState randomState) {
+	public boolean isSky() {
+		return "sky".equals(mode);
+	}
+
+	public static long seedOf(RandomState randomState) {
 		return randomState.getOrCreateRandomFactory(SEED_ID).at(0, 0, 0).nextLong();
 	}
 
@@ -90,6 +96,12 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 	@Override
 	public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState,
 			StructureManager structureManager, ChunkAccess chunk) {
+		if (isSky()) {
+			ChunkWriter w = new ChunkWriter(chunk);
+			SkyGen.generate(w, seedOf(randomState));
+			w.finish();
+			return CompletableFuture.completedFuture(chunk);
+		}
 		return super.fillFromNoise(blender, randomState, structureManager, chunk).thenApply(c -> {
 			long seed = seedOf(randomState);
 			if (isOverworld()) {
@@ -125,7 +137,7 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 
 	@Override
 	public void buildSurface(WorldGenRegion region, StructureManager structureManager, RandomState randomState, ChunkAccess chunk) {
-		if (isOverworld() && fullness(chunk) == 2) return;
+		if (isSky() || isOverworld() && fullness(chunk) == 2) return;
 		super.buildSurface(region, structureManager, randomState, chunk);
 		if (isOverworld()) {
 			if (centerZone(chunk) == Zone.MIST || Regions.zoneAt(chunk.getPos().getMinBlockX(), chunk.getPos().getMinBlockZ()) == Zone.MIST) {
@@ -149,6 +161,7 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 					}
 				}
 			}
+			if (isUnderworld()) UnderworldGen.paint(w, seedOf(randomState));
 			w.finish();
 		}
 	}
@@ -156,7 +169,7 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 	@Override
 	public void applyCarvers(WorldGenRegion region, long seed, RandomState randomState, BiomeManager biomeManager,
 			StructureManager structureManager, ChunkAccess chunk) {
-		if (isOverworld() && fullness(chunk) > 0) return;
+		if (isSky() || isOverworld() && fullness(chunk) > 0) return;
 		super.applyCarvers(region, seed, randomState, biomeManager, structureManager, chunk);
 	}
 
@@ -164,6 +177,7 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 	public void createStructures(RegistryAccess registryAccess, ChunkGeneratorStructureState structureState,
 			StructureManager structureManager, ChunkAccess chunk, StructureTemplateManager templateManager,
 			ResourceKey<Level> level) {
+		if (isSky()) return;
 		if (isOverworld()) {
 			Zone zone = centerZone(chunk);
 			if (zone.full || zone == Zone.AMPLIFIED || zone == Zone.GREAT_SEA) return;
@@ -177,7 +191,8 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 		if (isOverworld()) {
 			Orbitals.place(level, chunk);
 		} else if (isUnderworld()) {
-			UnderworldGen.decorate(level, chunk);
+			if (Settings.on(Settings.Option.UNDERWORLD_TOWERS)) UnderworldGen.decorate(level, chunk);
 		}
+		if (Settings.on(Settings.Option.LANDMARKS)) Landmark.placeAll(level, chunk, mode);
 	}
 }

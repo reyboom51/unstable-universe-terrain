@@ -1,3 +1,9 @@
 {
-  "generator.unstableuniverse.unstable": "Unstable"
+  "generator.unstableuniverse.unstable": "Unstable",
+  "biome.unstableuniverse.ash": "Ashen Waste",
+  "biome.unstableuniverse.frost": "Frozen Hollow",
+  "biome.unstableuniverse.bloom": "Buried Garden",
+  "biome.unstableuniverse.geode": "Geode Fields",
+  "biome.unstableuniverse.ember": "Ember Shore",
+  "biome.unstableuniverse.silence": "The Silence"
 }

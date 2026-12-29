@@ -22,7 +22,7 @@ jobs:
       - name: build
         id: build
         continue-on-error: true
-        run: ./gradlew build --stacktrace 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+        run: ./gradlew build -x runClientGameTest --stacktrace 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: server smoke test
         id: smoke
         if: steps.build.outcome == 'success'
@@ -43,15 +43,40 @@ jobs:
           PROPS
           sed -i 's/^ *//' run/server.properties
           (./gradlew runServer --args=nogui > server.log 2>&1 &)
-          python3 dev/rcon_test.py | tee smoke.log
+          set -o pipefail; rc=0; python3 dev/rcon_test.py | tee smoke.log || rc=$?
           sleep 15
           grep -nE "Exception|ERROR|Caused by" server.log | head -80 > server-errors.log || true
+          exit $rc
+      - name: play test (real client, virtual screen)
+        id: play
+        # Fabric's test harness can stall while the server looks for a spawn point, before a player exists.
+        # Only that stall is retried; a failed check fails the job.
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          for try in 1 2 3 4 5 6; do
+            rm -f play.log stalled; touch play.log
+            (
+              until grep -q "Preparing spawn area" play.log; do sleep 1; done
+              sleep 60
+              grep -q "joined the game" play.log || { touch stalled; pkill -f devlaunchinjector; }
+            ) & watch=$!
+            if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee play.log; then exit 0; fi
+            kill $watch 2>/dev/null || true
+            [ -f stalled ] || grep -q "AssertionError: Timeout loading world" play.log || exit 1
+            echo "World creation stalled on try $try"
+          done
+          exit 1
+        shell: bash
       - name: dump API signatures (for development)
         if: always()
         run: |
           mkdir -p /tmp/out
           cp build.log /tmp/out/ || true
           cp server.log smoke.log server-errors.log /tmp/out/ 2>/dev/null || true
+          cp play.log /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out/shots; cp build/run/clientGameTest/screenshots/*.png /tmp/out/shots/ 2>/dev/null || true
           MC=""
           for j in $(find ~/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | grep -v sources); do
             if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator.class'; then MC="$j"; break; fi
@@ -71,13 +96,13 @@ jobs:
           git add .
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Build ${GITHUB_SHA} (${{ steps.build.outcome }})"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" out
-      - name: fail if build failed
-        if: steps.build.outcome != 'success'
+      - name: fail if the build or a test failed
+        if: steps.build.outcome != 'success' || steps.smoke.outcome != 'success' || steps.play.outcome != 'success'
         run: exit 1
       - uses: actions/upload-artifact@v7
         with:
           name: unstable-universe-terrain
-          path: build/libs/*[!s].jar
+          path: build/libs/*.jar
       - name: publish GitHub release
         if: github.ref == 'refs/heads/release'
         env:

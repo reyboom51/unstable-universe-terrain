@@ -60,6 +60,13 @@ public final class FarlandsGen {
 					case FAR_CHUNKS -> chunks(w, seed, lx, lz, x, z, false);
 					case FAR_DECAY -> decay(w, seed, lx, lz, x, z);
 					case FAR_GRID -> grid(w, seed, lx, lz, x, z);
+					case FAR_HIVE -> OddLandsGen.hive(w, seed, lx, lz, x, z);
+					case FAR_CURTAINS -> OddLandsGen.curtains(w, seed, lx, lz, x, z);
+					case FAR_PRISM -> OddLandsGen.prism(w, seed, lx, lz, x, z);
+					case FAR_OVERGROWTH -> OddLandsGen.overgrowth(w, seed, lx, lz, x, z);
+					case FAR_ROOTS -> OddLandsGen.roots(w, seed, lx, lz, x, z);
+					case FAR_LABYRINTH -> OddLandsGen.labyrinth(w, seed, lx, lz, x, z);
+					case FAR_SHATTER -> OddLandsGen.shatter(w, seed, lx, lz, x, z);
 					case SPOKE_FLOWERFIELD -> flowerfield(w, seed, lx, lz, x, z);
 					case SPOKE_WARTSFIELD -> wartsfield(w, seed, lx, lz, x, z);
 					default -> {}

@@ -4,8 +4,15 @@
     "type": "unstableuniverse:unstable",
     "mode": "underworld",
     "biome_source": {
-      "type": "minecraft:multi_noise",
-      "preset": "minecraft:nether"
+      "type": "unstableuniverse:underworld",
+      "biomes": [
+        "unstableuniverse:ash",
+        "unstableuniverse:frost",
+        "unstableuniverse:bloom",
+        "unstableuniverse:geode",
+        "unstableuniverse:ember",
+        "unstableuniverse:silence"
+      ]
     },
     "settings": "minecraft:nether"
   }

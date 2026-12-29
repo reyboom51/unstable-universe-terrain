@@ -40,6 +40,8 @@ zones = {
  "far_normal": FAR + 200, "far_floating": 12570200, "far_spikes": 12575200, "far_repeating": 12580200,
  "far_cherry": 12600200, "far_grasshills": 12630200, "far_sandhills": 12640200, "far_sand": 12642200,
  "far_grasschunks": 12650200, "far_chunks": 12800200, "far_decay": 12802300, "far_grid": 12803200,
+ "far_hive": 12820200, "far_curtains": 12840200, "far_prism": 12860200, "far_overgrowth": 12880200,
+ "far_roots": 12900200, "far_labyrinth": 12920200, "far_shatter": 12940200,
 }
 for name, x in zones.items():
     cmd(f"forceload add {x} 0 {x + 32} 32")
@@ -51,7 +53,13 @@ cmd("forceload add 1000500 0 1000532 32")                     # mist
 cmd("forceload add 12551180 -80 12551220 -60")                # orbital station 1
 cmd("execute in minecraft:the_nether run forceload add 0 0 32 32")
 cmd("execute in unstableuniverse:underworld run forceload add 0 0 64 64")
-time.sleep(90)
+cmd("forceload add 2392 -2408 2408 -2392")                    # observatory
+cmd("forceload add 12550500 290 12550540 310")                # threshold
+cmd("forceload add 300990 490 301010 510")                    # drowned garden
+cmd("forceload add 1000590 590 1000610 610")                  # frostspire
+cmd("execute in unstableuniverse:sky run forceload add -16 -16 64 16")
+cmd("execute in unstableuniverse:underworld run forceload add 380 380 420 420")
+time.sleep(120)
 
 results = {}
 def check(label, c):
@@ -65,6 +73,20 @@ check("grid block", "execute unless block 12803200 0 0 minecraft:air")
 check("grid gap", "execute if block 12803201 0 0 minecraft:air")
 check("nether floor bedrock removed", "execute in minecraft:the_nether unless block 1 0 1 minecraft:bedrock")
 check("underworld has no floor", "execute in unstableuniverse:underworld if block 5 0 5 minecraft:air")
+check("hive bedrock", "execute if block 12820200 -64 0 minecraft:bedrock")
+check("labyrinth floor", "execute unless block 12920200 64 0 minecraft:air")
+check("observatory chest has loot", "execute if data block 2404 117 -2396 LootTable")
+check("threshold altar", "execute if block 12550521 77 300 minecraft:lodestone")
+check("drowned garden is dry", "execute if block 301000 34 492 minecraft:air")
+check("drowned garden chest has loot", "execute if data block 301005 34 505 LootTable")
+check("frostspire chest has loot", "execute if data block 1000598 132 600 LootTable")
+check("sky harbor plaza", "execute in unstableuniverse:sky if block 0 170 0 minecraft:stone_bricks")
+check("sky has no floor", "execute in unstableuniverse:sky if block 60 -64 10 minecraft:air")
+check("ember keep chest has loot", "execute in unstableuniverse:underworld if data block 396 105 400 LootTable")
+check("ember keep guards", "execute in unstableuniverse:underworld positioned 400 97 403 if entity @e[type=wither_skeleton,distance=..20]")
+results["option changes"] = "now on" in cmd("unstable set death_roar 1")
+results["bad option refused"] = "Unknown" in cmd("unstable set nonsense 1")
+cmd("unstable settings")
 for name, x in zones.items():
     cmd(f"execute positioned {x + 8} 0 8 run locate biome #minecraft:is_overworld")
 cmd("execute positioned 301016 64 16 run locate biome minecraft:deep_ocean")
@@ -87,3 +109,4 @@ results["nuke craters (of 8 probes)"] = holes
 cmd("unstable zones")
 print("RESULTS", results, flush=True)
 cmd("stop")
+if not all(v for v in results.values()): sys.exit("FAILED: " + ", ".join(k for k, v in results.items() if not v))
