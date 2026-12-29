@@ -35,6 +35,11 @@ processResources {
 	}
 }
 
+// Which part of the play test to run, so CI can split it over several machines.
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+	jvmArgs "-Dtour.part=${System.getenv('TOUR_PART') ?: '0'}"
+}
+
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 21
 }

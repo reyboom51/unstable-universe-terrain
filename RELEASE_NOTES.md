@@ -1,12 +1,10 @@
-**1.0.1**: Stab Shot shafts are now reliably continuous all the way down.
+Unstable Universe 2.0 for Minecraft 1.21.11 (Fabric).
 
-First release of the **Unstable** world type for Fabric 1.21.11 (needs Fabric API).
+- The Sky: a new dimension of floating islands above y 500
+- Seven new Far Lands zones from 12,820,000: Hive, Curtains, Prism, Overgrowth, Roots, Labyrinth, Shatter
+- Six Underworld regions with their own blocks, fog and mobs
+- Seven landmarks with loot, including The Last City
+- `/unstable` menu and per-world options
+- Optional rules: scarce villagers, netherite and elytra, faster happy ghasts, death roar, local chat
 
-- Far Lands at 12,550,821 east and south, in 12 zones, with the 100-station orbital strike cannon array in the sky
-- Working Stab Shot and Nuke Shot cannons: link a fishing rod at a station, get 50+ blocks away to load it, fire at anything within 128 blocks
-- Spokelands (flower fields and nether-wart fields) north and west
-- Amplified belt, the Great Sea and the Mist
-- Underworld below a bottomless Nether
-- `/unstable zones`, `/unstable tp`, `/unstable rod`, `/unstable strike` for testing (cheats on)
-
-Fan-made, not affiliated with the Unstable SMP. Tested on a dedicated server in CI (every region generates, strikes work); not yet play-tested in the game client.
+Old worlds: only new chunks change. The SkyGrid now ends at 12,820,000 instead of the world border. Back up first.

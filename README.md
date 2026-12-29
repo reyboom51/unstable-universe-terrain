@@ -17,12 +17,39 @@ It works in singleplayer with nothing else to set up. World generation runs on t
 | Amplified belt | 62,000 to 300,000 blocks from 0,0 | Vanilla land stretched upwards, like Amplified |
 | The Great Sea | a ring 300,000 to 302,000 blocks out | Deep ocean with sloping beaches on both shores |
 | The Mist | a ring 1,000,000 to 1,050,000 blocks out | Frozen land, snow everywhere, packed-ice spires, constant snowfall |
-| The Far Lands | east (+X) and south (+Z) from 12,550,821 | 12 zones, see below |
+| The Far Lands | east (+X) and south (+Z) from 12,550,821 | 19 zones, see below |
 | Orbital array | x 12,551,180, z 0, y 240 | 100 orbital strike cannon stations in the sky |
 | The Spokelands | north (-Z) and west (-X) from 12,550,821 | Flower fields and nether-wart fields, alternating every 50,000 blocks |
-| The Underworld | below the Nether | Open, spiky, expanded Nether with spires and guarded towers, void underneath |
+| The Underworld | below the Nether | Six regions, spires and guarded towers, void underneath |
+| The Sky | above y 500 in the Overworld | Floating islands with ponds and trees, nothing below |
 
-**Far Lands zones** (distance along the axis): normal walls 12,550,821 · floating shelves 12,570,000 · spikes 12,575,000 · repeating chunks 12,580,000 · cherry 12,600,000 · grass hills 12,630,000 · sand hills 12,640,000 · sand 12,642,000 · grass chunks 12,650,000 · chunks 12,800,000 · decay 12,802,100 · SkyGrid 12,803,000 to the world border.
+**Far Lands zones** (distance along the axis): normal walls 12,550,821 · floating shelves 12,570,000 · spikes 12,575,000 · repeating chunks 12,580,000 · cherry 12,600,000 · grass hills 12,630,000 · sand hills 12,640,000 · sand 12,642,000 · grass chunks 12,650,000 · chunks 12,800,000 · decay 12,802,100 · SkyGrid 12,803,000 · **The Hive** 12,820,000 (honeycomb columns) · **The Curtains** 12,840,000 (hanging coloured glass) · **The Prism** 12,860,000 (leaning crystals) · **The Overgrowth** 12,880,000 (giant mushrooms) · **The Roots** 12,900,000 (mossy arches) · **The Labyrinth** 12,920,000 (endless maze) · **The Shatter** 12,940,000 to the world border (tilted plates over the void).
+
+**Underworld regions:** Ashen Waste, Frozen Hollow, Buried Garden, Geode Fields, Ember Shore, The Silence. Each has its own blocks, fog and mobs.
+
+**The Sky.** Fly above y 500 in the Overworld and you come out on the nearest island. Fall off and you drop back into the Overworld with slow falling.
+
+## Landmarks
+
+Seven builds, each with loot chests: The Observatory (2400, -2400), The Threshold (12,550,521, 300), The Drowned Garden (301,000, 500), Frostspire (1,000,600, 600), The Last City (12,811,000, 0), Sky Harbor (0, 0 in the Sky) and Ember Keep (400, 400 in the Underworld).
+
+## Menu and options
+
+`/unstable` opens a menu to travel anywhere and switch things on or off. It needs cheats or operator. Players on a server don't need the mod to use it.
+
+Options are saved per world in `unstableuniverse.json` in the world folder. Put your own starting values for new worlds in `config/unstableuniverse.json`. Region, landmark and scarcity options only change chunks that have not been generated yet.
+
+| Option | Starts | What it does |
+|---|---|---|
+| `far_lands`, `spokelands`, `great_sea`, `mist`, `amplified` | on | Each region |
+| `landmarks`, `underworld_towers` | on | The builds |
+| `sky_travel`, `underworld_travel` | on | Reaching the Sky and the Underworld on foot |
+| `no_villagers` | off | No villagers in new villages outside the Far Lands |
+| `rare_netherite` | off | No ancient debris within this many blocks of the middle of the Nether |
+| `rare_elytra` | off | No End ship elytra within this many blocks of the middle of the End (worlds made with 2.0 or later) |
+| `ghast_boost` | off | Happy ghasts with a Speed effect fly much faster |
+| `death_roar` | off | Everyone hears a roar when a player dies |
+| `chat_radius` | off | Chat only reaches players this close |
 
 **The Underworld.** In an Unstable world the Nether has no bedrock floor. Dig through it and fall out the bottom, and you land in the Underworld with no fall damage. There is no bedrock there at all, only void below. Build a Nether portal to get back to the Nether. Its towers are guarded by wither skeletons in enchanted diamond gear.
 
@@ -38,11 +65,15 @@ It works in singleplayer with nothing else to set up. World generation runs on t
 
 ## Commands (cheats / operator)
 
+- `/unstable` opens the menu.
+- `/unstable settings` lists the options, `/unstable set <option> <number>` changes one (0 is off, 1 is on).
 - `/unstable zones` lists every region and its coordinates.
-- `/unstable tp <region>` takes you there (`orbitals` and `underworld` work too).
+- `/unstable tp <region>` takes you there (landmarks, `sky`, `orbitals`, `underworld` and its regions work too).
 - `/unstable rod <stab|nuke>` gives an already-loaded rod for testing.
 - `/unstable strike <stab|nuke> <pos>` fires a strike at a position.
 
 ## Accuracy notes
+
+The seven outer Far Lands zones, the Underworld regions and the landmarks are original designs, not recreations.
 
 This is a recreation from the series' wiki, fan mods and descriptions, not a copy of the real world files. The Far Lands distances and zone names, the Spokelands' two field types, the Underworld being below a bottomless Nether, and the Stab/Nuke cannon loop come from those sources. The exact shapes of each zone, where the Mist is, and what the Spokelands look like beyond the two field types are my own interpretations. The cannons are a simplified version of the real redstone/pearl-stasis machines: linking, loading and firing follow the same steps, but they are coded, not built from redstone.

@@ -6,7 +6,6 @@ import java.util.Properties;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -43,23 +42,47 @@ public class TourTest implements FabricClientGameTest {
 		p.setProperty("max-tick-time", "-1");
 		p.setProperty("view-distance", "10");
 		p.setProperty("simulation-distance", "4");
-		try (TestDedicatedServerContext server = context.worldBuilder().createServer(p)) {
+		try (TestDedicatedServerContext server = context.worldBuilder().setUseConsistentSettings(false).createServer(p)) {
 			// Joining times out if the spawn area still has to be generated, so do that first.
 			server.runCommand("setworldspawn 0 100 0");
 			server.runCommand("gamerule respawn_radius 0");
 			server.runCommand("forceload add -48 -48 48 48");
 			context.waitTicks(1200);
 			try (TestServerConnection connection = server.connect()) {
-				tour(context, server, connection.getClientWorld());
+				tour(context, server);
 			}
 		}
 		if (!failures.isEmpty()) throw new AssertionError("Failed: " + failures);
 	}
 
-	private static void tour(ClientGameTestContext context, TestDedicatedServerContext server, TestClientWorldContext world) {
+	private static void tour(ClientGameTestContext context, TestDedicatedServerContext server) {
 		for (String c : new String[] {"op Player0", "gamemode creative @a", "time set noon", "gamerule advance_time false", "gamerule advance_weather false"}) server.runCommand(c);
 		context.waitTicks(20);
 
+		int part = Integer.getInteger("tour.part", 0);
+		if (part == 0) menu(context, server);
+
+		server.runCommand("gamemode spectator @a");
+		context.runOnClient(mc -> mc.options.hideGui = true);
+		// {place, where to stand and look from}. The work is split over several machines in CI.
+		String far = "-30 35 -30 -45 25", under = "-16 14 -16 -45 25";
+		String[][][] parts = {
+				{{"sky", far}, {"far_hive", far}, {"far_curtains", far}, {"far_prism", far}, {"observatory", "-34 30 34 -135 15"}},
+				{{"far_overgrowth", far}, {"far_roots", far}, {"far_labyrinth", "-30 60 -30 -45 40"}, {"far_shatter", far}, {"last_city", "-105 75 20 -130 22"}},
+				{{"under_ash", under}, {"under_frost", under}, {"under_bloom", under}, {"under_geode", under}, {"under_ember", under}, {"under_silence", under}},
+				{{"threshold", "-85 35 45 -118 5"}, {"drowned_garden", "-14 -18 16 -138 20"}, {"frostspire", "-55 40 45 -130 8"},
+						{"sky_harbor", "-10 35 60 -145 15"}, {"ember_keep", "-45 40 40 -130 25"}}};
+		for (String[] place : parts[part]) {
+			server.runCommand("execute as @a at @s run unstable tp " + place[0]);
+			String[] v = place[1].split(" ");
+			server.runCommand("execute as @a at @s run tp @s ~" + v[0] + " ~" + v[1] + " ~" + v[2] + " " + v[3] + " " + v[4]);
+			context.waitTicks(600);
+			System.out.println("[TEST] " + place[0] + " " + dimension(context) + " " + context.computeOnClient(mc -> mc.player.position()));
+			context.takeScreenshot(place[0]);
+		}
+	}
+
+	private static void menu(ClientGameTestContext context, TestDedicatedServerContext server) {
 		// The menu: open it like a player, press its buttons.
 		context.runOnClient(mc -> mc.player.connection.sendCommand("unstable"));
 		context.waitTicks(20);
@@ -71,8 +94,8 @@ public class TourTest implements FabricClientGameTest {
 		click(context, 49);
 		click(context, 32);
 		context.takeScreenshot("menu-3-settings");
-		click(context, 34); // death_roar
-		String roar = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(34).getItem().getHoverName().getString());
+		click(context, 25); // death_roar
+		String roar = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(25).getItem().getHoverName().getString());
 		check("setting toggles", roar.equals("death roar: on"), roar);
 		String carried = context.computeOnClient(mc -> mc.player.containerMenu.getCarried().toString() + mc.player.getInventory().isEmpty());
 		check("icons can't be taken", carried.endsWith("true") && carried.startsWith("0"), carried);
@@ -92,37 +115,5 @@ public class TourTest implements FabricClientGameTest {
 		check("flew into the Sky", dimension(context).equals("unstableuniverse:sky"), dimension(context));
 		boolean ground = context.computeOnClient(mc -> mc.player.onGround() && mc.player.isAlive());
 		check("landed on an island", ground, context.computeOnClient(mc -> mc.player.position()));
-
-		server.runCommand("gamemode spectator @a");
-		context.runOnClient(mc -> mc.options.hideGui = true);
-		String[] places = {
-				"far_hive", "far_curtains", "far_prism", "far_overgrowth", "far_roots", "far_labyrinth", "far_shatter",
-				"sky", "under_ash", "under_frost", "under_bloom", "under_geode", "under_ember", "under_silence"};
-		for (String place : places) {
-			server.runCommand("execute as @a at @s run unstable tp " + place);
-			// Step back and up for a wider view.
-			server.runCommand("execute as @a at @s run tp @s ~-30 ~35 ~-30 -45 25");
-			shoot(context, world, place);
-		}
-		String[][] marks = {
-				{"observatory", "-34 30 34 -135 15"}, {"threshold", "-85 35 45 -118 5"}, {"drowned_garden", "-14 -18 16 -138 20"},
-				{"frostspire", "-55 40 45 -130 8"}, {"sky_harbor", "-10 35 60 -145 15"}, {"ember_keep", "-45 40 40 -130 25"}, {"last_city", "-105 75 20 -130 22"}};
-		for (String[] m : marks) {
-			server.runCommand("execute as @a at @s run unstable tp " + m[0]);
-			String[] p = m[1].split(" ");
-			server.runCommand("execute as @a at @s run tp @s ~" + p[0] + " ~" + p[1] + " ~" + p[2] + " " + p[3] + " " + p[4]);
-			shoot(context, world, "mark-" + m[0]);
-		}
-	}
-
-	private static void shoot(ClientGameTestContext context, TestClientWorldContext world, String name) {
-		context.waitTicks(100);
-		try {
-			world.waitForChunksRender();
-		} catch (AssertionError | RuntimeException slow) {
-			System.out.println("[TEST] chunks still rendering at " + name);
-		}
-		System.out.println("[TEST] " + name + " " + dimension(context) + " " + context.computeOnClient(mc -> mc.player.position()));
-		context.takeScreenshot(name);
 	}
 }
