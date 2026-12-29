@@ -15,10 +15,6 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        attempt: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -34,18 +30,28 @@ jobs:
           jar=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | grep -v intermediary | head -1)
           javap -p -cp "$jar" net.minecraft.world.entity.projectile.arrow.ThrownTrident net.minecraft.world.entity.projectile.arrow.AbstractArrow net.minecraft.world.entity.player.Player net.minecraft.server.network.ServerGamePacketListenerImpl | grep -iE 'class|touch|despawn|ground|canFall|noBlocks|pickup'
       - name: play test (real client, virtual screen)
-        # Fabric's test harness sometimes stalls while creating the world, with or without this mod; only that is retried.
+        # Fabric's test harness often stalls while the server looks for a spawn point, before any player exists and
+        # also without this mod. Only that stall is retried; a failed check fails the job.
+        timeout-minutes: 15
         run: |
-          for try in 1 2; do
+          for try in 1 2 3 4 5 6 7 8; do
+            rm -f test.log stalled; touch test.log
+            (
+              until grep -q "Preparing spawn area" test.log; do sleep 1; done
+              sleep 20
+              grep -q "joined the game" test.log || { touch stalled; pkill -f devlaunchinjector; }
+            ) & watch=$!
             if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log; then exit 0; fi
-            grep -q "Timeout loading world" test.log || exit 1
+            kill $watch 2>/dev/null || true
+            [ -f stalled ] || grep -q "AssertionError: Timeout loading world" test.log || exit 1
+            echo "World creation stalled on try $try"
           done
           exit 1
         shell: bash
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: trident-perch-${{ matrix.attempt }}
+          name: trident-perch
           path: |
             trident-perch/build/libs/*.jar
             trident-perch/build/run/clientGameTest/screenshots/*.png
