@@ -4,7 +4,7 @@ from scipy.ndimage import map_coordinates
 from PIL import Image
 N=1024;R=np.random.default_rng(9)
 v,u=np.mgrid[0:N,0:N];u=(u+.5)/N*2-1;v=(v+.5)/N*2-1;o=np.ones_like(u)
-F=[(u,-v,-o),(o,-v,u),(-u,-v,o),(-o,-v,-u),(u,o,v),(u,-o,-v)]
+F=[(u,-v,-o),(o,-v,u),(-u,-v,o),(-o,-v,-u),(u,o,-v),(u,-o,v)]
 G=[R.random((33,33,33)) for _ in range(5)]
 def fbm(D,s):
     t=0;a=.5

@@ -31,15 +31,6 @@ jobs:
           for j in $(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft | grep -v sources); do
             if unzip -l "$j" | grep -q 'net/minecraft/client/gui/GuiGraphics.class'; then for c in $(cat dev/classes.txt); do javap -cp "$j" -p "$c"; done; break; fi
           done
-      - name: TEMP bytecode
-        if: always()
-        run: |
-          for j in $(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft | grep -v sources); do
-            if unzip -l "$j" | grep -q 'net/minecraft/client/renderer/SkyRenderer.class'; then
-              javap -cp "$j" -p net.minecraft.client.gui.Gui net.minecraft.client.gui.screens.Screen net.minecraft.client.Camera net.minecraft.world.level.dimension.DimensionType com.mojang.blaze3d.buffers.GpuBuffer
-              break
-            fi
-          done
       - name: play test (real client, virtual screen)
         # Fabric's test harness sometimes stalls while creating the world; only that is retried.
         run: |
