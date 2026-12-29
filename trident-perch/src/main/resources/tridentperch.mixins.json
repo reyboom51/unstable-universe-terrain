@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.tridentperch.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": ["EntityMixin", "PlayerMixin", "ServerGamePacketListenerImplMixin", "ThrownTridentMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "tridentperch",
+	"version": "${version}",
+	"name": "Trident Perch",
+	"description": "Throw a trident into a wall and stand on it.",
+	"authors": ["Rey"],
+	"license": "MIT",
+	"environment": "*",
+	"mixins": ["tridentperch.mixins.json"],
+	"accessWidener": "tridentperch.accesswidener",
+	"depends": {
+		"fabricloader": ">=0.18.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21"
+	}
+}
