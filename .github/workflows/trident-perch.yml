@@ -15,6 +15,10 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -32,7 +36,7 @@ jobs:
       - name: play test (real client, virtual screen)
         # Fabric's test harness sometimes stalls while creating the world, with or without this mod; only that is retried.
         run: |
-          for try in 1 2 3; do
+          for try in 1 2; do
             if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log; then exit 0; fi
             grep -q "Timeout loading world" test.log || exit 1
           done
@@ -41,7 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: trident-perch
+          name: trident-perch-${{ matrix.attempt }}
           path: |
             trident-perch/build/libs/*.jar
             trident-perch/build/run/clientGameTest/screenshots/*.png
