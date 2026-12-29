@@ -3,7 +3,7 @@
 	"id": "lumoth",
 	"version": "${version}",
 	"name": "${brand} Client",
-	"description": "A lantern-lit title screen, themed buttons and hotbar, and a folder for your own pictures.",
+	"description": "A dark title screen, themed menus and sky, a movable PvP HUD, and folders for your own pictures.",
 	"authors": ["Rey"],
 	"license": "MIT",
 	"icon": "assets/lumoth/textures/badge.png",

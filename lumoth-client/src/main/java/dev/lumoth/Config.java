@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 
 /** Settings, saved in config/lumoth/settings.properties. */
@@ -79,15 +80,14 @@ public final class Config {
 
 	private Config() {}
 
-	/** Brings settings and pictures over from the folder used before a rename. Never overwrites, never deletes. */
+	/** Brings settings and pictures over from the folder used before a rename. Runs once; the player's own files win over ones shipped with the mod, and the old folder is left alone. */
 	public static void migrate(Path old, Path now) {
 		if (old.equals(now) || !Files.isDirectory(old) || Files.exists(now.resolve("settings.properties"))) return;
 		try (var files = Files.walk(old)) {
 			for (Path from : (Iterable<Path>) files.filter(Files::isRegularFile)::iterator) {
 				Path to = now.resolve(old.relativize(from).toString());
-				if (Files.exists(to)) continue;
 				Files.createDirectories(to.getParent());
-				Files.copy(from, to);
+				Files.copy(from, to, StandardCopyOption.REPLACE_EXISTING);
 			}
 			Lumoth.LOG.info("Copied settings and pictures from {}", old);
 		} catch (IOException | UncheckedIOException e) {

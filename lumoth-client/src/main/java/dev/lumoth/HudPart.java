@@ -6,7 +6,7 @@ import java.util.Properties;
 /** One movable block of the HUD. Positions are fractions of the free space, so they survive window resizes. */
 public enum HudPart {
 	FPS("FPS", 0, 0), PING("Ping", 0, .075f), POSITION("Position", 0, .15f), CPS("Clicks per second", 0, .225f),
-	KEYS("Keystrokes", 0, .62f), ARMOR("Armor", 1, .55f), POTIONS("Potion timers", 1, .22f);
+	KEYS("Keystrokes", 0, .5f), ARMOR("Armor", 1, .95f), POTIONS("Potion timers", 1, .1f);
 
 	public final String label;
 	public final float defaultX, defaultY;

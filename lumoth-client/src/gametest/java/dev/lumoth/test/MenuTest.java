@@ -64,10 +64,12 @@ public class MenuTest implements FabricClientGameTest {
 			Files.writeString(old.resolve("pictures/b.png"), "old b");
 			Files.createDirectories(now.resolve("pictures"));
 			Files.writeString(now.resolve("pictures/a.png"), "new a");
+			Files.writeString(now.resolve("pictures/z.png"), "extra");
 			Config.migrate(old, now);
+			check("shipped extra kept", "extra", Files.readString(now.resolve("pictures/z.png")));
 			check("settings carried over", "theme=ROSE", Files.readString(now.resolve("settings.properties")));
 			check("missing picture carried over", "old b", Files.readString(now.resolve("pictures/b.png")));
-			check("newer picture kept", "new a", Files.readString(now.resolve("pictures/a.png")));
+			check("the player's own picture wins", "old a", Files.readString(now.resolve("pictures/a.png")));
 			check("old folder untouched", true, Files.exists(old.resolve("pictures/a.png")));
 			Files.writeString(old.resolve("pictures/c.png"), "late");
 			Config.migrate(old, now);
@@ -224,6 +226,9 @@ public class MenuTest implements FabricClientGameTest {
 				HudPart.PING.on = true;
 				Config.save();
 			});
+			// The build machine adds a plain red test totem where a renamed copy keeps its own.
+			ctx.runOnClient(mc -> check("built-in totem is used", true, mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace("items/totem_of_undying.json"))
+				.orElseThrow().sourcePackId().contains("totem")));
 			// Totem: a hit that would kill.
 			world.getServer().runCommand("effect clear @a");
 			world.getServer().runCommand("item replace entity @a weapon.offhand with totem_of_undying");

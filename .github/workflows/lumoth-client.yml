@@ -28,6 +28,7 @@ jobs:
       - name: play test (real client, virtual screen)
         # Fabric's test harness sometimes stalls while creating the world; only that is retried.
         run: |
+          cp -r dev/test-totem src/main/resources/resourcepacks/totem
           for try in 1 2 3; do
             if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -Pbrand=Midnight --stacktrace 2>&1 | tee test.log; then exit 0; fi
             grep -q "Timeout loading world" test.log || exit 1
