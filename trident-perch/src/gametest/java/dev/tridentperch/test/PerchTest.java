@@ -58,7 +58,7 @@ public class PerchTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			var server = world.getServer();
 			world.getClientWorld().waitForChunksRender();
-			for (String c : new String[] {"gamemode survival @a", "difficulty peaceful", "gamerule spawn_mobs false", "kill @e[type=!player]", "time set noon",
+			for (String c : new String[] {"gamemode survival @a", "difficulty easy", "gamerule natural_health_regeneration false", "gamerule spawn_mobs false", "kill @e[type=!player]", "time set noon",
 					"fill -8 -60 6 8 -40 8 stone", "fill -8 -51 -4 8 -51 -2 glass", "clear @a", "give @a trident", "tp @a 0.5 -50 -2.5 0 20"}) server.runCommand(c);
 			context.waitTicks(40);
 
@@ -120,7 +120,11 @@ public class PerchTest implements FabricClientGameTest {
 			context.getInput().holdKeyFor(o -> o.keyLeft, 40);
 			check("sneaking sideways stays on", standing(context), clientY(context));
 			context.takeScreenshot("3-sneak-edge");
+			context.waitTicks(10);
 			context.getInput().releaseKey(o -> o.keyShift);
+			context.waitTicks(10);
+			where(context, "stopped sneaking");
+			check("still on after sneaking ends", standing(context), clientY(context));
 			server.runOnServer(s -> check("still not collected", tridents(s).size() == 1, tridents(s).size()));
 
 			// 6: still there, and still solid, after more than vanilla's one minute limit.
@@ -132,8 +136,9 @@ public class PerchTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			check("walking off the side falls", clientY(context) < -59.9, clientY(context));
 			server.runCommand("effect give @a instant_health 1 5");
-			server.runCommand("setblock " + (int) Math.floor(t[0]) + " " + (int) Math.floor(t[1] - 2) + " 5 glass");
-			server.runCommand("tp @a " + t[0] + " " + Math.floor(t[1] - 1) + " 5.5 0 0");
+			server.runCommand("setblock " + (int) Math.floor(t[0]) + " " + (int) Math.floor(t[1] - 2) + " 5 air");
+			server.runCommand("setblock " + (int) Math.floor(t[0]) + " " + (int) Math.floor(t[1] - 1) + " 5 smooth_stone_slab");
+			server.runCommand("tp @a " + t[0] + " " + (Math.floor(t[1] - 1) + 0.5) + " 5.5 0 0");
 			context.waitTicks(10);
 			where(context, "under the shaft");
 			context.getInput().holdKeyFor(o -> o.keyJump, 2);
@@ -169,7 +174,7 @@ public class PerchTest implements FabricClientGameTest {
 			server.runCommand("tp @a " + t[0] + " " + (t[1] + 1.2) + " " + (t[2] - 0.8));
 			context.waitTicks(15);
 			check("standing before the wall breaks", standing(context), clientY(context));
-			server.runCommand("fill -8 -60 6 8 -40 8 air");
+			server.runCommand("fill -8 -60 2 8 -40 8 air");
 			context.waitTicks(40);
 			check("breaking the wall drops you", clientY(context) < -58, clientY(context));
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
