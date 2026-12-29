@@ -12,6 +12,8 @@ import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 
+import net.minecraft.util.Util;
+
 import java.time.LocalTime;
 
 /** Still a TitleScreen, so the game and other mods treat it as one. */
@@ -23,6 +25,7 @@ public class LumothTitleScreen extends TitleScreen {
 	private static final String[] DAY = {"Good to see you again!", "Plenty of daylight left to build."};
 	private static final String[] EVENING = {"The lanterns are coming on.", "Good evening! Is your bed nearby?"};
 	private final String greeting;
+	private final long born = Util.getMillis();
 	private int left, top;
 	private boolean showBadge;
 
@@ -33,6 +36,13 @@ public class LumothTitleScreen extends TitleScreen {
 	}
 
 	public static Screen replace(Minecraft mc, Screen screen) {
+		Screen result = swap(mc, screen);
+		if (result == null) Motion.closed();
+		else Motion.opened(result);
+		return result;
+	}
+
+	private static Screen swap(Minecraft mc, Screen screen) {
 		if (!Config.titleScreen || vanilla) return screen;
 		boolean title = screen == null ? mc.level == null : screen.getClass() == TitleScreen.class;
 		return title ? new LumothTitleScreen() : screen;
@@ -61,6 +71,8 @@ public class LumothTitleScreen extends TitleScreen {
 			vanilla = true;
 			minecraft.setScreen(new TitleScreen());
 		}));
+		int i = 0;
+		for (var child : children()) if (child instanceof LumothButton b) b.enter(born, 180 + 60 * i++);
 	}
 
 	private void openMods() {
@@ -73,18 +85,19 @@ public class LumothTitleScreen extends TitleScreen {
 
 	@Override
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		Art.scene(g, width, height, mouseX, mouseY, true);
+		Art.scene(g, width, height, mouseX, mouseY, true, Motion.ease(born, 100, 700));
 	}
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		if (showBadge) Art.badge(g, left + 18, top - 22, 40);
+		float in = Motion.ease(born, 0, 500), text = Motion.ease(born, 150, 500);
+		if (showBadge) Art.badge(g, left + 18, top - 22, 40 * (.6f + .4f * in), in);
 		String name = Config.name.toUpperCase() + " CLIENT";
-		Art.logo(g, name, left, top, Math.min(3f, (width * .46f) / Math.max(1, font.width(name))));
-		g.drawString(font, "for Minecraft " + SharedConstants.getCurrentVersion().name(), left, top + 29, 0xFFA9CFC8, true);
-		g.drawString(font, greeting, left, top + 41, Config.theme.main, true);
+		Art.logo(g, name, left - (1 - in) * 30, top, Math.min(3f, (width * .46f) / Math.max(1, font.width(name))), in);
+		g.drawString(font, "for Minecraft " + SharedConstants.getCurrentVersion().name(), left, top + 29, Art.alpha(Config.night() ? 0xB9B1C6 : 0xA9CFC8, text), true);
+		g.drawString(font, greeting, left, top + 41, Art.alpha(Config.theme.main, text), true);
 		String version = Config.name + " Client " + Lumoth.version();
-		g.drawString(font, version, width - font.width(version) - 6, height - 14, 0xFFA9CFC8, true);
+		g.drawString(font, version, width - font.width(version) - 6, height - 14, Art.alpha(Config.night() ? 0xB9B1C6 : 0xA9CFC8, text), true);
 		for (var child : children()) if (child instanceof Renderable r) r.render(g, mouseX, mouseY, delta);
 	}
 }

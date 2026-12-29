@@ -33,11 +33,44 @@ public final class Config {
 		return theme == Theme.NIGHT;
 	}
 
+	public enum Backdrop {
+		PICTURE("My picture"), HALL("Ruined hall"), GARDEN("Lantern garden");
+
+		public final String label;
+
+		Backdrop(String label) {
+			this.label = label;
+		}
+	}
+
+	public enum Front {
+		PICTURES("My pictures"), MOTH("Moth"), NONE("None");
+
+		public final String label;
+
+		Front(String label) {
+			this.label = label;
+		}
+	}
+
+	public enum SkyStyle {
+		OFF("Normal"), NIGHT("Dark night"), PICTURES("My pictures");
+
+		public final String label;
+
+		SkyStyle(String label) {
+			this.label = label;
+		}
+	}
+
+	public static Backdrop backdrop = Backdrop.PICTURE;
+	public static Front front = Front.PICTURES;
+	public static SkyStyle sky = SkyStyle.NIGHT;
 	public static Menus menus = Menus.MENUS;
 	public static int darkness = 50;
 	public static String name = DEFAULT_NAME;
 	public static Theme theme = Theme.NIGHT;
-	public static boolean titleScreen = true, particles = true, pictures = true, hud = true, darkWindows = true;
+	public static boolean titleScreen = true, particles = true, pictures = true, hud = true, darkWindows = true, animations = true;
 	public static int seconds = 10;
 
 	private Config() {}
@@ -53,16 +86,12 @@ public final class Config {
 			}
 		}
 		setName(p.getProperty("name", DEFAULT_NAME));
-		try {
-			theme = Theme.valueOf(p.getProperty("theme", "NIGHT"));
-		} catch (IllegalArgumentException e) {
-			theme = Theme.NIGHT;
-		}
-		try {
-			menus = Menus.valueOf(p.getProperty("menuBackgrounds", "MENUS"));
-		} catch (IllegalArgumentException e) {
-			menus = Menus.MENUS;
-		}
+		theme = pick(p, "theme", Theme.NIGHT);
+		menus = pick(p, "menuBackgrounds", Menus.MENUS);
+		backdrop = pick(p, "titleBackground", Backdrop.PICTURE);
+		front = pick(p, "titleCharacter", Front.PICTURES);
+		sky = pick(p, "sky", SkyStyle.NIGHT);
+		animations = !"false".equals(p.getProperty("animations"));
 		try {
 			darkness = Math.clamp(Integer.parseInt(p.getProperty("menuDarkness", "50").trim()), 0, 90);
 		} catch (NumberFormatException e) {
@@ -80,6 +109,14 @@ public final class Config {
 		}
 	}
 
+	private static <E extends Enum<E>> E pick(Properties p, String key, E fallback) {
+		try {
+			return Enum.valueOf(fallback.getDeclaringClass(), p.getProperty(key, fallback.name()).trim());
+		} catch (IllegalArgumentException e) {
+			return fallback;
+		}
+	}
+
 	public static void setName(String value) {
 		String s = value == null ? "" : value.strip();
 		name = s.isEmpty() ? DEFAULT_NAME : s.substring(0, Math.min(16, s.length()));
@@ -90,6 +127,10 @@ public final class Config {
 		p.setProperty("name", name);
 		p.setProperty("theme", theme.name());
 		p.setProperty("menuBackgrounds", menus.name());
+		p.setProperty("titleBackground", backdrop.name());
+		p.setProperty("titleCharacter", front.name());
+		p.setProperty("sky", sky.name());
+		p.setProperty("animations", "" + animations);
 		p.setProperty("menuDarkness", "" + darkness);
 		p.setProperty("titleScreen", "" + titleScreen);
 		p.setProperty("particles", "" + particles);

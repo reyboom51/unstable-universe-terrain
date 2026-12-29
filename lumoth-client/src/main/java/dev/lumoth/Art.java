@@ -37,21 +37,23 @@ public final class Art {
 		pose.popMatrix();
 	}
 
-	public static void scene(GuiGraphics g, int w, int h, int mouseX, int mouseY, boolean showPicture) {
+	public static void scene(GuiGraphics g, int w, int h, int mouseX, int mouseY, boolean showPicture, float in) {
 		float time = Util.getMillis() / 1000f;
 		float px = (mouseX / (float) w - .5f), py = (mouseY / (float) h - .5f);
-		Pictures.Picture own = Pictures.background;
+		Pictures.Picture own = Config.backdrop == Config.Backdrop.PICTURE ? Pictures.background : null;
+		boolean hall = Config.backdrop == Config.Backdrop.HALL || Config.backdrop == Config.Backdrop.PICTURE && Config.night();
 		float iw = own == null ? 1920 : own.width(), ih = own == null ? 1080 : own.height();
 		float s = Math.max(w / iw, h / ih) * 1.03f;
-		image(g, own == null ? Config.night() ? NIGHT : BACKGROUND : own.id(), w / 2f - px * w * .012f, h / 2f - py * h * .012f, iw * s, ih * s, 1);
-		if (own != null) g.fill(0, 0, w, h, 0x59040C11);
-		if (showPicture && w > 300) {
-			float bob = (float) Math.sin(time * 1.3) * h * .008f, x = w * .735f + px * w * .012f, boxW = w * .47f, boxH = h * .88f;
-			if (Config.pictures && !Pictures.list.isEmpty()) {
-				rotate(Pictures.list, time, (p, alpha) -> picture(g, p, x, h * .54f + bob, boxW, boxH, alpha));
+		image(g, own == null ? hall ? NIGHT : BACKGROUND : own.id(), w / 2f - px * w * .012f, h / 2f - py * h * .012f, iw * s, ih * s, 1);
+		// Darker on the left, so the buttons are readable on any picture.
+		if (own != null) for (int i = 0; i < 24; i++) g.fill(w * i / 40, 0, w * (i + 1) / 40, h, alpha(0x07050A, .72f * (1 - i / 24f)));
+		if (showPicture && w > 300 && Config.front != Config.Front.NONE) {
+			float bob = (float) Math.sin(time * 1.3) * h * .008f, x = w * .735f + px * w * .012f + (1 - in) * w * .06f, boxW = w * .47f, boxH = h * .88f;
+			if (Config.front == Config.Front.PICTURES && !Pictures.list.isEmpty()) {
+				rotate(Pictures.list, time, (p, alpha) -> picture(g, p, x, h * .54f + bob, boxW, boxH, alpha * in));
 			} else {
 				float m = Math.min(boxW / 1000, h * .82f / 1100);
-				image(g, time % 5 < .16 ? MOTH_BLINK : MOTH, x, h * .53f + bob, 1000 * m, 1100 * m, 1);
+				image(g, time % 5 < .16 ? MOTH_BLINK : MOTH, x, h * .53f + bob, 1000 * m, 1100 * m, in);
 			}
 		}
 		if (Config.particles) motes(g, w, h, time);
@@ -116,26 +118,30 @@ public final class Art {
 		}
 	}
 
-	public static void badge(GuiGraphics g, float cx, float cy, float size) {
+	public static void badge(GuiGraphics g, float cx, float cy, float size, float a) {
 		if (Pictures.badge != null) {
-			image(g, Pictures.badge.id(), cx, cy, size * .88f, size * .88f, 1);
-			image(g, RING, cx, cy, size, size, 1);
+			image(g, Pictures.badge.id(), cx, cy, size * .88f, size * .88f, a);
+			image(g, RING, cx, cy, size, size, a);
 		} else {
-			image(g, BADGE, cx, cy, size, size, 1);
+			image(g, BADGE, cx, cy, size, size, a);
 		}
 	}
 
 	/** Big text that fades from the main colour to the second one. Returns its width. */
-	public static float logo(GuiGraphics g, String text, float x, float y, float scale) {
+	public static float logo(GuiGraphics g, String text, float x, float y, float scale, float a) {
 		Font font = Minecraft.getInstance().font;
 		var pose = g.pose();
 		pose.pushMatrix();
 		pose.translate(x, y);
 		pose.scale(scale, scale);
 		int total = Math.max(1, font.width(text)), at = 0;
+		// A soft shine runs across the letters every few seconds.
+		float shine = Config.animations ? (Util.getMillis() % 6000) / 1000f * total * 1.4f - total * .3f : -999;
 		for (int cp : text.codePoints().toArray()) {
 			String c = Character.toString(cp);
-			g.drawString(font, c, at, 0, ARGB.srgbLerp(at / (float) total, Config.theme.main, Config.theme.second), true);
+			int color = ARGB.srgbLerp(at / (float) total, Config.theme.main, Config.theme.second);
+			color = ARGB.srgbLerp(Math.max(0, 1 - Math.abs(at - shine) / (total * .16f)) * .8f, color, 0xFFFFFFFF);
+			if (a > .02f) g.drawString(font, c, at, 0, alpha(color, a), true);
 			at += font.width(c);
 		}
 		pose.popMatrix();

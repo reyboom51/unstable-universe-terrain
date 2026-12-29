@@ -21,9 +21,11 @@ public final class Pictures {
 	public static final Path MENUS = Config.DIR.resolve("menus");
 	public static final Path INVENTORY = Config.DIR.resolve("inventory");
 
+	public static final Path SKY = Config.DIR.resolve("sky");
+
 	public record Picture(Identifier id, int width, int height) {}
 
-	private static final class Smooth extends DynamicTexture {
+	static final class Smooth extends DynamicTexture {
 		Smooth(String name, NativeImage image) {
 			super(() -> name, image);
 			this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
@@ -54,6 +56,7 @@ public final class Pictures {
 			Files.createDirectories(FOLDER);
 			Files.createDirectories(MENUS);
 			Files.createDirectories(INVENTORY);
+			Files.createDirectories(SKY);
 			Path help = Config.DIR.resolve("READ ME.txt");
 			if (!Files.exists(help)) Files.writeString(help, """
 					Put your own PNG pictures in the "pictures" folder. Transparent backgrounds look best.
@@ -64,6 +67,9 @@ public final class Pictures {
 
 					Put pictures for inside the inventory and chest windows in the "inventory" folder.
 					Cut-out pictures (transparent background) look best there.
+
+					Put pictures for the sky in the "sky" folder, then set Sky to "My pictures" in the
+					client settings. Up to four are used, one for each side. Cut-out pictures look best.
 
 					Optional, in this folder (next to this file):
 					  badge.png       the round picture above the name (square works best)
@@ -77,6 +83,7 @@ public final class Pictures {
 		}
 		list = folder(FOLDER, "picture_", 1000);
 		menus = folder(MENUS, "menu_", 1080);
+		Sky.refresh();
 		inventory = folder(INVENTORY, "inventory_", 1000);
 		badge = read(Config.DIR.resolve("badge.png"), "badge", 256, true);
 		background = read(Config.DIR.resolve("background.png"), "background", 1440, false);
@@ -121,7 +128,7 @@ public final class Pictures {
 	}
 
 	/** Averages pixels so big pictures don't sparkle. */
-	private static NativeImage shrink(NativeImage in, int w, int h) {
+	static NativeImage shrink(NativeImage in, int w, int h) {
 		NativeImage out = new NativeImage(w, h, false);
 		for (int y = 0; y < h; y++) {
 			int y0 = (int) ((long) y * in.getHeight() / h), y1 = Math.max(y0 + 1, (int) ((long) (y + 1) * in.getHeight() / h));

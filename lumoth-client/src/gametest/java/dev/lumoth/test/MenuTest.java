@@ -35,7 +35,7 @@ public class MenuTest implements FabricClientGameTest {
 
 	private static void press(Minecraft mc, String label) {
 		for (var c : List.copyOf(mc.screen.children())) {
-			if (c instanceof AbstractButton b && b.getMessage().getString().startsWith(label)) {
+			if (c instanceof AbstractButton b && b.getMessage().getString().replace("> ", "").startsWith(label)) {
 				b.onPress(new KeyEvent(257, 0, 0));
 				return;
 			}
@@ -54,7 +54,9 @@ public class MenuTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
-		ctx.waitTicks(20);
+		ctx.waitTicks(3);
+		ctx.takeScreenshot("0-title-opening");
+		ctx.waitTicks(25);
 		at(ctx, LumothTitleScreen.class);
 		ctx.takeScreenshot("0-title");
 		click(ctx, "Singleplayer");
@@ -89,6 +91,8 @@ public class MenuTest implements FabricClientGameTest {
 					for (int y = 0; y < 540; y++) for (int x = 0; x < 960; x++) img.setPixel(x, y, 0xFF000000 | (x * 255 / 960) << 16 | (y * 255 / 540) << 8 | ((x / 60 + y / 60) % 2 == 0 ? 0xC0 : 0x60));
 					img.writeToFile(Pictures.MENUS.resolve("wide.png"));
 					img.writeToFile(Pictures.INVENTORY.resolve("wide.png"));
+					img.writeToFile(Pictures.SKY.resolve("wide.png"));
+					img.writeToFile(Config.DIR.resolve("background.png"));
 				}
 				Files.writeString(Pictures.FOLDER.resolve("fake.png"), "not a png");
 			} catch (Exception e) {
@@ -97,8 +101,13 @@ public class MenuTest implements FabricClientGameTest {
 		});
 		click(ctx, "Lumoth Settings");
 		at(ctx, SettingsScreen.class);
+		click(ctx, "Pictures");
 		click(ctx, "Reload pictures");
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("0-settings-pictures");
+		click(ctx, "Menu");
 		click(ctx, "Colors");
+		ctx.waitTicks(10);
 		ctx.runOnClient(mc -> {
 			check("two pictures loaded", 2, Pictures.list.size());
 			check("inventory picture loaded", 1, Pictures.inventory.size());
@@ -115,6 +124,7 @@ public class MenuTest implements FabricClientGameTest {
 			Config.name = "x";
 			Config.load();
 			check("name saved", "Midnight", Config.name);
+			check("sky style kept", Config.SkyStyle.NIGHT, Config.sky);
 			check("colors saved", Config.Theme.LANTERN, Config.theme);
 		});
 		ctx.takeScreenshot("0-custom");
@@ -122,6 +132,7 @@ public class MenuTest implements FabricClientGameTest {
 			Config.pictures = true;
 			Pictures.list = List.of();
 			Pictures.badge = null;
+			Pictures.background = null;
 			Config.theme = Config.Theme.NIGHT;
 			Config.setName("Lumoth");
 			mc.setScreen(new TitleScreen());
@@ -136,6 +147,35 @@ public class MenuTest implements FabricClientGameTest {
 			world.getServer().runCommand("xp set @a 9 points");
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("0-world");
+			world.getServer().runCommand("time set noon");
+			world.getServer().runCommand("tp @a 0 -50 0 45 -25");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("0-sky-night");
+			ctx.runOnClient(mc -> mc.setScreen(new SettingsScreen(null)));
+			click(ctx, "Game");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("0-settings-game");
+			click(ctx, "Sky");
+			ctx.runOnClient(mc -> {
+				check("sky with pictures picked", Config.SkyStyle.PICTURES, Config.sky);
+				mc.setScreen(null);
+			});
+			world.getServer().runCommand("tp @a 0 -50 0 180 -20");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("0-sky-pictures");
+			ctx.runOnClient(mc -> mc.setScreen(new SettingsScreen(null)));
+			click(ctx, "Game");
+			click(ctx, "Sky");
+			ctx.runOnClient(mc -> mc.setScreen(null));
+			ctx.waitTicks(5);
+			ctx.takeScreenshot("0-sky-off");
+			ctx.runOnClient(mc -> {
+				check("normal sky picked", Config.SkyStyle.OFF, Config.sky);
+				Config.sky = Config.SkyStyle.NIGHT;
+				Sky.refresh();
+				mc.player.getInventory().setSelectedSlot(7);
+			});
+			ctx.waitTicks(10);
 			ctx.runOnClient(mc -> mc.setScreen(new PauseScreen(true)));
 			ctx.waitTicks(4);
 			ctx.takeScreenshot("0-pause");
@@ -165,11 +205,13 @@ public class MenuTest implements FabricClientGameTest {
 			ctx.waitTicks(4);
 			ctx.takeScreenshot("0-inventory-plain");
 			ctx.runOnClient(mc -> mc.setScreen(new SettingsScreen(null)));
+			click(ctx, "Game");
 			click(ctx, "Dark windows");
 			ctx.runOnClient(mc -> mc.setScreen(new InventoryScreen(mc.player)));
 			ctx.waitTicks(4);
 			ctx.takeScreenshot("0-inventory-off");
 			ctx.runOnClient(mc -> mc.setScreen(new SettingsScreen(null)));
+			click(ctx, "Game");
 			click(ctx, "Dark windows");
 			ctx.runOnClient(mc -> mc.setScreen(new ChatScreen("", false)));
 			ctx.waitTicks(4);
