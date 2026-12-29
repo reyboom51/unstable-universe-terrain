@@ -29,9 +29,9 @@ public class SettingsScreen extends Screen {
 	protected void init() {
 		Pictures.loadOnce();
 		int w = Math.min(160, width / 2 - 14), a = width / 2 - w - 4, b = width / 2 + 4, y = top();
-		String[] tabs = {"Menu", "Game", "Pictures"};
-		int tw = (w * 2 + 8 - 8) / 3;
-		for (int i = 0; i < 3; i++) {
+		String[] tabs = {"Menu", "Game", "HUD", "Pictures"};
+		int tw = (w * 2 + 8 - 12) / 4;
+		for (int i = 0; i < 4; i++) {
 			int page = i;
 			add(a + i * (tw + 4), y, tw, () -> (tab == page ? "> " : "") + tabs[page], () -> {
 				tab = page;
@@ -61,13 +61,18 @@ public class SettingsScreen extends Screen {
 				Config.sky = next(Config.sky);
 				Sky.refresh();
 			});
-			slide(b, y, w, () -> onOff("FPS and position", Config.hud), () -> Config.hud = !Config.hud);
+			slide(b, y, w, () -> onOff("Totem effects", Config.totem), () -> Config.totem = !Config.totem);
 			y += 24;
 			slide(a, y, w, () -> onOff("Dark windows", Config.darkWindows), () -> {
 				Config.darkWindows = !Config.darkWindows;
 				DarkWindows.apply(minecraft.getResourceManager());
 			});
 			slide(b, y, w, () -> onOff("Window pictures", Config.pictures), () -> Config.pictures = !Config.pictures);
+		} else if (tab == 2) {
+			int n = 0;
+			for (HudPart part : HudPart.values()) slide(n % 2 == 0 ? a : b, y + 24 * (n++ / 2), w, () -> onOff(part.label, part.on), () -> part.on = !part.on);
+			slide(b, y + 72, w, () -> "Size: " + Config.hudSize + "%", () -> Config.hudSize = Config.hudSize >= 150 ? 75 : Config.hudSize + 25);
+			slide(width / 2 - w / 2, y + 96, w, () -> "Move HUD", () -> minecraft.setScreen(new HudScreen(this)));
 		} else {
 			slide(a, y, w, () -> "Menu pictures: " + switch (Config.menus) { case OFF -> "OFF"; case MENUS -> "Menus only"; case ALL -> "Everywhere"; }, () -> Config.menus = next(Config.menus));
 			slide(b, y, w, () -> "Menu darkness: " + Config.darkness + "%", () -> Config.darkness = Config.darkness >= 80 ? 20 : Config.darkness + 10);
@@ -77,11 +82,11 @@ public class SettingsScreen extends Screen {
 			y += 24;
 			slide(a, y, w, () -> "Switch every: " + Config.seconds + " s", () -> Config.seconds = Config.seconds >= 60 ? 5 : Config.seconds >= 30 ? 60 : Config.seconds >= 20 ? 30 : Config.seconds >= 10 ? 20 : 10);
 		}
-		add(width / 2 - w / 2, top() + 132, w, () -> "Done", this::onClose);
+		add(width / 2 - w / 2, top() + 154, w, () -> "Done", this::onClose);
 	}
 
 	private int top() {
-		return Math.max(52, height / 2 - 72);
+		return Math.max(48, height / 2 - 84);
 	}
 
 	private void slide(int x, int y, int w, java.util.function.Supplier<String> label, Runnable action) {

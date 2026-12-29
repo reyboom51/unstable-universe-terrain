@@ -16,6 +16,8 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.ChestMenu;
 
@@ -52,6 +54,30 @@ public class MenuTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> check("on " + screen.getSimpleName(), screen, mc.screen == null ? null : mc.screen.getClass()));
 	}
 
+	private void migration() {
+		try {
+			var old = Files.createTempDirectory("old");
+			var now = Files.createTempDirectory("new");
+			Files.createDirectories(old.resolve("pictures"));
+			Files.writeString(old.resolve("settings.properties"), "theme=ROSE");
+			Files.writeString(old.resolve("pictures/a.png"), "old a");
+			Files.writeString(old.resolve("pictures/b.png"), "old b");
+			Files.createDirectories(now.resolve("pictures"));
+			Files.writeString(now.resolve("pictures/a.png"), "new a");
+			Config.migrate(old, now);
+			check("settings carried over", "theme=ROSE", Files.readString(now.resolve("settings.properties")));
+			check("missing picture carried over", "old b", Files.readString(now.resolve("pictures/b.png")));
+			check("newer picture kept", "new a", Files.readString(now.resolve("pictures/a.png")));
+			check("old folder untouched", true, Files.exists(old.resolve("pictures/a.png")));
+			Files.writeString(old.resolve("pictures/c.png"), "late");
+			Config.migrate(old, now);
+			check("only happens once", false, Files.exists(now.resolve("pictures/c.png")));
+		} catch (java.io.IOException e) {
+			throw new RuntimeException(e);
+		}
+		check("folder follows the name", Config.DEFAULT_NAME.toLowerCase(), Config.DIR.getFileName().toString());
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.waitTicks(3);
@@ -59,6 +85,7 @@ public class MenuTest implements FabricClientGameTest {
 		ctx.waitTicks(25);
 		at(ctx, LumothTitleScreen.class);
 		ctx.takeScreenshot("0-title");
+		ctx.runOnClient(mc -> migration());
 		click(ctx, "Singleplayer");
 		ctx.runOnClient(mc -> {
 			System.out.println("[TEST] singleplayer opened " + mc.screen);
@@ -75,7 +102,7 @@ public class MenuTest implements FabricClientGameTest {
 		click(ctx, "Vanilla Menu");
 		at(ctx, TitleScreen.class);
 		ctx.takeScreenshot("0-vanilla");
-		click(ctx, "Lumoth Menu");
+		click(ctx, Config.DEFAULT_NAME + " Menu");
 		at(ctx, LumothTitleScreen.class);
 
 		// The player's own pictures: two real ones, one fake, and a badge.
@@ -99,7 +126,7 @@ public class MenuTest implements FabricClientGameTest {
 				throw new RuntimeException(e);
 			}
 		});
-		click(ctx, "Lumoth Settings");
+		click(ctx, Config.DEFAULT_NAME + " Settings");
 		at(ctx, SettingsScreen.class);
 		click(ctx, "Pictures");
 		click(ctx, "Reload pictures");
@@ -115,7 +142,7 @@ public class MenuTest implements FabricClientGameTest {
 			check("fake picture reported", 1, Pictures.failed);
 			check("badge loaded", true, Pictures.badge != null);
 			check("big picture shrunk", 1000, Pictures.list.getFirst().height());
-			for (var c : mc.screen.children()) if (c instanceof EditBox e) e.setValue("Midnight");
+			for (var c : mc.screen.children()) if (c instanceof EditBox e) e.setValue("Dusk");
 		});
 		ctx.takeScreenshot("0-settings");
 		click(ctx, "Done");
@@ -123,7 +150,7 @@ public class MenuTest implements FabricClientGameTest {
 		ctx.runOnClient(mc -> {
 			Config.name = "x";
 			Config.load();
-			check("name saved", "Midnight", Config.name);
+			check("name saved", "Dusk", Config.name);
 			check("sky style kept", Config.SkyStyle.NIGHT, Config.sky);
 			check("colors saved", Config.Theme.LANTERN, Config.theme);
 		});
@@ -134,7 +161,7 @@ public class MenuTest implements FabricClientGameTest {
 			Pictures.badge = null;
 			Pictures.background = null;
 			Config.theme = Config.Theme.NIGHT;
-			Config.setName("Lumoth");
+			Config.setName(Config.DEFAULT_NAME);
 			mc.setScreen(new TitleScreen());
 		});
 		ctx.waitTicks(4);
@@ -147,6 +174,72 @@ public class MenuTest implements FabricClientGameTest {
 			world.getServer().runCommand("xp set @a 9 points");
 			ctx.waitTicks(20);
 			ctx.takeScreenshot("0-world");
+			// HUD: gear, potions, held keys and real clicks.
+			for (String c : new String[] {"item replace entity @a armor.head with diamond_helmet[damage=300]", "item replace entity @a armor.chest with netherite_chestplate",
+					"item replace entity @a armor.feet with iron_boots[damage=120]", "effect give @a speed 90 1", "effect give @a strength 8 1", "effect give @a fire_resistance infinite"})
+				world.getServer().runCommand(c);
+			ctx.waitTicks(10);
+			ctx.getInput().holdKey(o -> o.keyUp);
+			ctx.getInput().holdKey(o -> o.keyJump);
+			for (int i = 0; i < 5; i++) {
+				ctx.getInput().pressKey(o -> o.keyAttack);
+				ctx.waitTick();
+			}
+			ctx.getInput().pressKey(o -> o.keyUse);
+			ctx.waitTicks(2);
+			ctx.runOnClient(mc -> {
+				check("left clicks counted", 5, Hud.cps(true));
+				check("right clicks counted", 1, Hud.cps(false));
+			});
+			ctx.takeScreenshot("0-hud");
+			ctx.getInput().releaseKey(o -> o.keyUp);
+			ctx.getInput().releaseKey(o -> o.keyJump);
+			ctx.waitTicks(22);
+			ctx.runOnClient(mc -> {
+				check("clicks forgotten after a second", 0, Hud.cps(true));
+				HudScreen editor = new HudScreen(null);
+				mc.setScreen(editor);
+				Hud.Box b = Hud.box(HudPart.KEYS, editor.width, editor.height, true);
+				var grab = new MouseButtonEvent(b.x() + 5, b.y() + 5, new MouseButtonInfo(0, 0));
+				editor.mouseClicked(grab, false);
+				editor.mouseDragged(new MouseButtonEvent(205, 105, new MouseButtonInfo(0, 0)), 0, 0);
+				editor.mouseReleased(grab);
+				Hud.Box after = Hud.box(HudPart.KEYS, editor.width, editor.height, true);
+				check("dragged across", 200, Math.round(after.x()));
+				check("dragged down", 100, Math.round(after.y()));
+				Hud.Box ping = Hud.box(HudPart.PING, editor.width, editor.height, true);
+				editor.mouseClicked(new MouseButtonEvent(ping.x() + 3, ping.y() + 3, new MouseButtonInfo(1, 0)), false);
+				check("right-click turns a part off", false, HudPart.PING.on);
+			});
+			ctx.waitTicks(6);
+			ctx.takeScreenshot("0-hud-editor");
+			click(ctx, "Done");
+			ctx.runOnClient(mc -> {
+				HudPart.KEYS.reset();
+				HudPart.PING.on = true;
+				Config.load();
+				check("position saved", true, HudPart.KEYS.x > .4f);
+				check("switch saved", false, HudPart.PING.on);
+				HudPart.KEYS.reset();
+				HudPart.PING.on = true;
+				Config.save();
+			});
+			// Totem: a hit that would kill.
+			world.getServer().runCommand("effect clear @a");
+			world.getServer().runCommand("item replace entity @a weapon.offhand with totem_of_undying");
+			ctx.waitTicks(15);
+			world.getServer().runCommand("damage @p 1 minecraft:magic");
+			world.getServer().runCommand("damage @p 1000 minecraft:magic");
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("0-totem-pop");
+			ctx.waitTicks(8);
+			ctx.takeScreenshot("0-totem-later");
+			ctx.waitTicks(40);
+			ctx.runOnClient(mc -> check("the totem saved the player", true, mc.player.isAlive()));
+			world.getServer().runCommand("clear @a");
+			world.getServer().runCommand("effect clear @a");
+			world.getServer().runCommand("give @a diamond_sword");
+			world.getServer().runCommand("effect give @a instant_health 1 5");
 			world.getServer().runCommand("time set noon");
 			world.getServer().runCommand("tp @a 0 -50 0 45 -25");
 			ctx.waitTicks(10);
@@ -155,6 +248,10 @@ public class MenuTest implements FabricClientGameTest {
 			click(ctx, "Game");
 			ctx.waitTicks(10);
 			ctx.takeScreenshot("0-settings-game");
+			click(ctx, "HUD");
+			ctx.waitTicks(10);
+			ctx.takeScreenshot("0-settings-hud");
+			click(ctx, "Game");
 			click(ctx, "Sky");
 			ctx.runOnClient(mc -> {
 				check("sky with pictures picked", Config.SkyStyle.PICTURES, Config.sky);
@@ -179,7 +276,7 @@ public class MenuTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.setScreen(new PauseScreen(true)));
 			ctx.waitTicks(4);
 			ctx.takeScreenshot("0-pause");
-			click(ctx, "Lumoth Settings");
+			click(ctx, Config.DEFAULT_NAME + " Settings");
 			at(ctx, SettingsScreen.class);
 			click(ctx, "Done");
 			at(ctx, PauseScreen.class);

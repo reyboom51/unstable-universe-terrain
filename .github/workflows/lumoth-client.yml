@@ -25,20 +25,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: build
         run: ./gradlew build -x runClientGameTest --stacktrace
-      - name: API signatures (only when the build fails)
+      - name: play test (real client, virtual screen)
+        # Fabric's test harness sometimes stalls while creating the world; only that is retried.
+        run: |
+          for try in 1 2 3; do
+            if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest -Pbrand=Midnight --stacktrace 2>&1 | tee test.log; then exit 0; fi
+            grep -q "Timeout loading world" test.log || exit 1
+          done
+          exit 1
+      - name: API signatures (only when something fails)
         if: failure()
         run: |
           for j in $(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft | grep -v sources); do
             if unzip -l "$j" | grep -q 'net/minecraft/client/gui/GuiGraphics.class'; then for c in $(cat dev/classes.txt); do javap -cp "$j" -p "$c"; done; break; fi
           done
-      - name: play test (real client, virtual screen)
-        # Fabric's test harness sometimes stalls while creating the world; only that is retried.
-        run: |
-          for try in 1 2 3; do
-            if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log; then exit 0; fi
-            grep -q "Timeout loading world" test.log || exit 1
-          done
-          exit 1
       - name: jar and screenshots in the log (artifacts can't be downloaded everywhere)
         if: always()
         run: |

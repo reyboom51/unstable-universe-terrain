@@ -1,16 +1,20 @@
 package dev.lumoth;
 
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.metadata.ModMetadata;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
 /** Settings, saved in config/lumoth/settings.properties. */
 public final class Config {
-	public static final Path DIR = FabricLoader.getInstance().getConfigDir().resolve("lumoth");
-	public static final String DEFAULT_NAME = "Lumoth";
+	private static final ModMetadata META = FabricLoader.getInstance().getModContainer("lumoth").orElseThrow().getMetadata();
+	private static final String FOLDER = META.containsCustomValue("lumoth:folder") ? META.getCustomValue("lumoth:folder").getAsString() : "lumoth";
+	public static final Path DIR = FabricLoader.getInstance().getConfigDir().resolve(FOLDER);
+	public static final String DEFAULT_NAME = META.getName().replace(" Client", "");
 
 	public enum Theme {
 		NIGHT("Night", 0xFFE2DCEB, 0xFFD0455F), LANTERN("Lantern", 0xFFFFC062, 0xFF7FE0C6), MOON("Moon", 0xFFE6ECF5, 0xFF8FA9C9), TIDE("Tide", 0xFF7FE0C6, 0xFF6FA8FF),
@@ -67,25 +71,46 @@ public final class Config {
 	public static Front front = Front.PICTURES;
 	public static SkyStyle sky = SkyStyle.NIGHT;
 	public static Menus menus = Menus.MENUS;
-	public static int darkness = 50;
+	public static int darkness = 50, hudSize = 100;
 	public static String name = DEFAULT_NAME;
 	public static Theme theme = Theme.NIGHT;
-	public static boolean titleScreen = true, particles = true, pictures = true, hud = true, darkWindows = true, animations = true;
+	public static boolean titleScreen = true, particles = true, pictures = true, totem = true, darkWindows = true, animations = true;
 	public static int seconds = 10;
 
 	private Config() {}
 
-	public static void load() {
-		Properties p = new Properties();
-		Path file = DIR.resolve("settings.properties");
-		if (Files.exists(file)) {
-			try (var in = Files.newBufferedReader(file)) {
-				p.load(in);
-			} catch (IOException | IllegalArgumentException e) {
-				Lumoth.LOG.warn("Could not read settings, using defaults", e);
+	/** Brings settings and pictures over from the folder used before a rename. Never overwrites, never deletes. */
+	public static void migrate(Path old, Path now) {
+		if (old.equals(now) || !Files.isDirectory(old) || Files.exists(now.resolve("settings.properties"))) return;
+		try (var files = Files.walk(old)) {
+			for (Path from : (Iterable<Path>) files.filter(Files::isRegularFile)::iterator) {
+				Path to = now.resolve(old.relativize(from).toString());
+				if (Files.exists(to)) continue;
+				Files.createDirectories(to.getParent());
+				Files.copy(from, to);
 			}
+			Lumoth.LOG.info("Copied settings and pictures from {}", old);
+		} catch (IOException | UncheckedIOException e) {
+			Lumoth.LOG.error("Could not copy the old settings", e);
 		}
-		setName(p.getProperty("name", DEFAULT_NAME));
+	}
+
+	private static void read(Properties p, Path file) {
+		if (!Files.exists(file)) return;
+		try (var in = Files.newBufferedReader(file)) {
+			p.load(in);
+		} catch (IOException | IllegalArgumentException e) {
+			Lumoth.LOG.warn("Could not read {}", file, e);
+		}
+	}
+
+	public static void load() {
+		migrate(FabricLoader.getInstance().getConfigDir().resolve("lumoth"), DIR);
+		Properties p = new Properties();
+		read(p, DIR.resolve("defaults.properties"));
+		read(p, DIR.resolve("settings.properties"));
+		String saved = p.getProperty("name", DEFAULT_NAME);
+		setName(saved.equals("Lumoth") ? DEFAULT_NAME : saved);
 		theme = pick(p, "theme", Theme.NIGHT);
 		menus = pick(p, "menuBackgrounds", Menus.MENUS);
 		backdrop = pick(p, "titleBackground", Backdrop.PICTURE);
@@ -101,7 +126,14 @@ public final class Config {
 		particles = !"false".equals(p.getProperty("particles"));
 		pictures = !"false".equals(p.getProperty("pictures"));
 		darkWindows = !"false".equals(p.getProperty("darkWindows"));
-		hud = !"false".equals(p.getProperty("hud"));
+		totem = !"false".equals(p.getProperty("totemEffects"));
+		boolean oldHud = !"false".equals(p.getProperty("hud"));
+		for (HudPart part : HudPart.values()) part.load(p, oldHud);
+		try {
+			hudSize = Math.clamp(Integer.parseInt(p.getProperty("hudSize", "100").trim()), 50, 200);
+		} catch (NumberFormatException e) {
+			hudSize = 100;
+		}
 		try {
 			seconds = Math.clamp(Integer.parseInt(p.getProperty("secondsPerPicture", "10").trim()), 3, 120);
 		} catch (NumberFormatException e) {
@@ -136,7 +168,9 @@ public final class Config {
 		p.setProperty("particles", "" + particles);
 		p.setProperty("pictures", "" + pictures);
 		p.setProperty("darkWindows", "" + darkWindows);
-		p.setProperty("hud", "" + hud);
+		p.setProperty("totemEffects", "" + totem);
+		p.setProperty("hudSize", "" + hudSize);
+		for (HudPart part : HudPart.values()) part.save(p);
 		p.setProperty("secondsPerPicture", "" + seconds);
 		try {
 			Files.createDirectories(DIR);
