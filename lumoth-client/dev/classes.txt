@@ -1,0 +1,13 @@
+net.minecraft.client.gui.GuiGraphics
+net.minecraft.client.gui.Gui
+net.minecraft.client.KeyMapping
+net.minecraft.client.renderer.GameRenderer
+net.minecraft.client.particle.TotemParticle
+net.minecraft.client.particle.SingleQuadParticle
+net.minecraft.client.input.MouseButtonEvent
+net.minecraft.client.input.MouseButtonInfo
+net.minecraft.world.effect.MobEffectUtil
+net.minecraft.world.effect.MobEffects
+net.minecraft.world.effect.MobEffectInstance
+net.minecraft.client.gui.screens.Screen
+net.minecraft.client.gui.components.events.ContainerEventHandler

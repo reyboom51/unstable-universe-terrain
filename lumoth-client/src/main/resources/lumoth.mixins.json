@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.lumoth.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["MinecraftMixin", "ScreenMixin", "WindowAccessor", "GuiGraphicsMixin", "SkyRendererMixin", "FogRendererMixin", "CloudRendererMixin", "GuiMixin", "GameRendererMixin", "TotemParticleMixin", "KeyMappingMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

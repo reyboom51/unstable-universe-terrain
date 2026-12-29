@@ -1,0 +1,1 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto('file:///tmp/art/dark.html');fs.writeFileSync('background_night.png',Buffer.from((await p.evaluate(()=>hall().toDataURL())).split(',')[1],'base64'));await b.close()})()
