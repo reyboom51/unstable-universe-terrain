@@ -147,6 +147,8 @@ public class MenuTest implements FabricClientGameTest {
 		click(ctx, "Singleplayer");
 		ctx.waitTicks(20);
 		ctx.takeScreenshot("0-worlds");
+		ctx.runOnClient(mc -> mc.screen.onClose());
+		at(ctx, LumothTitleScreen.class);
 		if (!failures.isEmpty()) throw new AssertionError("Failed: " + failures);
 		System.out.println("[TEST] all passed");
 	}
