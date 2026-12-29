@@ -195,6 +195,6 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 			if (Settings.on(Settings.Option.UNDERWORLD_TOWERS)) UnderworldGen.decorate(level, chunk);
 		}
 		if (Settings.on(Settings.Option.LANDMARKS)) Landmark.placeAll(level, chunk, mode);
-		Scarcity.apply(chunk, mode);
+		Scarcity.apply(level, chunk, mode);
 	}
 }

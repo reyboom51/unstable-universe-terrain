@@ -37,6 +37,8 @@ processResources {
 
 // Which part of the play test to run, so CI can split it over several machines.
 tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+	// The test harness's packet lockstep breaks now and then on busy chunk loading; it says to switch it off.
+	jvmArgs '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
 	jvmArgs "-Dtour.part=${System.getenv('TOUR_PART') ?: '0'}"
 }
 

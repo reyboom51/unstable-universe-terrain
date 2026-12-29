@@ -1,6 +1,7 @@
 package dev.unstable.universe.gen;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -14,7 +15,7 @@ import dev.unstable.universe.Settings.Option;
 final class Scarcity {
 	private Scarcity() {}
 
-	static void apply(ChunkAccess chunk, String mode) {
+	static void apply(WorldGenLevel level, ChunkAccess chunk, String mode) {
 		int x = chunk.getPos().getMinBlockX(), z = chunk.getPos().getMinBlockZ();
 		double distance = Math.hypot(x, z);
 		switch (mode) {
@@ -24,7 +25,14 @@ final class Scarcity {
 				}
 			}
 			case "nether" -> {
-				if (distance < Settings.get(Option.RARE_NETHERITE)) removeDebris(chunk);
+				int limit = Settings.get(Option.RARE_NETHERITE);
+				if (distance >= limit + 32) return;
+				// Ore can spill into a neighbour that was finished earlier, so look there too.
+				for (int dx = -1; dx <= 1; dx++) {
+					for (int dz = -1; dz <= 1; dz++) {
+						if (Math.hypot(x + dx * 16, z + dz * 16) < limit) removeDebris(level.getChunk(chunk.getPos().x + dx, chunk.getPos().z + dz));
+					}
+				}
 			}
 			case "end" -> {
 				if (distance < Settings.get(Option.RARE_ELYTRA) && chunk instanceof ProtoChunk proto) proto.getEntities().removeIf(Scarcity::holdsElytra);

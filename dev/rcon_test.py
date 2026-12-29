@@ -109,7 +109,7 @@ ELYTRA = ',nbt={Item:{id:"minecraft:elytra"}}'
 END, OVER = "minecraft:the_end", "minecraft:overworld"
 results["debris normally there"] = debris(3200)
 cmd("unstable set rare_netherite 10000")
-results["debris removed nearby"] = not debris(4800)
+results["debris removed nearby"] = not any([debris(4800), debris(5600), debris(6400)])
 results["debris kept far out"] = debris(12800)
 v = structure(OVER, "#minecraft:village", 0, 0, 56)
 results["villagers normally there"] = bool(v) and seen(OVER, "villager", v)
