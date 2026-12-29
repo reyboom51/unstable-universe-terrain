@@ -1,0 +1,86 @@
+package dev.lumoth;
+
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+/** Settings, saved in config/lumoth/settings.properties. */
+public final class Config {
+	public static final Path DIR = FabricLoader.getInstance().getConfigDir().resolve("lumoth");
+	public static final String DEFAULT_NAME = "Lumoth";
+
+	public enum Theme {
+		LANTERN("Lantern", 0xFFFFC062, 0xFF7FE0C6), MOON("Moon", 0xFFE6ECF5, 0xFF8FA9C9), TIDE("Tide", 0xFF7FE0C6, 0xFF6FA8FF),
+		ROSE("Rose", 0xFFFF9DB5, 0xFFFFD3A0), PLUM("Plum", 0xFFC9A2FF, 0xFFFF9ED8), LEAF("Leaf", 0xFFA8E07F, 0xFFFFE08A);
+
+		public final String label;
+		public final int main, second;
+
+		Theme(String label, int main, int second) {
+			this.label = label;
+			this.main = main;
+			this.second = second;
+		}
+	}
+
+	public static String name = DEFAULT_NAME;
+	public static Theme theme = Theme.LANTERN;
+	public static boolean titleScreen = true, particles = true, pictures = true, hud = true;
+	public static int seconds = 10;
+
+	private Config() {}
+
+	public static void load() {
+		Properties p = new Properties();
+		Path file = DIR.resolve("settings.properties");
+		if (Files.exists(file)) {
+			try (var in = Files.newBufferedReader(file)) {
+				p.load(in);
+			} catch (IOException | IllegalArgumentException e) {
+				Lumoth.LOG.warn("Could not read settings, using defaults", e);
+			}
+		}
+		setName(p.getProperty("name", DEFAULT_NAME));
+		try {
+			theme = Theme.valueOf(p.getProperty("theme", "LANTERN"));
+		} catch (IllegalArgumentException e) {
+			theme = Theme.LANTERN;
+		}
+		titleScreen = !"false".equals(p.getProperty("titleScreen"));
+		particles = !"false".equals(p.getProperty("particles"));
+		pictures = !"false".equals(p.getProperty("pictures"));
+		hud = !"false".equals(p.getProperty("hud"));
+		try {
+			seconds = Math.clamp(Integer.parseInt(p.getProperty("secondsPerPicture", "10").trim()), 3, 120);
+		} catch (NumberFormatException e) {
+			seconds = 10;
+		}
+	}
+
+	public static void setName(String value) {
+		String s = value == null ? "" : value.strip();
+		name = s.isEmpty() ? DEFAULT_NAME : s.substring(0, Math.min(16, s.length()));
+	}
+
+	public static void save() {
+		Properties p = new Properties();
+		p.setProperty("name", name);
+		p.setProperty("theme", theme.name());
+		p.setProperty("titleScreen", "" + titleScreen);
+		p.setProperty("particles", "" + particles);
+		p.setProperty("pictures", "" + pictures);
+		p.setProperty("hud", "" + hud);
+		p.setProperty("secondsPerPicture", "" + seconds);
+		try {
+			Files.createDirectories(DIR);
+			try (var out = Files.newBufferedWriter(DIR.resolve("settings.properties"))) {
+				p.store(out, "Client settings (also editable in game)");
+			}
+		} catch (IOException e) {
+			Lumoth.LOG.error("Could not save settings", e);
+		}
+	}
+}

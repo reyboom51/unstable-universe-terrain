@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "lumoth",
+	"version": "${version}",
+	"name": "Lumoth Client",
+	"description": "A lantern-lit title screen, themed buttons and hotbar, and a folder for your own pictures.",
+	"authors": ["Rey"],
+	"license": "MIT",
+	"icon": "assets/lumoth/textures/badge.png",
+	"environment": "client",
+	"entrypoints": { "client": ["dev.lumoth.Lumoth"] },
+	"mixins": ["lumoth.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

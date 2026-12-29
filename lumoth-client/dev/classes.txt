@@ -1,0 +1,12 @@
+net.minecraft.client.gui.GuiGraphics
+net.minecraft.client.gui.components.AbstractButton
+net.minecraft.client.gui.components.AbstractWidget
+net.minecraft.client.gui.screens.TitleScreen
+net.minecraft.client.gui.screens.Screen
+net.minecraft.client.renderer.texture.DynamicTexture
+net.minecraft.client.renderer.texture.AbstractTexture
+com.mojang.blaze3d.platform.NativeImage
+net.minecraft.util.ARGB
+net.minecraft.client.gui.screens.PauseScreen
+net.minecraft.client.gui.screens.options.OptionsScreen
+net.minecraft.client.input.KeyEvent
