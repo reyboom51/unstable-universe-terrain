@@ -154,7 +154,7 @@ public final class UniverseMenu extends ChestMenu {
 			}
 			case LANDMARKS -> {
 				List<Button> list = new ArrayList<>();
-				Item[] items = {Items.SPYGLASS, Items.CRYING_OBSIDIAN, Items.SEA_LANTERN, Items.PACKED_ICE, Items.LANTERN, Items.LAVA_BUCKET};
+				Item[] items = {Items.SPYGLASS, Items.CRYING_OBSIDIAN, Items.SEA_LANTERN, Items.PACKED_ICE, Items.LANTERN, Items.LAVA_BUCKET, Items.QUARTZ_BRICKS};
 				for (Landmark mark : Landmark.values()) list.add(go(items[mark.ordinal()], mark.id(), mark.title, mark.about));
 				fill(out, list);
 			}

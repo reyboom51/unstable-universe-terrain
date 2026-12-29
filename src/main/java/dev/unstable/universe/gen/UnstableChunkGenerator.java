@@ -34,6 +34,7 @@ import dev.unstable.universe.UnstableUniverse;
  * Vanilla noise generation with the Unstable regions layered on top.
  * mode "overworld": Farlands, Spokelands, Great Sea, Mist, amplified belt, orbital array.
  * mode "nether": the Nether with no bedrock floor, so you can dig down into the Underworld.
+ * mode "end": the vanilla End, so the elytra option can work there.
  * mode "sky": islands over nothing.
  * mode "underworld": an open, spiky, expanded Nether with towers and no bedrock at all.
  */
@@ -194,5 +195,6 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 			if (Settings.on(Settings.Option.UNDERWORLD_TOWERS)) UnderworldGen.decorate(level, chunk);
 		}
 		if (Settings.on(Settings.Option.LANDMARKS)) Landmark.placeAll(level, chunk, mode);
+		Scarcity.apply(chunk, mode);
 	}
 }

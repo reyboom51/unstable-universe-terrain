@@ -216,6 +216,73 @@ public enum Landmark {
 			}
 			return d <= 33 ? AIR : null;
 		}
+	},
+	LAST_CITY("overworld", 12_811_000, 0, 104, 70, 250, 0, 141, 97, "The Last City", "A whole city hanging in the Grid") {
+		private static final int BLOCK = 24;
+
+		@Override
+		BlockState at(int dx, int y, int dz) {
+			int base = 140, h = y - base;
+			double d = Math.hypot(dx, dz);
+			if (h <= 0) {
+				// A disc of rock, rough underneath, with a rim you can walk round.
+				double r = 100 * Math.pow(Math.max(0, 1 + h / 62.0), 0.6) + (h < -2 ? Noise.value2(340, dx / 9.0, dz / 9.0) * 14 - 12 : 0);
+				if (d > r) return null;
+				if (h < 0) return s(h > -3 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE);
+			}
+			if (d > 100) return null;
+			if (d > 95) return h == 0 ? s(Blocks.DEEPSLATE_TILES) : h == 1 && d > 99 ? s(Blocks.DEEPSLATE_TILE_WALL) : AIR;
+			// The plaza: a floating heart over a ring of water.
+			if (d <= 17) {
+				if (h == 0) return s(d > 8 && d < 11 ? Blocks.WATER : d <= 4 ? Blocks.GOLD_BLOCK : Blocks.SMOOTH_QUARTZ);
+				double heart = Math.abs(dx) * 1.6 + Math.abs(dz) * 1.6 + Math.abs(h - 18);
+				if (heart <= 12) return s(heart > 10.5 ? Blocks.LIGHT_BLUE_STAINED_GLASS : Blocks.SEA_LANTERN);
+				return AIR;
+			}
+			int cx = Math.floorDiv(dx + BLOCK / 2, BLOCK), cz = Math.floorDiv(dz + BLOCK / 2, BLOCK);
+			int ix = dx - cx * BLOCK, iz = dz - cz * BLOCK;
+			int m = Math.max(Math.abs(ix), Math.abs(iz));
+			boolean street = m > 8;
+			boolean fits = Math.hypot(cx * BLOCK, cz * BLOCK) < 82 && (cx != 0 || cz != 0);
+			if (street || !fits) {
+				if (h == 0) return s(m >= 11 ? Blocks.GRAY_CONCRETE : fits || street ? Blocks.STONE_BRICKS : Blocks.GRASS_BLOCK);
+				if (Math.abs(ix) == 10 && Math.abs(iz) == 10 && h <= 5) return s(h == 5 ? Blocks.SEA_LANTERN : Blocks.POLISHED_BLACKSTONE_WALL);
+				return AIR;
+			}
+			return building(cx, cz, ix, h, iz, m, d);
+		}
+
+		private static BlockState building(int cx, int cz, int ix, int h, int iz, int m, double d) {
+			double kind = Noise.rand(341, cx, 0, cz);
+			if (kind < 0.16) { // a park
+				if (h == 0) return s(Blocks.GRASS_BLOCK);
+				if (ix == 0 && iz == 0 && h <= 6) return s(Blocks.CHERRY_LOG);
+				if (h >= 5 && ix * ix + iz * iz + (h - 7) * (h - 7) * 2 <= 22) return s(Blocks.CHERRY_LEAVES).setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
+				return h == 1 && Math.floorMod(ix * 5 + iz * 3, 7) == 0 ? s(Blocks.PINK_PETALS) : AIR;
+			}
+			double centre = Math.max(0, 1 - Math.hypot(cx, cz) * BLOCK / 100);
+			int floors = 3 + (int) (centre * 11 + Noise.rand(342, cx, 0, cz) * 5);
+			int half = kind < 0.5 ? 8 : 7;
+			// Tall buildings step in near the top.
+			if (h > floors * 5 * 0.7 && floors > 7) half -= 2;
+			int top = floors * 5;
+			if (m > half || h > top + 1) return h == 0 ? s(Blocks.STONE_BRICKS) : m == 0 && h <= top + 9 && floors > 9 ? s(Blocks.LIGHTNING_ROD) : AIR;
+			Block[][] styles = {{Blocks.WHITE_CONCRETE, Blocks.LIGHT_BLUE_STAINED_GLASS}, {Blocks.DEEPSLATE_TILES, Blocks.ORANGE_STAINED_GLASS},
+					{Blocks.BRICKS, Blocks.GLASS}, {Blocks.CUT_COPPER, Blocks.LIME_STAINED_GLASS}, {Blocks.QUARTZ_BRICKS, Blocks.TINTED_GLASS}};
+			Block[] style = styles[(int) (Noise.rand(343, cx, 0, cz) * styles.length)];
+			if (h == top + 1) return m == half ? s(style[0]) : AIR;
+			boolean slab = h % 5 == 0;
+			if (m == half) {
+				if (h >= 1 && h <= 3 && iz == half && Math.abs(ix) <= 1) return AIR;
+				boolean pillar = Math.abs(ix) == Math.abs(iz) || Math.min(Math.abs(ix), Math.abs(iz)) % 4 == 3;
+				return s(slab || pillar ? style[0] : style[1]);
+			}
+			if (ix == 0 && iz == -2 && h <= top) return s(style[0]); // the ladder's wall
+			if (ix == 0 && iz == -1 && h >= 1 && h <= top) return ladder(Direction.SOUTH);
+			if (slab) return s(ix % 4 == 0 && iz % 4 == 0 ? Blocks.OCHRE_FROGLIGHT : Blocks.SMOOTH_STONE);
+			if (h == top - 4 && ix == 3 && iz == 3) return s(Blocks.CHEST);
+			return AIR;
+		}
 	};
 
 	static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -285,6 +352,7 @@ public enum Landmark {
 			case THRESHOLD, SKY_HARBOR -> BuiltInLootTables.END_CITY_TREASURE;
 			case DROWNED_GARDEN -> BuiltInLootTables.BURIED_TREASURE;
 			case FROSTSPIRE -> BuiltInLootTables.ANCIENT_CITY;
+			case LAST_CITY -> BuiltInLootTables.TRIAL_CHAMBERS_REWARD;
 			case EMBER_KEEP -> BuiltInLootTables.BASTION_TREASURE;
 		};
 	}

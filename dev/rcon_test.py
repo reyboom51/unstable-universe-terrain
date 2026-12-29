@@ -57,6 +57,7 @@ cmd("forceload add 2392 -2408 2408 -2392")                    # observatory
 cmd("forceload add 12550500 290 12550540 310")                # threshold
 cmd("forceload add 300990 490 301010 510")                    # drowned garden
 cmd("forceload add 1000590 590 1000610 610")                  # frostspire
+cmd("forceload add 12810960 -40 12811040 40")                # last city
 cmd("execute in unstableuniverse:sky run forceload add -16 -16 64 16")
 cmd("execute in unstableuniverse:underworld run forceload add 380 380 420 420")
 time.sleep(120)
@@ -80,6 +81,7 @@ check("threshold altar", "execute if block 12550521 77 300 minecraft:lodestone")
 check("drowned garden is dry", "execute if block 301000 34 492 minecraft:air")
 check("drowned garden chest has loot", "execute if data block 301005 34 505 LootTable")
 check("frostspire chest has loot", "execute if data block 1000598 132 600 LootTable")
+check("last city plaza", "execute if block 12811000 140 0 minecraft:gold_block")
 check("sky harbor plaza", "execute in unstableuniverse:sky if block 0 170 0 minecraft:stone_bricks")
 check("sky has no floor", "execute in unstableuniverse:sky if block 60 -64 10 minecraft:air")
 check("ember keep chest has loot", "execute in unstableuniverse:underworld if data block 396 105 400 LootTable")

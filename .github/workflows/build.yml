@@ -40,6 +40,7 @@ jobs:
           level-seed=12345
           sync-chunk-writes=false
           pause-when-empty-seconds=0
+          max-tick-time=-1
           PROPS
           sed -i 's/^ *//' run/server.properties
           (./gradlew runServer --args=nogui > server.log 2>&1 &)
@@ -49,25 +50,12 @@ jobs:
           exit $rc
       - name: play test (real client, virtual screen)
         id: play
-        # Fabric's test harness can stall while the server looks for a spawn point, before a player exists.
-        # Only that stall is retried; a failed check fails the job.
         if: steps.build.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 40
         run: |
-          for try in 1 2 3 4 5 6; do
-            rm -f play.log stalled; touch play.log
-            (
-              until grep -q "Preparing spawn area" play.log; do sleep 1; done
-              sleep 60
-              grep -q "joined the game" play.log || { touch stalled; pkill -f devlaunchinjector; }
-            ) & watch=$!
-            if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee play.log; then exit 0; fi
-            kill $watch 2>/dev/null || true
-            [ -f stalled ] || grep -q "AssertionError: Timeout loading world" play.log || exit 1
-            echo "World creation stalled on try $try"
-          done
-          exit 1
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee play.log
+          exit ${PIPESTATUS[0]}
         shell: bash
       - name: dump API signatures (for development)
         if: always()

@@ -32,10 +32,14 @@ public final class Settings {
 		GREAT_SEA("great_sea", 1, true, "The ocean ring at 300,000"),
 		MIST("mist", 1, true, "The frozen ring at 1,000,000"),
 		AMPLIFIED("amplified", 1, true, "Stretched land from 62,000 to 300,000"),
-		LANDMARKS("landmarks", 1, true, "The six big builds with loot"),
+		LANDMARKS("landmarks", 1, true, "The seven big builds with loot"),
 		UNDERWORLD_TOWERS("underworld_towers", 1, true, "Guarded towers in the Underworld"),
+		NO_VILLAGERS("no_villagers", 0, true, "No villagers in new villages, except in the Far Lands"),
+		RARE_NETHERITE("rare_netherite", 0, true, "No ancient debris this close to the middle of the Nether", 0, 1000, 5000, 10000, 50000),
+		RARE_ELYTRA("rare_elytra", 0, true, "No End ship elytra this close to the middle of the End", 0, 5000, 10000, 50000, 100000),
 		SKY_TRAVEL("sky_travel", 1, false, "Fly above y 500 to reach the Sky"),
 		UNDERWORLD_TRAVEL("underworld_travel", 1, false, "Fall through the Nether floor to the Underworld"),
+		GHAST_BOOST("ghast_boost", 0, false, "Happy ghasts with a Speed effect fly much faster"),
 		DEATH_ROAR("death_roar", 0, false, "Everyone hears a roar when a player dies"),
 		CHAT_RADIUS("chat_radius", 0, false, "Chat only reaches players this many blocks away (0 = everyone)", 0, 64, 128, 256, 512);
 
