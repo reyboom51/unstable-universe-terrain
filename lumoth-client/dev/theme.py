@@ -33,7 +33,7 @@ L=lambda a,b,t:np.array(a)*(1-t[...,None])+np.array(b)*t[...,None]
 for i,f in enumerate(F):
     D=np.stack(f,-1);D/=np.linalg.norm(D,axis=-1)[...,None];e=D[...,1];az=np.arctan2(D[...,0],-D[...,2])
     c=L((40,98,98),(7,20,28),np.clip(e*1.5+.05,0,1)**.6)
-    m=np.array([.55,.5,-.67]);m/=np.linalg.norm(m);k=D@m;c+=np.clip((k-.72)/.28,0,1)[...,None]**3*np.array([70,110,95])
+    m=np.array([.45,.27,-.85]);m/=np.linalg.norm(m);k=D@m;c+=np.clip((k-.72)/.28,0,1)[...,None]**3*np.array([70,110,95])
     for s,q,w in zip(st,b,W):
         z=D@s
         if z.max()>.999995-w*w:c+=(np.clip(1-(1-np.clip(z,-1,1))*2/(w*w),0,1)*q)[...,None]*np.array([215,245,235])

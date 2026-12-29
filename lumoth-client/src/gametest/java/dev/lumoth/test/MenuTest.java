@@ -7,7 +7,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -79,6 +81,10 @@ public class MenuTest implements FabricClientGameTest {
 					img.writeToFile(Pictures.FOLDER.resolve(i + ".png"));
 					if (i == 0) img.writeToFile(Config.DIR.resolve("badge.png"));
 				}
+				try (NativeImage img = new NativeImage(960, 540, false)) {
+					for (int y = 0; y < 540; y++) for (int x = 0; x < 960; x++) img.setPixel(x, y, 0xFF000000 | (x * 255 / 960) << 16 | (y * 255 / 540) << 8 | ((x / 60 + y / 60) % 2 == 0 ? 0xC0 : 0x60));
+					img.writeToFile(Pictures.MENUS.resolve("wide.png"));
+				}
 				Files.writeString(Pictures.FOLDER.resolve("fake.png"), "not a png");
 			} catch (Exception e) {
 				throw new RuntimeException(e);
@@ -90,6 +96,7 @@ public class MenuTest implements FabricClientGameTest {
 		click(ctx, "Colors");
 		ctx.runOnClient(mc -> {
 			check("two pictures loaded", 2, Pictures.list.size());
+			check("menu picture loaded", 1, Pictures.menus.size());
 			check("fake picture reported", 1, Pictures.failed);
 			check("badge loaded", true, Pictures.badge != null);
 			check("big picture shrunk", 1000, Pictures.list.getFirst().height());
@@ -126,11 +133,20 @@ public class MenuTest implements FabricClientGameTest {
 			at(ctx, SettingsScreen.class);
 			click(ctx, "Done");
 			at(ctx, PauseScreen.class);
+			ctx.runOnClient(mc -> mc.setScreen(new InventoryScreen(mc.player)));
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("0-inventory");
+			ctx.runOnClient(mc -> mc.setScreen(new ChatScreen("", false)));
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("0-chat");
 			ctx.runOnClient(mc -> mc.setScreen(null));
 			ctx.runOnClient(mc -> check("null screen in a world stays in the game", "null", mc.screen));
 		}
 		ctx.waitTicks(5);
 		at(ctx, LumothTitleScreen.class);
+		click(ctx, "Singleplayer");
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("0-worlds");
 		if (!failures.isEmpty()) throw new AssertionError("Failed: " + failures);
 		System.out.println("[TEST] all passed");
 	}

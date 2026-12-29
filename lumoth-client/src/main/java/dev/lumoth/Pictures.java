@@ -14,9 +14,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** The player's own PNGs: config/lumoth/pictures/*.png, badge.png and background.png. */
+/** The player's own PNGs: config/lumoth/pictures/*.png, menus/*.png, badge.png and background.png. */
 public final class Pictures {
 	public static final Path FOLDER = Config.DIR.resolve("pictures");
+
+	public static final Path MENUS = Config.DIR.resolve("menus");
 
 	public record Picture(Identifier id, int width, int height) {}
 
@@ -27,7 +29,7 @@ public final class Pictures {
 		}
 	}
 
-	public static List<Picture> list = List.of();
+	public static List<Picture> list = List.of(), menus = List.of();
 	public static Picture badge, background;
 	public static int failed;
 	private static boolean loaded;
@@ -42,16 +44,20 @@ public final class Pictures {
 		loaded = true;
 		var textures = Minecraft.getInstance().getTextureManager();
 		list.forEach(p -> textures.release(p.id));
+		menus.forEach(p -> textures.release(p.id));
 		if (badge != null) textures.release(badge.id);
 		if (background != null) textures.release(background.id);
 		failed = 0;
-		List<Picture> found = new ArrayList<>();
 		try {
 			Files.createDirectories(FOLDER);
+			Files.createDirectories(MENUS);
 			Path help = Config.DIR.resolve("READ ME.txt");
 			if (!Files.exists(help)) Files.writeString(help, """
 					Put your own PNG pictures in the "pictures" folder. Transparent backgrounds look best.
 					With more than one, the title screen switches between them in name order.
+
+					Put pictures for the other screens (options, worlds, servers, pause, inventory)
+					in the "menus" folder. They fill the whole screen, so wide ones work best.
 
 					Optional, in this folder (next to this file):
 					  badge.png       the round picture above the name (square works best)
@@ -60,20 +66,30 @@ public final class Pictures {
 					Then press "Reload pictures" in the client settings, or restart the game.
 					Only PNG files work. Renaming a .jpg to .png does not turn it into a PNG.
 					""");
+		} catch (IOException e) {
+			Lumoth.LOG.error("Could not create the picture folders", e);
+		}
+		list = folder(FOLDER, "picture_", 1000);
+		menus = folder(MENUS, "menu_", 1080);
+		badge = read(Config.DIR.resolve("badge.png"), "badge", 256, true);
+		background = read(Config.DIR.resolve("background.png"), "background", 1440, false);
+	}
+
+	private static List<Picture> folder(Path folder, String name, int maxHeight) {
+		List<Picture> found = new ArrayList<>();
+		try {
 			List<Path> files;
-			try (var s = Files.list(FOLDER)) {
+			try (var s = Files.list(folder)) {
 				files = s.filter(f -> f.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png")).sorted().limit(20).toList();
 			}
 			for (int i = 0; i < files.size(); i++) {
-				Picture p = read(files.get(i), "picture_" + i, 1000, false);
+				Picture p = read(files.get(i), name + i, maxHeight, false);
 				if (p != null) found.add(p);
 			}
 		} catch (IOException e) {
 			Lumoth.LOG.error("Could not open the picture folder", e);
 		}
-		list = List.copyOf(found);
-		badge = read(Config.DIR.resolve("badge.png"), "badge", 256, true);
-		background = read(Config.DIR.resolve("background.png"), "background", 1440, false);
+		return List.copyOf(found);
 	}
 
 	private static Picture read(Path file, String name, int maxHeight, boolean round) {

@@ -26,6 +26,10 @@ public final class Config {
 		}
 	}
 
+	public enum Menus { OFF, MENUS, ALL }
+
+	public static Menus menus = Menus.ALL;
+	public static int darkness = 50;
 	public static String name = DEFAULT_NAME;
 	public static Theme theme = Theme.LANTERN;
 	public static boolean titleScreen = true, particles = true, pictures = true, hud = true;
@@ -49,6 +53,16 @@ public final class Config {
 		} catch (IllegalArgumentException e) {
 			theme = Theme.LANTERN;
 		}
+		try {
+			menus = Menus.valueOf(p.getProperty("menuBackgrounds", "ALL"));
+		} catch (IllegalArgumentException e) {
+			menus = Menus.ALL;
+		}
+		try {
+			darkness = Math.clamp(Integer.parseInt(p.getProperty("menuDarkness", "50").trim()), 0, 90);
+		} catch (NumberFormatException e) {
+			darkness = 50;
+		}
 		titleScreen = !"false".equals(p.getProperty("titleScreen"));
 		particles = !"false".equals(p.getProperty("particles"));
 		pictures = !"false".equals(p.getProperty("pictures"));
@@ -69,6 +83,8 @@ public final class Config {
 		Properties p = new Properties();
 		p.setProperty("name", name);
 		p.setProperty("theme", theme.name());
+		p.setProperty("menuBackgrounds", menus.name());
+		p.setProperty("menuDarkness", "" + darkness);
 		p.setProperty("titleScreen", "" + titleScreen);
 		p.setProperty("particles", "" + particles);
 		p.setProperty("pictures", "" + pictures);

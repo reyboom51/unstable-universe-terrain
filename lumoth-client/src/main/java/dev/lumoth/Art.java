@@ -3,10 +3,14 @@ package dev.lumoth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
+
+import java.util.List;
 
 /** Drawing shared by the title and settings screens. */
 public final class Art {
@@ -44,17 +48,40 @@ public final class Art {
 		if (showPicture && w > 300) {
 			float bob = (float) Math.sin(time * 1.3) * h * .008f, x = w * .735f + px * w * .012f, boxW = w * .47f, boxH = h * .88f;
 			if (Config.pictures && !Pictures.list.isEmpty()) {
-				int n = Pictures.list.size();
-				float t = time / Config.seconds, in = n == 1 ? 1 : Math.min(1, (t % 1) * Config.seconds / .8f);
-				int now = (int) (t % n);
-				if (in < 1) picture(g, Pictures.list.get((now + n - 1) % n), x, h * .54f + bob, boxW, boxH, 1 - in);
-				picture(g, Pictures.list.get(now), x, h * .54f + bob, boxW, boxH, in);
+				rotate(Pictures.list, time, (p, alpha) -> picture(g, p, x, h * .54f + bob, boxW, boxH, alpha));
 			} else {
 				float m = Math.min(boxW / 1000, h * .82f / 1100);
 				image(g, time % 5 < .16 ? MOTH_BLINK : MOTH, x, h * .53f + bob, 1000 * m, 1100 * m, 1);
 			}
 		}
 		if (Config.particles) motes(g, w, h, time);
+	}
+
+	private interface Draw {
+		void draw(Pictures.Picture picture, float alpha);
+	}
+
+	/** Shows one picture at a time, fading to the next. */
+	private static void rotate(List<Pictures.Picture> list, float time, Draw draw) {
+		int n = list.size(), now = (int) (time / Config.seconds % n);
+		float in = n == 1 ? 1 : Math.min(1, time % Config.seconds / .8f);
+		if (in < 1) draw.draw(list.get((now + n - 1) % n), 1 - in);
+		draw.draw(list.get(now), in);
+	}
+
+	/** Behind options, world list, pause, inventory and so on. */
+	public static void menu(GuiGraphics g, Screen screen) {
+		boolean items = screen instanceof AbstractContainerScreen;
+		if (Config.menus == Config.Menus.OFF || items && Config.menus != Config.Menus.ALL) return;
+		Pictures.loadOnce();
+		if (Pictures.menus.isEmpty()) return;
+		int w = screen.width, h = screen.height;
+		g.fill(0, 0, w, h, 0xFF05090C);
+		rotate(Pictures.menus, Util.getMillis() / 1000f, (p, a) -> {
+			float s = Math.max(w / (float) p.width(), h / (float) p.height());
+			image(g, p.id(), w / 2f, h / 2f, p.width() * s, p.height() * s, a);
+		});
+		g.fill(0, 0, w, h, alpha(0x05090C, Config.darkness / 100f));
 	}
 
 	private static void picture(GuiGraphics g, Pictures.Picture p, float x, float y, float boxW, float boxH, float a) {
