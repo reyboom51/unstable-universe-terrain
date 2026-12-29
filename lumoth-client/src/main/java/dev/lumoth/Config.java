@@ -13,7 +13,7 @@ public final class Config {
 	public static final String DEFAULT_NAME = "Lumoth";
 
 	public enum Theme {
-		LANTERN("Lantern", 0xFFFFC062, 0xFF7FE0C6), MOON("Moon", 0xFFE6ECF5, 0xFF8FA9C9), TIDE("Tide", 0xFF7FE0C6, 0xFF6FA8FF),
+		NIGHT("Night", 0xFFE2DCEB, 0xFFD0455F), LANTERN("Lantern", 0xFFFFC062, 0xFF7FE0C6), MOON("Moon", 0xFFE6ECF5, 0xFF8FA9C9), TIDE("Tide", 0xFF7FE0C6, 0xFF6FA8FF),
 		ROSE("Rose", 0xFFFF9DB5, 0xFFFFD3A0), PLUM("Plum", 0xFFC9A2FF, 0xFFFF9ED8), LEAF("Leaf", 0xFFA8E07F, 0xFFFFE08A);
 
 		public final String label;
@@ -28,11 +28,16 @@ public final class Config {
 
 	public enum Menus { OFF, MENUS, ALL }
 
-	public static Menus menus = Menus.ALL;
+	/** The dark theme has its own scene and button colour. */
+	public static boolean night() {
+		return theme == Theme.NIGHT;
+	}
+
+	public static Menus menus = Menus.MENUS;
 	public static int darkness = 50;
 	public static String name = DEFAULT_NAME;
-	public static Theme theme = Theme.LANTERN;
-	public static boolean titleScreen = true, particles = true, pictures = true, hud = true;
+	public static Theme theme = Theme.NIGHT;
+	public static boolean titleScreen = true, particles = true, pictures = true, hud = true, darkWindows = true;
 	public static int seconds = 10;
 
 	private Config() {}
@@ -49,14 +54,14 @@ public final class Config {
 		}
 		setName(p.getProperty("name", DEFAULT_NAME));
 		try {
-			theme = Theme.valueOf(p.getProperty("theme", "LANTERN"));
+			theme = Theme.valueOf(p.getProperty("theme", "NIGHT"));
 		} catch (IllegalArgumentException e) {
-			theme = Theme.LANTERN;
+			theme = Theme.NIGHT;
 		}
 		try {
-			menus = Menus.valueOf(p.getProperty("menuBackgrounds", "ALL"));
+			menus = Menus.valueOf(p.getProperty("menuBackgrounds", "MENUS"));
 		} catch (IllegalArgumentException e) {
-			menus = Menus.ALL;
+			menus = Menus.MENUS;
 		}
 		try {
 			darkness = Math.clamp(Integer.parseInt(p.getProperty("menuDarkness", "50").trim()), 0, 90);
@@ -66,6 +71,7 @@ public final class Config {
 		titleScreen = !"false".equals(p.getProperty("titleScreen"));
 		particles = !"false".equals(p.getProperty("particles"));
 		pictures = !"false".equals(p.getProperty("pictures"));
+		darkWindows = !"false".equals(p.getProperty("darkWindows"));
 		hud = !"false".equals(p.getProperty("hud"));
 		try {
 			seconds = Math.clamp(Integer.parseInt(p.getProperty("secondsPerPicture", "10").trim()), 3, 120);
@@ -88,6 +94,7 @@ public final class Config {
 		p.setProperty("titleScreen", "" + titleScreen);
 		p.setProperty("particles", "" + particles);
 		p.setProperty("pictures", "" + pictures);
+		p.setProperty("darkWindows", "" + darkWindows);
 		p.setProperty("hud", "" + hud);
 		p.setProperty("secondsPerPicture", "" + seconds);
 		try {

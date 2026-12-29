@@ -14,7 +14,7 @@ import java.util.List;
 
 /** Drawing shared by the title and settings screens. */
 public final class Art {
-	private static final Identifier BACKGROUND = id("background"), MOTH = id("moth"), MOTH_BLINK = id("moth_blink"), BADGE = id("badge"), RING = id("ring");
+	private static final Identifier BACKGROUND = id("background"), NIGHT = id("background_night"), MOTH = id("moth"), MOTH_BLINK = id("moth_blink"), BADGE = id("badge"), RING = id("ring");
 
 	private Art() {}
 
@@ -43,7 +43,7 @@ public final class Art {
 		Pictures.Picture own = Pictures.background;
 		float iw = own == null ? 1920 : own.width(), ih = own == null ? 1080 : own.height();
 		float s = Math.max(w / iw, h / ih) * 1.03f;
-		image(g, own == null ? BACKGROUND : own.id(), w / 2f - px * w * .012f, h / 2f - py * h * .012f, iw * s, ih * s, 1);
+		image(g, own == null ? Config.night() ? NIGHT : BACKGROUND : own.id(), w / 2f - px * w * .012f, h / 2f - py * h * .012f, iw * s, ih * s, 1);
 		if (own != null) g.fill(0, 0, w, h, 0x59040C11);
 		if (showPicture && w > 300) {
 			float bob = (float) Math.sin(time * 1.3) * h * .008f, x = w * .735f + px * w * .012f, boxW = w * .47f, boxH = h * .88f;
@@ -82,6 +82,22 @@ public final class Art {
 			image(g, p.id(), w / 2f, h / 2f, p.width() * s, p.height() * s, a);
 		});
 		g.fill(0, 0, w, h, alpha(0x05090C, Config.darkness / 100f));
+	}
+
+	/** Inside a container window: a dark sheet with the picture on it. The window's own texture goes on top. */
+	public static void window(GuiGraphics g, int x, int y, int w, int h) {
+		if (!Config.darkWindows) return;
+		g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF110E16);
+		Pictures.loadOnce();
+		if (!Config.pictures || Pictures.inventory.isEmpty()) return;
+		g.enableScissor(x + 3, y + 3, x + w - 3, y + h - 3);
+		rotate(Pictures.inventory, Util.getMillis() / 1000f, (p, a) -> {
+			// Fills the height; a wide picture is centred, a narrow one sits to the right.
+			float s = (h - 6f) / p.height(), pw = p.width() * s;
+			float cx = pw >= w * .8f ? x + w / 2f : x + w - 3 - pw / 2;
+			image(g, p.id(), cx, y + h / 2f, pw, h - 6f, a);
+		});
+		g.disableScissor();
 	}
 
 	private static void picture(GuiGraphics g, Pictures.Picture p, float x, float y, float boxW, float boxH, float a) {

@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "dev.lumoth.mixin",
 	"compatibilityLevel": "JAVA_21",
-	"client": ["MinecraftMixin", "ScreenMixin"],
+	"client": ["MinecraftMixin", "ScreenMixin", "WindowAccessor", "GuiGraphicsMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

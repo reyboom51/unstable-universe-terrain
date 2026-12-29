@@ -39,7 +39,7 @@ public class LumothButton extends AbstractButton {
 		glow += ((isHoveredOrFocused() && active ? 1 : 0) - glow) * Math.min(1, delta * .5f);
 		int x = getX(), y = getY(), r = x + width, b = y + height, main = Config.theme.main;
 		if (glow > .02f) frame(g, x - 1, y - 1, r + 1, b + 1, Art.alpha(main, glow * .3f));
-		g.fill(x + 1, y + 1, r - 1, b - 1, 0xD90A2027);
+		g.fill(x + 1, y + 1, r - 1, b - 1, Config.night() ? 0xE0100D14 : 0xD90A2027);
 		g.fill(x + 1, y + 1, r - 1, b - 1, Art.alpha(main, glow * .14f));
 		frame(g, x, y, r, b, Art.alpha(Config.theme.second, .4f * (1 - glow)));
 		frame(g, x, y, r, b, Art.alpha(main, glow));

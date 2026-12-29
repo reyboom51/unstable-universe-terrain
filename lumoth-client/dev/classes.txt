@@ -10,3 +10,6 @@ net.minecraft.util.ARGB
 net.minecraft.client.gui.screens.PauseScreen
 net.minecraft.client.gui.screens.options.OptionsScreen
 net.minecraft.client.input.KeyEvent
+net.minecraft.client.renderer.texture.TextureManager
+net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
+net.minecraft.client.gui.screens.inventory.AbstractContainerScreen

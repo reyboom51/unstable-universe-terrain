@@ -14,11 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** The player's own PNGs: config/lumoth/pictures/*.png, menus/*.png, badge.png and background.png. */
+/** The player's own PNGs: config/lumoth/pictures/*.png, menus/*.png, inventory/*.png, badge.png and background.png. */
 public final class Pictures {
 	public static final Path FOLDER = Config.DIR.resolve("pictures");
 
 	public static final Path MENUS = Config.DIR.resolve("menus");
+	public static final Path INVENTORY = Config.DIR.resolve("inventory");
 
 	public record Picture(Identifier id, int width, int height) {}
 
@@ -29,7 +30,7 @@ public final class Pictures {
 		}
 	}
 
-	public static List<Picture> list = List.of(), menus = List.of();
+	public static List<Picture> list = List.of(), menus = List.of(), inventory = List.of();
 	public static Picture badge, background;
 	public static int failed;
 	private static boolean loaded;
@@ -45,19 +46,24 @@ public final class Pictures {
 		var textures = Minecraft.getInstance().getTextureManager();
 		list.forEach(p -> textures.release(p.id));
 		menus.forEach(p -> textures.release(p.id));
+		inventory.forEach(p -> textures.release(p.id));
 		if (badge != null) textures.release(badge.id);
 		if (background != null) textures.release(background.id);
 		failed = 0;
 		try {
 			Files.createDirectories(FOLDER);
 			Files.createDirectories(MENUS);
+			Files.createDirectories(INVENTORY);
 			Path help = Config.DIR.resolve("READ ME.txt");
 			if (!Files.exists(help)) Files.writeString(help, """
 					Put your own PNG pictures in the "pictures" folder. Transparent backgrounds look best.
 					With more than one, the title screen switches between them in name order.
 
-					Put pictures for the other screens (options, worlds, servers, pause, inventory)
+					Put pictures for the other screens (options, worlds, servers, pause)
 					in the "menus" folder. They fill the whole screen, so wide ones work best.
+
+					Put pictures for inside the inventory and chest windows in the "inventory" folder.
+					Cut-out pictures (transparent background) look best there.
 
 					Optional, in this folder (next to this file):
 					  badge.png       the round picture above the name (square works best)
@@ -71,6 +77,7 @@ public final class Pictures {
 		}
 		list = folder(FOLDER, "picture_", 1000);
 		menus = folder(MENUS, "menu_", 1080);
+		inventory = folder(INVENTORY, "inventory_", 1000);
 		badge = read(Config.DIR.resolve("badge.png"), "badge", 256, true);
 		background = read(Config.DIR.resolve("background.png"), "background", 1440, false);
 	}

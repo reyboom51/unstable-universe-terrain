@@ -9,11 +9,15 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.ChestMenu;
 
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -84,6 +88,7 @@ public class MenuTest implements FabricClientGameTest {
 				try (NativeImage img = new NativeImage(960, 540, false)) {
 					for (int y = 0; y < 540; y++) for (int x = 0; x < 960; x++) img.setPixel(x, y, 0xFF000000 | (x * 255 / 960) << 16 | (y * 255 / 540) << 8 | ((x / 60 + y / 60) % 2 == 0 ? 0xC0 : 0x60));
 					img.writeToFile(Pictures.MENUS.resolve("wide.png"));
+					img.writeToFile(Pictures.INVENTORY.resolve("wide.png"));
 				}
 				Files.writeString(Pictures.FOLDER.resolve("fake.png"), "not a png");
 			} catch (Exception e) {
@@ -96,6 +101,7 @@ public class MenuTest implements FabricClientGameTest {
 		click(ctx, "Colors");
 		ctx.runOnClient(mc -> {
 			check("two pictures loaded", 2, Pictures.list.size());
+			check("inventory picture loaded", 1, Pictures.inventory.size());
 			check("menu picture loaded", 1, Pictures.menus.size());
 			check("fake picture reported", 1, Pictures.failed);
 			check("badge loaded", true, Pictures.badge != null);
@@ -109,15 +115,19 @@ public class MenuTest implements FabricClientGameTest {
 			Config.name = "x";
 			Config.load();
 			check("name saved", "Midnight", Config.name);
-			check("colors saved", Config.Theme.MOON, Config.theme);
+			check("colors saved", Config.Theme.LANTERN, Config.theme);
 		});
 		ctx.takeScreenshot("0-custom");
 		ctx.runOnClient(mc -> {
-			Config.pictures = false;
-			Config.theme = Config.Theme.LANTERN;
+			Config.pictures = true;
+			Pictures.list = List.of();
+			Pictures.badge = null;
+			Config.theme = Config.Theme.NIGHT;
 			Config.setName("Lumoth");
 			mc.setScreen(new TitleScreen());
 		});
+		ctx.waitTicks(4);
+		ctx.takeScreenshot("0-night");
 
 		try (var world = ctx.worldBuilder().create()) {
 			world.getClientWorld().waitForChunksRender();
@@ -136,6 +146,26 @@ public class MenuTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.setScreen(new InventoryScreen(mc.player)));
 			ctx.waitTicks(4);
 			ctx.takeScreenshot("0-inventory");
+			ctx.runOnClient(mc -> mc.setScreen(new ContainerScreen(ChestMenu.sixRows(1, mc.player.getInventory()), mc.player.getInventory(), Component.literal("Large Chest"))));
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("0-chest");
+			ctx.runOnClient(mc -> mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false)));
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("0-creative");
+			// Same window with no picture, and with dark windows switched off.
+			ctx.runOnClient(mc -> {
+				Pictures.inventory = List.of();
+				mc.setScreen(new InventoryScreen(mc.player));
+			});
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("0-inventory-plain");
+			ctx.runOnClient(mc -> mc.setScreen(new SettingsScreen(null)));
+			click(ctx, "Dark windows");
+			ctx.runOnClient(mc -> mc.setScreen(new InventoryScreen(mc.player)));
+			ctx.waitTicks(4);
+			ctx.takeScreenshot("0-inventory-off");
+			ctx.runOnClient(mc -> mc.setScreen(new SettingsScreen(null)));
+			click(ctx, "Dark windows");
 			ctx.runOnClient(mc -> mc.setScreen(new ChatScreen("", false)));
 			ctx.waitTicks(4);
 			ctx.takeScreenshot("0-chat");
