@@ -149,9 +149,14 @@ public class MenuTest implements FabricClientGameTest {
 			ctx.runOnClient(mc -> mc.setScreen(new ContainerScreen(ChestMenu.sixRows(1, mc.player.getInventory()), mc.player.getInventory(), Component.literal("Large Chest"))));
 			ctx.waitTicks(4);
 			ctx.takeScreenshot("0-chest");
+			world.getServer().runCommand("gamemode creative @a");
+			ctx.waitTicks(5);
 			ctx.runOnClient(mc -> mc.setScreen(new CreativeModeInventoryScreen(mc.player, mc.level.enabledFeatures(), false)));
 			ctx.waitTicks(4);
+			at(ctx, CreativeModeInventoryScreen.class);
 			ctx.takeScreenshot("0-creative");
+			world.getServer().runCommand("gamemode survival @a");
+			ctx.waitTicks(5);
 			// Same window with no picture, and with dark windows switched off.
 			ctx.runOnClient(mc -> {
 				Pictures.inventory = List.of();

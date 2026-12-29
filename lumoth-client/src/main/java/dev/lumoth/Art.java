@@ -87,7 +87,7 @@ public final class Art {
 	/** Inside a container window: a dark sheet with the picture on it. The window's own texture goes on top. */
 	public static void window(GuiGraphics g, int x, int y, int w, int h) {
 		if (!Config.darkWindows) return;
-		g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF110E16);
+		g.fillGradient(x + 3, y + 3, x + w - 3, y + h - 3, 0xFF4A3F5C, 0xFF17131E);
 		Pictures.loadOnce();
 		if (!Config.pictures || Pictures.inventory.isEmpty()) return;
 		g.enableScissor(x + 3, y + 3, x + w - 3, y + h - 3);
