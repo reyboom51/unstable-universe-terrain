@@ -94,6 +94,7 @@ public enum Landmark {
 			}
 			double r = Math.sqrt(dx * dx + dz * dz + (y - floor) * (y - floor));
 			if (r > 23) return null;
+			if (r > 21.8 && (y - floor) % 8 == 0 && (Math.abs(dx) <= 1 || Math.abs(dz) <= 1 || Math.abs(Math.abs(dx) - Math.abs(dz)) <= 1)) return s(Blocks.SEA_LANTERN);
 			if (r > 21.8) return s(dx == 0 || dz == 0 || Math.abs(dx) == Math.abs(dz) || (y - floor) % 8 == 0 ? Blocks.PRISMARINE_BRICKS : Blocks.GLASS);
 			// Four azalea trees and flowers round the tower.
 			int tx = Math.abs(Math.abs(dx) - 10), tz = Math.abs(Math.abs(dz) - 10), h = y - floor;
@@ -152,7 +153,7 @@ public enum Landmark {
 			double d = Math.hypot(dx, dz);
 			if (h <= 0) {
 				double r = 26 * Math.sqrt(Math.max(0, 1 + h / 38.0)) + (h < 0 ? Noise.value2(330, dx / 4.0, dz / 4.0) * 4 - 3 : 0);
-				if (d <= r) return h == 0 ? s(d > 24 || d < 9 ? Blocks.STONE_BRICKS : (dx * 3 + dz) % 7 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.GRASS_BLOCK)
+				if (d <= r) return h == 0 ? s(d > 24 || d < 9 ? Blocks.STONE_BRICKS : Noise.rand(332, dx, 0, dz) < 0.08 ? Blocks.MOSSY_COBBLESTONE : Blocks.GRASS_BLOCK)
 						: s(h > -4 ? Blocks.DIRT : Blocks.STONE);
 			}
 			if (h > 0 && d <= 6) {

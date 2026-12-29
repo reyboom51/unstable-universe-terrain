@@ -31,6 +31,10 @@ public enum UnderRegion {
 		return name().toLowerCase(Locale.ROOT);
 	}
 
+	static boolean nearKeep(int x, int z, int range) {
+		return Math.hypot(x - Landmark.EMBER_KEEP.x, z - Landmark.EMBER_KEEP.z) < range;
+	}
+
 	private static UnderRegion ofCell(int i, int k) {
 		return values()[(int) (Noise.rand(SALT, i, 0, k) * values().length)];
 	}
@@ -44,6 +48,7 @@ public enum UnderRegion {
 	}
 
 	public static UnderRegion at(int x, int z) {
+		if (nearKeep(x, z, 110)) return EMBER;
 		double wx = x + (Noise.value2(SALT + 3, x / 40.0, z / 40.0) - 0.5) * 60;
 		double wz = z + (Noise.value2(SALT + 4, x / 40.0, z / 40.0) - 0.5) * 60;
 		int ci = Math.floorDiv(x, CELL), ck = Math.floorDiv(z, CELL);

@@ -89,6 +89,37 @@ check("ember keep guards", "execute in unstableuniverse:underworld positioned 40
 results["option changes"] = "now on" in cmd("unstable set death_roar 1")
 results["bad option refused"] = "Unknown" in cmd("unstable set nonsense 1")
 cmd("unstable settings")
+
+# scarcity options: look at new land with each one off (something is there), then on (nothing is)
+import re
+def debris(x):
+    cmd(f"execute in minecraft:the_nether run forceload add {x} 0 {x + 47} 47")
+    time.sleep(8)
+    return "Successfully" in cmd(f"execute in minecraft:the_nether run fill {x} 8 0 {x + 47} 21 47 minecraft:netherrack replace minecraft:ancient_debris")
+def structure(dim, what, x, z, half):
+    m = re.search(r"\[(-?\d+), \S+ (-?\d+)\]", cmd(f"execute in {dim} positioned {x} 70 {z} run locate structure {what}"))
+    if not m: return None
+    cx, cz = int(m[1]), int(m[2])
+    cmd(f"execute in {dim} run forceload add {cx - half} {cz - half} {cx + half} {cz + half}")
+    time.sleep(12)
+    return cx, cz
+def seen(dim, kind, at, extra=""):
+    return "passed" in cmd(f"execute in {dim} positioned {at[0]} 70 {at[1]} if entity @e[type={kind},distance=..160{extra}]").lower()
+ELYTRA = ',nbt={Item:{id:"minecraft:elytra"}}'
+END, OVER = "minecraft:the_end", "minecraft:overworld"
+results["debris normally there"] = debris(3200)
+cmd("unstable set rare_netherite 10000")
+results["debris removed nearby"] = not debris(4800)
+results["debris kept far out"] = debris(12800)
+v = structure(OVER, "#minecraft:village", 0, 0, 56)
+results["villagers normally there"] = bool(v) and seen(OVER, "villager", v)
+cmd("unstable set no_villagers 1")
+v = structure(OVER, "#minecraft:village", 9000, 9000, 56)
+results["no villagers"] = bool(v) and not seen(OVER, "villager", v)
+results["elytra normally there"] = any(c and seen(END, "item_frame", c, ELYTRA) for c in (structure(END, "minecraft:end_city", 3000 * i, 3000, 72) for i in range(1, 7)))
+cmd("unstable set rare_elytra 100000")
+cities = [structure(END, "minecraft:end_city", 3000 * i, -6000, 72) for i in range(1, 7)]
+results["no elytra"] = all(cities) and not any(seen(END, "item_frame", c, ELYTRA) for c in cities)
 for name, x in zones.items():
     cmd(f"execute positioned {x + 8} 0 8 run locate biome #minecraft:is_overworld")
 cmd("execute positioned 301016 64 16 run locate biome minecraft:deep_ocean")

@@ -7,6 +7,8 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
+import dev.unstable.universe.Settings;
+
 /** Generates the fully custom zones: every Farlands variant and the Spokelands. */
 public final class FarlandsGen {
 	private FarlandsGen() {}
@@ -244,6 +246,8 @@ public final class FarlandsGen {
 	/** SkyGrid: one random block every 4 blocks in every direction. */
 	private static void grid(ChunkWriter w, long seed, int lx, int lz, int x, int z) {
 		if (Math.floorMod(x, 4) != 0 || Math.floorMod(z, 4) != 0) return;
+		// Open air around The Last City, so you can see it coming.
+		if (Settings.on(Settings.Option.LANDMARKS) && Math.hypot(x - Landmark.LAST_CITY.x, z - Landmark.LAST_CITY.z) < 190) return;
 		for (int y = 0; y < 256 && y < w.topY; y += 4) {
 			Block b = GRID_BLOCKS[(int) (Noise.rand(seed + 60, x, y, z) * GRID_BLOCKS.length)];
 			w.set(lx, y, lz, b.defaultBlockState());

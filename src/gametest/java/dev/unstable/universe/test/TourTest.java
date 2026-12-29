@@ -12,6 +12,8 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.inventory.ClickType;
 
 import dev.unstable.universe.UnstableUniverse;
@@ -75,12 +77,13 @@ public class TourTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.hideGui = true);
 		// {place, where to stand and look from}. The work is split over several machines in CI.
 		String far = "-30 35 -30 -45 25", under = "-16 14 -16 -45 25";
+		if (part == 3) rules(context, server);
 		String[][][] parts = {
 				{{"sky", far}, {"far_hive", far}, {"far_curtains", far}, {"far_prism", far}, {"observatory", "-34 30 34 -135 15"}},
-				{{"far_overgrowth", far}, {"far_roots", far}, {"far_labyrinth", "-30 60 -30 -45 40"}, {"far_shatter", far}, {"last_city", "-105 75 20 -130 22"}},
+				{{"far_overgrowth", far}, {"far_roots", "-60 75 -60 -45 30"}, {"far_labyrinth", "-30 60 -30 -45 40"}, {"far_shatter", far}, {"last_city", "-60 55 0 -148 25"}},
 				{{"under_ash", under}, {"under_frost", under}, {"under_bloom", under}, {"under_geode", under}, {"under_ember", under}, {"under_silence", under}},
 				{{"threshold", "-85 35 45 -118 5"}, {"drowned_garden", "-14 -18 16 -138 20"}, {"frostspire", "-55 40 45 -130 8"},
-						{"sky_harbor", "-10 35 60 -145 15"}, {"ember_keep", "-45 40 40 -130 25"}}};
+						{"sky_harbor", "-10 35 60 -145 15"}, {"ember_keep", "-38 45 30 -130 30"}}};
 		for (String[] place : parts[part]) {
 			server.runCommand("execute in minecraft:overworld run tp @a 0 300 0");
 			server.runCommand("execute as @a at @s run unstable tp " + place[0]);
@@ -94,6 +97,25 @@ public class TourTest implements FabricClientGameTest {
 			System.out.println("[TEST] " + place[0] + " " + dimension(context) + " " + context.computeOnClient(mc -> mc.player.position()));
 			context.takeScreenshot(place[0]);
 		}
+	}
+
+	private static void rules(ClientGameTestContext context, TestDedicatedServerContext server) {
+		for (String c : new String[] {"tp @a 0 200 0", "summon happy_ghast 0 200 0 {NoAI:1b,equipment:{body:{id:\"minecraft:white_harness\"}}}",
+				"ride Player0 mount @e[type=happy_ghast,limit=1]", "effect give @e[type=happy_ghast] speed 60 0", "unstable set ghast_boost 1", "unstable set chat_radius 64"}) server.runCommand(c);
+		context.waitTicks(50);
+		double boost = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getVehicle() instanceof HappyGhast g
+				? g.getAttributeValue(Attributes.FLYING_SPEED) / g.getAttributeBaseValue(Attributes.FLYING_SPEED) : -1.0);
+		check("ghast boost", Math.abs(boost - 1.75) < 0.01, boost);
+		server.runCommand("unstable set ghast_boost 0");
+		context.waitTicks(50);
+		boost = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getVehicle() instanceof HappyGhast g
+				? g.getAttributeValue(Attributes.FLYING_SPEED) / g.getAttributeBaseValue(Attributes.FLYING_SPEED) : -1.0);
+		check("ghast boost switches off", Math.abs(boost - 1) < 0.01, boost);
+		context.runOnClient(mc -> mc.player.connection.sendChat("local chat works"));
+		context.waitTicks(20);
+		server.runCommand("ride Player0 dismount");
+		server.runCommand("kill @e[type=happy_ghast]");
+		server.runCommand("gamemode spectator @a");
 	}
 
 	private static void menu(ClientGameTestContext context, TestDedicatedServerContext server) {

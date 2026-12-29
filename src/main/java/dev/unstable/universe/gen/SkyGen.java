@@ -44,11 +44,14 @@ public final class SkyGen {
 				if (d >= 1) continue;
 				double in = 1 - d * d;
 				double hill = Noise.fbm2(seed + 311, x / 30.0, z / 30.0, 3) * is.r * 0.45 * in;
-				int top = (int) (is.y + hill);
 				double drip = 0.55 + 0.9 * Noise.value2(seed + 312, x / 5.0, z / 5.0);
 				int bottom = (int) (is.y - 2 - is.r * 0.75 * Math.pow(in, 1.4) * drip);
-				boolean pond = cell == BIG && Noise.rand(seed + 313, i, 0, k) < 0.6 && d < 0.22;
+				boolean pondIsland = cell == BIG && Noise.rand(seed + 313, i, 0, k) < 0.6;
+				boolean pond = pondIsland && d < 0.22;
 				int level = (int) is.y;
+				// Ponds sit in a gentle bowl, not a pit.
+				if (pondIsland) hill *= Math.max(0, Math.min(1, (d - 0.2) / 0.4));
+				int top = (int) (is.y + hill);
 				for (int y = bottom; y <= top; y++) {
 					int depth = top - y;
 					if (pond && y > level - 3) {

@@ -33,9 +33,9 @@ public final class UnderworldGen {
 				int cut = 62 + (int) (base * 50) + (jag > 0.7 ? (int) ((jag - 0.7) / 0.3 * 35) : 0);
 				for (int y = Math.max(cut, w.minY); y < w.topY; y++) w.set(lx, y, lz, ChunkWriter.AIR);
 				double sp = Noise.value2(seed + 102, x / 4.0, z / 4.0);
-				if (sp > 0.86) {
+				if (sp > 0.93 && !UnderRegion.nearKeep(x, z, 80)) {
 					int top = w.top(lx, lz);
-					int h = 140 + (int) ((sp - 0.86) / 0.14 * 90);
+					int h = 140 + (int) ((sp - 0.93) / 0.07 * 90);
 					BlockState s = UnderRegion.at(x, z).spire.defaultBlockState();
 					for (int y = Math.max(top, 40); y < Math.min(h, w.topY); y++) w.set(lx, y, lz, s);
 				}
