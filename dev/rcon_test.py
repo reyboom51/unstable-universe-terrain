@@ -58,6 +58,9 @@ cmd("forceload add 12550500 290 12550540 310")                # threshold
 cmd("forceload add 300990 490 301010 510")                    # drowned garden
 cmd("forceload add 1000590 590 1000610 610")                  # frostspire
 cmd("forceload add 12810960 -40 12811040 40")                # last city
+cmd("forceload add 12589970 380 12590030 420")               # lakerek's temple
+cmd("forceload add 12815590 -10 12815630 30")                # city of gods
+cmd("forceload add 0 0 15 15")                               # cindercrest's lava
 cmd("execute in unstableuniverse:sky run forceload add -16 -16 64 16")
 cmd("execute in unstableuniverse:underworld run forceload add 380 380 420 420")
 cmd("forceload add 12580380 -10 12580448 30")
@@ -87,6 +90,11 @@ check("sky harbor plaza", "execute in unstableuniverse:sky if block 0 170 0 mine
 check("sky has no floor", "execute in unstableuniverse:sky if block 60 -64 10 minecraft:air")
 check("ember keep chest has loot", "execute in unstableuniverse:underworld if data block 396 105 400 LootTable")
 check("ember keep guards", "execute in unstableuniverse:underworld positioned 400 97 403 if entity @e[type=wither_skeleton,distance=..20]")
+check("temple bell", "execute if block 12590000 75 408 minecraft:bell")
+check("temple chest has loot", "execute if data block 12590006 75 382 LootTable")
+check("city of gods floor", "execute unless block 12815600 150 20 minecraft:air")
+results["lava at spawn"] = "Successfully" in cmd("fill 0 50 0 5 150 5 minecraft:lava replace minecraft:lava strict") or any("passed" in cmd(f"execute if block 2 {y} 2 minecraft:lava").lower() for y in range(55, 150))
+cmd("unstable people")
 results["option changes"] = "now on" in cmd("unstable set death_roar 1")
 results["bad option refused"] = "Unknown" in cmd("unstable set nonsense 1")
 cmd("unstable settings")
