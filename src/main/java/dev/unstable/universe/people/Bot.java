@@ -418,7 +418,7 @@ public final class Bot extends Mannequin {
 		say(pick("who rang my bell?", "you came a long way to die", "this temple is mine"), 0);
 	}
 
-	boolean isAwake() {
+	public boolean isAwake() {
 		return awake;
 	}
 
