@@ -48,7 +48,7 @@ public final class Director {
 	private Director() {}
 
 	static final String BOAT_TAG = "unstable_bot_boat";
-	private static final int ARRIVE = 88, LEAVE = 136, CROWD_LEAVE = 96;
+	private static final int ARRIVE = 128, LEAVE = 160, CROWD_LEAVE = 96;
 
 	/** Someone who belongs to a place, whether or not they are there now. */
 	private static final class Slot {

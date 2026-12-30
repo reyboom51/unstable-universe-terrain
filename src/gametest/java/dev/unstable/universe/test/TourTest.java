@@ -94,7 +94,7 @@ public class TourTest implements FabricClientGameTest {
 				{{"threshold", "-85 35 45 -118 5"}, {"drowned_garden", "-14 -18 16 -138 20"}, {"frostspire", "-55 40 45 -130 8"},
 						{"sky_harbor", "-10 35 60 -145 15"}, {"ember_keep", "-38 45 30 -130 30"}},
 				{{"cindercrest", "-62 45 50 -125 28"}, {"capital_city", "-75 55 70 -135 28"}, {"obsidian_road", "-20 14 14 -125 15"}, {"far_people", "-60 45 10 -135 30"}, {"northern_council", "-50 35 25 -130 25"}},
-				{{"city_of_gods", "-115 75 60 -125 25"}, {"lakerek_temple", "-50 35 40 -130 22"}, {"pirate_cove", "-50 28 45 -120 22"}, {"bandit_camp", "-24 20 14 -130 32"}, {"merchant_city", "-55 40 50 -135 30"}}};
+				{{"city_of_gods", "-70 55 -5 -145 22"}, {"lakerek_temple", "-50 35 40 -130 22"}, {"pirate_cove", "-50 28 45 -120 22"}, {"bandit_camp", "-24 20 14 -130 32"}, {"merchant_city", "-55 40 50 -135 30"}}};
 		for (String[] place : parts[part]) {
 			server.runCommand("execute in minecraft:overworld run tp @a 0 300 0");
 			server.runCommand("execute as @a at @s run unstable tp " + place[0]);
@@ -130,7 +130,7 @@ public class TourTest implements FabricClientGameTest {
 				if (!b.getName().getString().equals(who)) continue;
 				Vec3 at = b.position().add(b.getLookAngle().multiply(1, 0, 1).normalize().scale(3));
 				s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), String.format(java.util.Locale.ROOT,
-						"execute in %s run tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", p.level().dimension().identifier(), at.x, at.y, at.z, b.getX(), b.getY() + 1.2, b.getZ()));
+						"execute in %s run tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", p.level().dimension().identifier(), at.x, at.y, at.z, b.getX(), b.getY(), b.getZ()));
 				return true;
 			}
 			return false;
@@ -213,7 +213,9 @@ public class TourTest implements FabricClientGameTest {
 			if (i % 6 == 3) context.takeScreenshot("lakerek-fight-" + i);
 		}
 		check("Lakerek fights", hurt, hurt);
-		go(context, server, "city_of_gods", 400);
+		go(context, server, "city_of_gods", 300);
+		server.runCommand("execute in minecraft:overworld run tp @a 12815600 151 30 180 0");
+		context.waitTicks(200);
 		closeUp(context, server, "gods-people", "Serpentbound333");
 		go(context, server, "far_repeating", 200);
 		boolean left = server.computeOnServer(s -> temple.stream().allMatch(b -> b.isRemoved()));
