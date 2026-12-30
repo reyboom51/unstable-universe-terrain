@@ -122,7 +122,7 @@ public final class UniverseMenu extends ChestMenu {
 				out[20] = page(Items.COMPASS, Page.REGIONS, "Regions", "Seas, mist, mountains and the Sky");
 				out[22] = page(Items.GRASS_BLOCK, Page.FAR_LANDS, "The Far Lands", "19 zones past 12,550,821");
 				out[24] = page(Items.SOUL_LANTERN, Page.UNDERWORLD, "The Underworld", "Six regions below the Nether");
-				out[30] = page(Items.BELL, Page.LANDMARKS, "Landmarks", "Big builds with loot inside");
+				out[30] = page(Items.BELL, Page.LANDMARKS, "Landmarks", "Big builds, and the people who live there");
 				out[31] = page(Items.BRICKS, Page.BUILDS, "My builds", "Builds you placed with /unstable build");
 				out[32] = page(Items.COMPARATOR, Page.SETTINGS, "World settings", "Switch regions and rules on or off");
 			}
@@ -164,7 +164,8 @@ public final class UniverseMenu extends ChestMenu {
 			}
 			case LANDMARKS -> {
 				List<Button> list = new ArrayList<>();
-				Item[] items = {Items.SPYGLASS, Items.CRYING_OBSIDIAN, Items.SEA_LANTERN, Items.PACKED_ICE, Items.LANTERN, Items.LAVA_BUCKET, Items.QUARTZ_BRICKS};
+				Item[] items = {Items.SPYGLASS, Items.CRYING_OBSIDIAN, Items.SEA_LANTERN, Items.PACKED_ICE, Items.LANTERN, Items.LAVA_BUCKET, Items.QUARTZ_BRICKS,
+						Items.POLISHED_BLACKSTONE_BRICKS, Items.OBSIDIAN, Items.STONE_BRICKS, Items.CAMPFIRE, Items.BLUE_BANNER, Items.EMERALD, Items.WHEAT, Items.MACE, Items.GOLD_BLOCK, Items.OAK_BOAT};
 				for (Landmark mark : Landmark.values()) list.add(go(items[mark.ordinal()], mark.id(), mark.title, mark.about));
 				fill(out, list);
 			}

@@ -1,6 +1,8 @@
 package dev.unstable.universe.gen;
 
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -12,6 +14,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -194,7 +198,21 @@ public class UnstableChunkGenerator extends NoiseBasedChunkGenerator {
 		} else if (isUnderworld()) {
 			if (Settings.on(Settings.Option.UNDERWORLD_TOWERS)) UnderworldGen.decorate(level, chunk);
 		}
-		if (Settings.on(Settings.Option.LANDMARKS)) Landmark.placeAll(level, chunk, mode);
+		Landmark.placeAll(level, chunk, mode, mark -> ground(mark, level.getLevel(), level.getLevel().getChunkSource().randomState()));
 		Scarcity.apply(level, chunk, mode);
+	}
+
+	private final Map<Landmark, Integer> grounds = new ConcurrentHashMap<>();
+
+	/** The height a build stands at: the average of the land it covers, before anything is generated. */
+	public int ground(Landmark mark, LevelHeightAccessor level, RandomState randomState) {
+		return grounds.computeIfAbsent(mark, m -> {
+			int sum = 0;
+			for (int i = 0; i < 9; i++) {
+				int dx = i == 8 ? 0 : (int) (Math.cos(i * Math.PI / 4) * 36), dz = i == 8 ? 0 : (int) (Math.sin(i * Math.PI / 4) * 36);
+				sum += getBaseHeight(m.x + dx, m.z + dz, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
+			}
+			return Math.max(64, Math.min(150, sum / 9));
+		});
 	}
 }

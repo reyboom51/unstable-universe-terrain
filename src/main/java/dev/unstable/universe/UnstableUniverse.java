@@ -50,6 +50,7 @@ import dev.unstable.universe.gen.UnderworldBiomeSource;
 import dev.unstable.universe.gen.UnstableBiomeSource;
 import dev.unstable.universe.gen.UnstableChunkGenerator;
 import dev.unstable.universe.gen.Zone;
+import dev.unstable.universe.people.Director;
 
 public class UnstableUniverse implements ModInitializer {
 	public static final String MOD_ID = "unstableuniverse";
@@ -72,6 +73,7 @@ public class UnstableUniverse implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Builds.unload());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Settings.unload());
 		Rules.register();
+		Director.register();
 
 		UseItemCallback.EVENT.register(OrbitalCannons::onUse);
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -102,6 +104,11 @@ public class UnstableUniverse implements ModInitializer {
 								.suggests((c, b) -> SharedSuggestionProvider.suggest(Arrays.stream(Settings.Option.values()).map(o -> o.key), b))
 								.then(Commands.argument("value", IntegerArgumentType.integer(0, 30_000_000))
 										.executes(UnstableUniverse::set))))
+						.then(Commands.literal("people").executes(c -> {
+							String people = Director.describe(c.getSource().getLevel(), c.getSource().getPosition());
+							c.getSource().sendSystemMessage(Component.literal(people));
+							return 1;
+						}))
 						.then(Commands.literal("zones").executes(UnstableUniverse::listZones))
 						.then(Commands.literal("tp").then(Commands.argument("zone", StringArgumentType.word())
 								.suggests((c, b) -> SharedSuggestionProvider.suggest(tpTargets(), b))
@@ -311,8 +318,10 @@ public class UnstableUniverse implements ModInitializer {
 			if (!mark.id().equals(name)) continue;
 			ServerLevel level = mark.mode.equals("sky") ? sky : mark.mode.equals("underworld") ? under : over;
 			if (level == null) return "That dimension is missing.";
+			if (!mark.enabled()) return "That place is switched off in this world.";
+			int base = level.getChunkSource().getGenerator() instanceof UnstableChunkGenerator g ? mark.base(m -> g.ground(m, level, level.getChunkSource().randomState()), mark.arriveX) : 0;
 			player.resetFallDistance();
-			player.teleportTo(level, mark.x + mark.arriveX + 0.5, mark.arriveY, mark.z + mark.arriveZ + 0.5, Set.<Relative>of(), mark.arriveZ == 0 ? -90f : 180f, 0f, false);
+			player.teleportTo(level, mark.x + mark.arriveX + 0.5, mark.arriveY + base, mark.z + mark.arriveZ + 0.5, Set.<Relative>of(), mark.arriveZ == 0 ? -90f : 180f, 0f, false);
 			return null;
 		}
 		for (Zone zone : Zone.values()) {

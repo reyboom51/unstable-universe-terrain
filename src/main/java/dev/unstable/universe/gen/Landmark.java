@@ -1,6 +1,9 @@
 package dev.unstable.universe.gen;
 
 import java.util.Locale;
+import java.util.function.ToIntFunction;
+
+import dev.unstable.universe.Settings;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -284,6 +287,72 @@ public enum Landmark {
 			if (h == top - 4 && ix == 3 && iz == 3) return s(Blocks.CHEST);
 			return AIR;
 		}
+	},
+	CINDERCREST("overworld", 0, 0, 110, -20, 40, 0, 1, 9, "Spawn", "Cindercrest's keep, with a lava trap where new players land") {
+		@Override
+		BlockState at(int dx, int h, int dz) {
+			return Towns.keep(dx, h, dz, true);
+		}
+	},
+	OBSIDIAN_ROAD("overworld", -384, 0, 306, 3, -40, 5, 0, 1, 0, "The Obsidian Road", "From spawn to Capital City. Bandits work it") {
+		@Override
+		BlockState at(int dx, int h, int dz) {
+			return Towns.road(dx, h, dz);
+		}
+
+		@Override
+		public int base(ToIntFunction<Landmark> ground, int dx) {
+			double t = Math.max(0, Math.min(1, (dx + 290) / 580.0));
+			return (int) Math.round(ground.applyAsInt(CAPITAL_CITY) + (ground.applyAsInt(CINDERCREST) - ground.applyAsInt(CAPITAL_CITY)) * t);
+		}
+	},
+	CAPITAL_CITY("overworld", -780, 0, 122, -20, 40, 80, 1, 0, "Capital City", "The biggest town near spawn") {
+		@Override
+		BlockState at(int dx, int h, int dz) {
+			return Towns.town(dx, h, dz, 90, 0);
+		}
+	},
+	BANDIT_CAMP("overworld", 420, 380, 48, -12, 30, 0, 1, 19, "Bandit Camp", "Walk in and they will want your things") {
+		@Override
+		BlockState at(int dx, int h, int dz) {
+			return Towns.banditCamp(dx, h, dz);
+		}
+	},
+	NORTHERN_COUNCIL("overworld", 0, -1500, 76, -20, 40, 0, 1, 34, "Northern Council", "The fortress the LAW runs") {
+		@Override
+		BlockState at(int dx, int h, int dz) {
+			return Towns.keep(dx, h, dz, false);
+		}
+	},
+	MERCHANT_CITY("overworld", 1600, 900, 100, -20, 40, -60, 1, 0, "Merchant City", "Stalls, traders and no refunds") {
+		@Override
+		BlockState at(int dx, int h, int dz) {
+			return Towns.town(dx, h, dz, 68, 1);
+		}
+	},
+	FAR_PEOPLE("overworld", Regions.FARLANDS - 420, -300, 94, -20, 40, 0, 1, 50, "Far Lands Civilization", "Builders, farmers and warriors at the foot of the wall") {
+		@Override
+		BlockState at(int dx, int h, int dz) {
+			return Towns.farPeople(dx, h, dz);
+		}
+	},
+	LAKEREK_TEMPLE("overworld", 12_590_000, 400, 56, 60, 115, 0, 74, 40, "Lakerek's Temple", "Ring the bell and he wakes up") {
+		@Override
+		BlockState at(int dx, int y, int dz) {
+			return Towns.temple(dx, y - 70, dz);
+		}
+	},
+	CITY_OF_GODS("overworld", 12_815_600, 0, 118, 100, 250, 0, 151, 104, "City of Gods", "Where the first generation of players lives") {
+		@Override
+		BlockState at(int dx, int y, int dz) {
+			return Towns.cityOfGods(dx, y - 150, dz);
+		}
+	},
+	PIRATE_COVE("overworld", 301_000, -700, 64, 30, 100, 0, 65, 38, "Pirate Cove", "An island and a ship in the Great Sea") {
+		@Override
+		BlockState at(int dx, int y, int dz) {
+			return Towns.pirates(dx, y - 62, dz);
+		}
 	};
 
 	static final BlockState AIR = Blocks.AIR.defaultBlockState();
@@ -291,16 +360,21 @@ public enum Landmark {
 	/** The generator mode of the dimension it stands in. */
 	public final String mode;
 	public final int x, z;
-	private final int radius, minY, maxY;
+	private final int radius, radiusZ, minY, maxY;
 	/** Where a teleport puts you, relative to x and z. */
 	public final int arriveX, arriveY, arriveZ;
 	public final String title, about;
 
 	Landmark(String mode, int x, int z, int radius, int minY, int maxY, int arriveX, int arriveY, int arriveZ, String title, String about) {
+		this(mode, x, z, radius, radius, minY, maxY, arriveX, arriveY, arriveZ, title, about);
+	}
+
+	Landmark(String mode, int x, int z, int radius, int radiusZ, int minY, int maxY, int arriveX, int arriveY, int arriveZ, String title, String about) {
 		this.mode = mode;
 		this.x = x;
 		this.z = z;
 		this.radius = radius;
+		this.radiusZ = radiusZ;
 		this.minY = minY;
 		this.maxY = maxY;
 		this.arriveX = arriveX;
@@ -317,11 +391,11 @@ public enum Landmark {
 		return name().toLowerCase(Locale.ROOT);
 	}
 
-	private static BlockState s(Block block) {
+	static BlockState s(Block block) {
 		return block.defaultBlockState();
 	}
 
-	private static BlockState ladder(Direction facing) {
+	static BlockState ladder(Direction facing) {
 		return Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, facing);
 	}
 
@@ -355,29 +429,51 @@ public enum Landmark {
 			case FROSTSPIRE -> BuiltInLootTables.ANCIENT_CITY;
 			case LAST_CITY -> BuiltInLootTables.TRIAL_CHAMBERS_REWARD;
 			case EMBER_KEEP -> BuiltInLootTables.BASTION_TREASURE;
+			case CINDERCREST, NORTHERN_COUNCIL -> BuiltInLootTables.STRONGHOLD_CORRIDOR;
+			case BANDIT_CAMP -> BuiltInLootTables.PILLAGER_OUTPOST;
+			case OBSIDIAN_ROAD, CAPITAL_CITY, MERCHANT_CITY, FAR_PEOPLE -> BuiltInLootTables.VILLAGE_TOOLSMITH;
+			case LAKEREK_TEMPLE, CITY_OF_GODS -> BuiltInLootTables.END_CITY_TREASURE;
+			case PIRATE_COVE -> BuiltInLootTables.SHIPWRECK_TREASURE;
 		};
 	}
 
 	private boolean touches(int bx, int bz) {
-		return bx + 15 >= x - radius && bx <= x + radius && bz + 15 >= z - radius && bz <= z + radius;
+		return bx + 15 >= x - radius && bx <= x + radius && bz + 15 >= z - radiusZ && bz <= z + radiusZ;
+	}
+
+	/** Built on the land that is there, so its heights are counted from the ground instead of from zero. */
+	public boolean grounded() {
+		return minY < 0;
+	}
+
+	/** What to add to this build's heights at an offset. */
+	public int base(ToIntFunction<Landmark> ground, int dx) {
+		return grounded() ? ground.applyAsInt(this) : 0;
+	}
+
+	/** Which of the options switches it on. */
+	public boolean enabled() {
+		return Settings.on(this == CINDERCREST ? Settings.Option.CINDERCREST : Settings.Option.LANDMARKS);
 	}
 
 	/** Places the part of every landmark that falls inside this chunk. */
-	static void placeAll(WorldGenLevel level, ChunkAccess chunk, String mode) {
+	static void placeAll(WorldGenLevel level, ChunkAccess chunk, String mode, ToIntFunction<Landmark> ground) {
 		int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
 		for (Landmark mark : values()) {
-			if (mark.mode.equals(mode) && mark.touches(bx, bz)) mark.place(level, bx, bz);
+			if (mark.enabled() && mark.mode.equals(mode) && mark.touches(bx, bz)) mark.place(level, bx, bz, ground);
 		}
 	}
 
-	private void place(WorldGenLevel level, int bx, int bz) {
+	private void place(WorldGenLevel level, int bx, int bz, ToIntFunction<Landmark> ground) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		for (int px = Math.max(bx, x - radius); px <= Math.min(bx + 15, x + radius); px++) {
-			for (int pz = Math.max(bz, z - radius); pz <= Math.min(bz + 15, z + radius); pz++) {
+			for (int pz = Math.max(bz, z - radiusZ); pz <= Math.min(bz + 15, z + radiusZ); pz++) {
+				int base = base(ground, px - x);
 				for (int y = minY; y <= maxY; y++) {
 					BlockState state = at(px - x, y, pz - z);
 					if (state == null) continue;
-					pos.set(px, y, pz);
+					pos.set(px, y + base, pz);
+					if (grounded() && y < 0 && !state.is(Blocks.LAVA) && level.getBlockState(pos).isSolidRender() && !(this == CINDERCREST && y >= -7 && Math.abs(px - x) <= 7 && Math.abs(pz - z) <= 7)) continue;
 					boolean hill = y < arriveY - 1 && HILL.contains(state.getBlock()) && (this == OBSERVATORY || this == FROSTSPIRE);
 					if (hill && level.getBlockState(pos).isSolidRender()) continue;
 					level.setBlock(pos, state, 2);

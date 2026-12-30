@@ -32,7 +32,7 @@ public final class Settings {
 		GREAT_SEA("great_sea", 1, true, "The ocean ring at 300,000"),
 		MIST("mist", 1, true, "The frozen ring at 1,000,000"),
 		AMPLIFIED("amplified", 1, true, "Stretched land from 62,000 to 300,000"),
-		LANDMARKS("landmarks", 1, true, "The seven big builds with loot"),
+		LANDMARKS("landmarks", 1, true, "The big builds with loot and people"),
 		UNDERWORLD_TOWERS("underworld_towers", 1, true, "Guarded towers in the Underworld"),
 		NO_VILLAGERS("no_villagers", 0, true, "No villagers in new villages, except in the Far Lands"),
 		RARE_NETHERITE("rare_netherite", 0, true, "No ancient debris this close to the middle of the Nether", 0, 1000, 5000, 10000, 50000),
@@ -41,7 +41,12 @@ public final class Settings {
 		UNDERWORLD_TRAVEL("underworld_travel", 1, false, "Fall through the Nether floor to the Underworld"),
 		GHAST_BOOST("ghast_boost", 0, false, "Happy ghasts with a Speed effect fly much faster"),
 		DEATH_ROAR("death_roar", 0, false, "Everyone hears a roar when a player dies"),
-		CHAT_RADIUS("chat_radius", 0, false, "Chat only reaches players this many blocks away (0 = everyone)", 0, 64, 128, 256, 512);
+		CHAT_RADIUS("chat_radius", 0, false, "Chat only reaches players this many blocks away (0 = everyone)", 0, 64, 128, 256, 512),
+		CINDERCREST("cindercrest", 1, true, "Cindercrest's keep and wasteland at 0, 0"),
+		BOTS("bots", 6, false, "People around you: this many on the road, plus everyone who lives nearby", 0, 3, 6, 10, 16),
+		BANDITS_ATTACK("bandits_attack", 1, false, "Bandits rob players. Off: they only fight back"),
+		SPAWN_WITHERS("spawn_withers", 3, false, "Withers in the wasteland round spawn", 0, 1, 3, 6, 12),
+		LAVA_SPAWN("lava_spawn", 0, false, "You land in Cindercrest's lava too, like every new player");
 
 		public final String key;
 		public final int def;
@@ -63,7 +68,7 @@ public final class Settings {
 		}
 
 		public String show(int value) {
-			return isSwitch() ? (value == 1 ? "on" : "off") : value == 0 ? "off" : value + " blocks";
+			return isSwitch() ? (value == 1 ? "on" : "off") : value == 0 ? "off" : value + (this == BOTS ? " people" : this == SPAWN_WITHERS ? "" : " blocks");
 		}
 
 		public static Option byKey(String key) {
