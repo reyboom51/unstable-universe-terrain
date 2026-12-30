@@ -10,7 +10,7 @@ on:
         default: false
       parts:
         description: Which play tests to run
-        default: '[0, 1, 2, 3, 4, 5]'
+        default: '[0, 1, 2, 3, 4, 5, 6]'
 
 permissions:
   contents: write
@@ -98,7 +98,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.parts || '[0, 1, 2, 3, 4, 5]') }}
+        part: ${{ fromJSON(inputs.parts || '[0, 1, 2, 3, 4, 5, 6]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5

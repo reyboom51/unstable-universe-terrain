@@ -90,6 +90,14 @@ public class TourTest implements FabricClientGameTest {
 		if (part == 3) rules(context, server);
 		if (part == 4) spawn(context, server);
 		if (part == 5) people(context, server);
+		if (part == 6) {
+			server.runCommand("effect give @a regeneration infinite 4 true");
+			server.runCommand("gamemode survival @a");
+			context.waitTicks(1200); // bandits leave new arrivals alone for a minute
+			pay(context, server);
+			follow(context, server);
+			server.runCommand("gamemode spectator @a");
+		}
 		String[][][] parts = {
 				{{"sky", far}, {"far_hive", far}, {"far_curtains", far}, {"far_prism", far}, {"observatory", "-34 30 34 -135 15"}},
 				{{"far_overgrowth", far}, {"far_roots", "-60 75 -60 -45 30"}, {"far_labyrinth", "-30 60 -30 -45 40"}, {"far_shatter", far}, {"last_city", "-60 55 0 -148 25"}},
@@ -97,7 +105,7 @@ public class TourTest implements FabricClientGameTest {
 				{{"threshold", "-85 35 45 -118 5"}, {"drowned_garden", "-14 -18 16 -138 20"}, {"frostspire", "-55 40 45 -130 8"},
 						{"sky_harbor", "-10 35 60 -145 15"}, {"ember_keep", "-38 45 30 -130 30"}},
 				{{"cindercrest", "-62 45 50 -125 28"}, {"capital_city", "-75 55 70 -135 28"}, {"obsidian_road", "-20 14 14 -125 15"}, {"far_people", "-60 45 10 -135 30"}, {"northern_council", "-50 35 25 -130 25"}},
-				{{"city_of_gods", "-70 55 -5 -145 22"}, {"lakerek_temple", "-50 35 40 -130 22"}, {"pirate_cove", "-50 28 45 -120 22"}, {"bandit_camp", "-24 20 14 -130 32"}, {"merchant_city", "-55 40 50 -135 30"}}};
+				{{"city_of_gods", "-70 55 -5 -145 22"}, {"lakerek_temple", "-50 35 40 -130 22"}, {"pirate_cove", "-50 28 45 -120 22"}, {"bandit_camp", "-24 20 14 -130 32"}, {"merchant_city", "-55 40 50 -135 30"}}, {}};
 		for (String[] place : parts[part]) {
 			server.runCommand("execute in minecraft:overworld run tp @a 0 300 0");
 			server.runCommand("execute as @a at @s run unstable tp " + place[0]);
@@ -243,8 +251,6 @@ public class TourTest implements FabricClientGameTest {
 		}
 		// Bandits leave someone who only just arrived alone, so this player has to be old enough.
 		server.runCommand("gamemode survival @a");
-		pay(context, server);
-		follow(context, server);
 		go(context, server, "bandit_camp", 200);
 		boolean robbed = false;
 		for (int i = 0; i < 40 && !robbed; i++) {
@@ -269,7 +275,7 @@ public class TourTest implements FabricClientGameTest {
 	private static void pay(ClientGameTestContext context, TestDedicatedServerContext server) {
 		server.runCommand("unstable set bots 3");
 		go(context, server, "obsidian_road", 100);
-		server.runCommand("execute as @a at @s run tp @s ~-62 ~ ~ 90 0");
+		server.runCommand("execute in minecraft:overworld positioned -446 0 0 positioned over motion_blocking run tp @a ~ ~ ~ 90 0");
 		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setLastHurtByMob(null));
 		boolean asked = false;
 		for (int i = 0; i < 40 && !asked; i++) {
