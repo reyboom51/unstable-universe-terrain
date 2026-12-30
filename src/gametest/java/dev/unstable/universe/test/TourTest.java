@@ -287,6 +287,8 @@ public class TourTest implements FabricClientGameTest {
 
 	private static void follow(ClientGameTestContext context, TestDedicatedServerContext server) {
 		go(context, server, "merchant_city", 200);
+		server.runCommand("execute as @a at @s run tp @s ~60 ~ ~9 0 0");
+		context.waitTicks(100);
 		Bot pell = bots(server, 60).stream().filter(b -> b.getName().getString().equals("TraderPell")).findFirst().orElse(null);
 		check("found TraderPell", pell != null, names(bots(server, 60)));
 		if (pell == null) return;
