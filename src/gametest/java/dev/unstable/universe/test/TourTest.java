@@ -18,7 +18,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -240,6 +243,8 @@ public class TourTest implements FabricClientGameTest {
 		}
 		// Bandits leave someone who only just arrived alone, so this player has to be old enough.
 		server.runCommand("gamemode survival @a");
+		pay(context, server);
+		follow(context, server);
 		go(context, server, "bandit_camp", 200);
 		boolean robbed = false;
 		for (int i = 0; i < 40 && !robbed; i++) {
@@ -254,6 +259,43 @@ public class TourTest implements FabricClientGameTest {
 		check("bots can be switched off", bots(server, 200).isEmpty(), bots(server, 200).size());
 		server.runCommand("unstable set bots 6");
 		context.runOnClient(mc -> mc.options.hideGui = true);
+	}
+
+	private static boolean bitten(TestDedicatedServerContext server) {
+		return server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getLastHurtByMob() instanceof Bot);
+	}
+
+	/** Dropping something when bandits ask for it buys some peace. */
+	private static void pay(ClientGameTestContext context, TestDedicatedServerContext server) {
+		server.runCommand("unstable set bots 3");
+		go(context, server, "obsidian_road", 100);
+		server.runCommand("execute as @a at @s run tp @s ~-62 ~ ~ 90 0");
+		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setLastHurtByMob(null));
+		boolean asked = false;
+		for (int i = 0; i < 40 && !asked; i++) {
+			context.waitTicks(10);
+			asked = bots(server, 40).stream().anyMatch(Bot::isRobbing);
+		}
+		check("bandits ask for something", asked, names(bots(server, 40)));
+		context.takeScreenshot("bandits-ask");
+		server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().drop(new ItemStack(Items.EMERALD), false));
+		context.waitTicks(300);
+		boolean taken = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().level().getEntitiesOfClass(ItemEntity.class,
+				s.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(12), e -> e.getItem().is(Items.EMERALD)).isEmpty());
+		check("bandits take the item and leave you alone", taken && !bitten(server), taken + " " + bitten(server));
+	}
+
+	private static void follow(ClientGameTestContext context, TestDedicatedServerContext server) {
+		go(context, server, "merchant_city", 200);
+		Bot pell = bots(server, 60).stream().filter(b -> b.getName().getString().equals("TraderPell")).findFirst().orElse(null);
+		check("found TraderPell", pell != null, names(bots(server, 60)));
+		if (pell == null) return;
+		context.runOnClient(mc -> mc.player.connection.sendChat("TraderPell follow me"));
+		context.waitTicks(20);
+		server.runCommand("execute as @a at @s run tp @s ~ ~ ~30");
+		context.waitTicks(260);
+		double d = server.computeOnServer(s -> (double) pell.distanceTo(s.getPlayerList().getPlayers().getFirst()));
+		check("people follow you when asked", d < 10, d);
 	}
 
 	private static void rules(ClientGameTestContext context, TestDedicatedServerContext server) {

@@ -418,6 +418,11 @@ public final class Bot extends Mannequin {
 		say(pick("who rang my bell?", "you came a long way to die", "this temple is mine"), 0);
 	}
 
+	/** Whether this bandit is waiting for someone to hand something over. */
+	public boolean isRobbing() {
+		return mark != null;
+	}
+
 	public boolean isAwake() {
 		return awake;
 	}
