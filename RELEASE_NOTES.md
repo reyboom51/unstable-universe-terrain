@@ -1,11 +1,11 @@
-Unstable Universe 2.1 for Minecraft 1.21.11 (Fabric).
+Unstable Universe 3.0 for Minecraft 1.21.11 (Fabric).
 
-- The Sky: a new dimension of floating islands above y 500
-- Seven new Far Lands zones from 12,820,000: Hive, Curtains, Prism, Overgrowth, Roots, Labyrinth, Shatter
-- Six Underworld regions with their own blocks, fog and mobs
-- Seven landmarks with loot, including The Last City
-- `/unstable` menu and per-world options
+- People everywhere: they walk, talk, answer in chat, fight, flee and rob. They appear when you come near and leave when you leave
+- Cindercrest holds spawn: a lava pit where new players land, soldiers, and withers in the wasteland
+- Bandits on the obsidian road, at their camp and around spawn
+- Lakerek in his temple: ring the bell to fight him
+- Ten new places: Cindercrest, the Obsidian Road, Capital City, Bandit Camp, Northern Council, Merchant City, Far Lands Civilization, Lakerek's Temple, City of Gods, Pirate Cove
+- New options: bots, bandits_attack, spawn_withers, lava_spawn, cindercrest
 - Place downloaded `.litematic` and `.schem` builds with `/unstable build place`
-- Optional rules: scarce villagers, netherite and elytra, faster happy ghasts, death roar, local chat
 
-Old worlds: only new chunks change. The SkyGrid now ends at 12,820,000 instead of the world border. Back up first.
+Make a new world to get the new places. In an old world only new chunks change, so spawn stays as it was. Back up first.

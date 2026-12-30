@@ -107,7 +107,7 @@ final class Cast {
 
 	private static final List<String> TALK = List.of("anyone selling food?", "this map is huge", "did you hear that?", "I'm so lost", "brb", "lag?", "who took my pickaxe", "nice day out", "anyone been to the Far Lands?",
 			"don't trust anyone at spawn", "I had a base here once", "stay on the road at night");
-	private static final List<String> NEW = List.of("which way is Capital City?", "RUN, WITHER", "does anyone have food", "take the obsidian road out", "I just joined, what is happening", "how do I get out of spawn", "please don't kill me");
+	static final List<String> NEW = List.of("which way is Capital City?", "RUN, WITHER", "does anyone have food", "take the obsidian road out", "I just joined, what is happening", "how do I get out of spawn", "please don't kill me");
 	private static final List<String> ROB = List.of("nobody leaves spawn rich", "easy money", "check his pockets", "somebody's coming");
 
 	private static final Crowd ROAD = new Crowd("road", List.of(WANDER, WANDER, GUARD, WANDER), List.of("iron", "none", "diamond", "builder", "farmer", "trader"), TALK);

@@ -209,7 +209,8 @@ public final class Director {
 				continue;
 			}
 			budget--;
-			s.bot = new Bot(level, s.who, s.place.band(), s.place.lines(), spot);
+			boolean outsider = s.who.role() == Person.Role.NEWBIE;
+			s.bot = new Bot(level, s.who, outsider ? "newcomers" : s.place.band(), outsider ? Cast.NEW : s.place.lines(), spot);
 			level.addFreshEntity(s.bot);
 		}
 	}

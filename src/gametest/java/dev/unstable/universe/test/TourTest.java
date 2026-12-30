@@ -122,6 +122,24 @@ public class TourTest implements FabricClientGameTest {
 		});
 	}
 
+	/** Stands three blocks in front of someone and takes a picture. */
+	private static void closeUp(ClientGameTestContext context, TestDedicatedServerContext server, String shot, String who) {
+		boolean found = server.computeOnServer(s -> {
+			ServerPlayer p = s.getPlayerList().getPlayers().getFirst();
+			for (Bot b : Director.near(p.level(), p.position(), 160)) {
+				if (!b.getName().getString().equals(who)) continue;
+				Vec3 at = b.position().add(b.getLookAngle().multiply(1, 0, 1).normalize().scale(3));
+				s.getCommands().performPrefixedCommand(s.createCommandSourceStack(), String.format(java.util.Locale.ROOT,
+						"execute in %s run tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", p.level().dimension().identifier(), at.x, at.y, at.z, b.getX(), b.getY() + 1.2, b.getZ()));
+				return true;
+			}
+			return false;
+		});
+		check("found " + who, found, found);
+		context.waitTicks(12);
+		context.takeScreenshot(shot);
+	}
+
 	private static String names(List<Bot> bots) {
 		return bots.stream().map(b -> b.getName().getString()).toList().toString();
 	}
@@ -157,6 +175,8 @@ public class TourTest implements FabricClientGameTest {
 		check("people walk about", moved >= 3, moved + " of " + here.size());
 		int withers = server.computeOnServer(s -> Director.withersNear(s.overworld(), new Vec3(0, 80, 0), 160));
 		check("withers at spawn", withers >= 1, withers);
+		closeUp(context, server, "soldier", "CinderMott");
+		closeUp(context, server, "saparata", "saparata");
 		context.runOnClient(mc -> mc.player.connection.sendChat("hello"));
 		context.waitTicks(60);
 		context.takeScreenshot("spawn-chat");
@@ -175,7 +195,9 @@ public class TourTest implements FabricClientGameTest {
 		check("Lakerek is at his temple", names(temple).contains("Lakerek"), names(temple));
 		server.runCommand("execute in minecraft:overworld run tp @a 12590000 74 410 180 0");
 		context.waitTicks(40);
-		context.takeScreenshot("lakerek-resting");
+		closeUp(context, server, "lakerek-resting", "Lakerek");
+		server.runCommand("execute in minecraft:overworld run tp @a 12590000 74 410 180 0");
+		context.waitTicks(10);
 		boolean rang = context.computeOnClient(mc -> {
 			BlockPos bell = new BlockPos(12590000, 75, 408);
 			mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(bell), Direction.SOUTH, bell, false));
@@ -188,9 +210,11 @@ public class TourTest implements FabricClientGameTest {
 		for (int i = 0; i < 25; i++) {
 			context.waitTicks(20);
 			hurt |= server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getLastHurtByMob() instanceof Bot);
-			if (i == 3) context.takeScreenshot("lakerek-fight");
+			if (i % 6 == 3) context.takeScreenshot("lakerek-fight-" + i);
 		}
 		check("Lakerek fights", hurt, hurt);
+		go(context, server, "city_of_gods", 400);
+		closeUp(context, server, "gods-people", "Serpentbound333");
 		go(context, server, "far_repeating", 200);
 		boolean left = server.computeOnServer(s -> temple.stream().allMatch(b -> b.isRemoved()));
 		check("everyone at the temple left with you", left, left);

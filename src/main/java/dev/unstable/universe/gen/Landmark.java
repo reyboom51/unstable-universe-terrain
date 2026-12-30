@@ -8,6 +8,7 @@ import dev.unstable.universe.Settings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -342,7 +343,7 @@ public enum Landmark {
 			return Towns.temple(dx, y - 70, dz);
 		}
 	},
-	CITY_OF_GODS("overworld", 12_815_600, 0, 118, 100, 250, 0, 151, 104, "City of Gods", "Where the first generation of players lives") {
+	CITY_OF_GODS("overworld", 12_815_600, 0, 156, 60, 318, 0, 151, 104, "City of Gods", "Where the first generation of players lives") {
 		@Override
 		BlockState at(int dx, int y, int dz) {
 			return Towns.cityOfGods(dx, y - 150, dz);
@@ -461,6 +462,24 @@ public enum Landmark {
 		int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
 		for (Landmark mark : values()) {
 			if (mark.enabled() && mark.mode.equals(mode) && mark.touches(bx, bz)) mark.place(level, bx, bz, ground);
+			if (mark.enabled() && mark.grounded() && mark.mode.equals(mode) && mark.touches(bx - 8, bz - 8) | mark.touches(bx + 8, bz + 8) | mark.touches(bx - 8, bz + 8) | mark.touches(bx + 8, bz - 8)) mark.prune(level, bx, bz, ground);
+		}
+	}
+
+	/** Trees from this chunk can lean into builds that neighbouring chunks have already placed. Cuts them back. */
+	private void prune(WorldGenLevel level, int bx, int bz, ToIntFunction<Landmark> ground) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int px = Math.max(bx - 9, x - radius); px <= Math.min(bx + 24, x + radius); px++) {
+			for (int pz = Math.max(bz - 9, z - radiusZ); pz <= Math.min(bz + 24, z + radiusZ); pz++) {
+				if (px >= bx && px <= bx + 15 && pz >= bz && pz <= bz + 15) continue;
+				int base = base(ground, px - x);
+				for (int y = 0; y <= maxY; y++) {
+					BlockState there = level.getBlockState(pos.set(px, y + base, pz));
+					if (!there.is(BlockTags.LOGS) && !there.is(BlockTags.LEAVES) && !there.is(Blocks.VINE)) continue;
+					BlockState state = at(px - x, y, pz - z);
+					if (state != null && !there.is(state.getBlock())) level.setBlock(pos, state, 2);
+				}
+			}
 		}
 	}
 

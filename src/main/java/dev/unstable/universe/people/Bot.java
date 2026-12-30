@@ -103,7 +103,7 @@ public final class Bot extends Mannequin {
 			bar = new ServerBossEvent(Component.literal(who.name()), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
 		}
 		if (level.dimension() == net.minecraft.world.level.Level.NETHER) addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
-		nextLineAt = 60 + random.nextInt(600);
+		nextLineAt = 100 + random.nextInt(1800);
 	}
 
 	private boolean boss() {
@@ -151,13 +151,13 @@ public final class Bot extends Mannequin {
 		}
 		if (who.role() == Person.Role.NEWBIE && random.nextInt(4) != 0) {
 			scare(by.position(), 160);
-			if (random.nextInt(3) == 0) say(pick("STOP", "why??", "I have nothing", "leave me alone", "bro what did I do"), 0);
+			if (random.nextInt(8) == 0) say(pick("STOP", "why??", "I have nothing", "leave me alone", "bro what did I do"), 0);
 			return;
 		}
 		if (!fair(by)) return;
 		if (target == null) {
 			targetSince = tickCount;
-			if (random.nextInt(3) == 0) say(pick("wrong move", "you'll regret that", "get him", "really?", "ok then"), 0);
+			if (by instanceof Player ? random.nextInt(3) == 0 : random.nextInt(12) == 0) say(pick("wrong move", "you'll regret that", "get him", "really?", "ok then"), 0);
 		}
 		target = by;
 		mark = null;
@@ -271,7 +271,7 @@ public final class Bot extends Mannequin {
 		if (target != null) return;
 		if (who.role() != Person.Role.SOLDIER || random.nextInt(4) == 0) {
 			for (WitherBoss w : world().getEntitiesOfClass(WitherBoss.class, getBoundingBox().inflate(22))) {
-				if (scaredUntil < tickCount && random.nextInt(4) == 0) say(pick("WITHER", "RUN", "it saw us", "go go go"), 0);
+				if (scaredUntil < tickCount && random.nextInt(12) == 0) say(pick("WITHER", "RUN", "it saw us", "go go go"), 0);
 				scare(w.position(), 60);
 			}
 		}
@@ -573,7 +573,7 @@ public final class Bot extends Mannequin {
 
 	private void chatter() {
 		if (tickCount < nextLineAt) return;
-		nextLineAt = tickCount + 500 + random.nextInt(1400);
+		nextLineAt = tickCount + 1000 + random.nextInt(2400);
 		if (lines.isEmpty() || world().getNearestPlayer(this, 24) == null) return;
 		say(lines.get(random.nextInt(lines.size())), 0);
 		if (random.nextInt(3) != 0) return;

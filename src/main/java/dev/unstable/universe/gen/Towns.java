@@ -96,12 +96,13 @@ final class Towns {
 		if (d > 78) return sky(d, 78, h, 40);
 		boolean road = dx < -27 && Math.abs(dz) <= 2;
 		double lump = Noise.value2(354, dx / 7.0, dz / 7.0), heap = Noise.value2(355, dx / 3.0, dz / 3.0);
-		int top = road ? 0 : (int) Math.round((lump - 0.5) * 7 * Math.min(1, (d - 26) / 10)) + (heap > 0.86 && d > 36 ? 4 : 0);
+		int top = road ? 0 : (int) Math.round((lump - 0.5) * 7 * Math.min(1, (d - 26) / 10)) + (heap > 0.9 && d > 36 ? 4 : 0);
 		if (h > top) return h <= 40 ? AIR : null;
 		if (road) return s(Blocks.OBSIDIAN);
 		double r = Noise.rand(356, dx, h, dz);
-		if (heap > 0.86 && d > 36 && h > top - 4) return s(r < 0.4 ? Blocks.COBBLESTONE : r < 0.7 ? Blocks.DIRT : r < 0.9 ? Blocks.OAK_PLANKS : Blocks.OBSIDIAN);
-		return s(r < 0.35 ? Blocks.COARSE_DIRT : r < 0.55 ? Blocks.GRAVEL : r < 0.7 ? Blocks.COBBLESTONE : r < 0.82 ? Blocks.SOUL_SAND : r < 0.95 ? Blocks.STONE : Blocks.NETHERRACK);
+		if (heap > 0.9 && d > 36 && h > top - 4) return s(r < 0.6 ? Blocks.COBBLESTONE : r < 0.85 ? Blocks.DIRT : r < 0.95 ? Blocks.OAK_PLANKS : Blocks.OBSIDIAN);
+		double patch = Noise.value2(357, dx / 9.0, dz / 9.0) + (r - 0.5) * 0.14;
+		return s(patch < 0.3 ? Blocks.SOUL_SAND : patch < 0.46 ? Blocks.COARSE_DIRT : patch < 0.62 ? Blocks.GRAVEL : patch < 0.76 ? Blocks.TUFF : Blocks.NETHERRACK);
 	}
 
 	/** The obsidian road out of spawn, with a parapet and lamps. */
@@ -252,7 +253,7 @@ final class Towns {
 		double d = Math.hypot(dx, dz);
 		if (h < 0) return ax <= 34 && az <= 42 ? s(Blocks.CALCITE) : null;
 		for (int step = 0; step < 4; step++) {
-			if (h == step && ax <= 34 - step * 2 && az <= 42 - step * 2) return s(step == 3 && (ax == 0 || (dx + dz) % 6 == 0) ? Blocks.GOLD_BLOCK : step % 2 == 0 ? Blocks.CALCITE : Blocks.SMOOTH_QUARTZ);
+			if (h == step && ax <= 34 - step * 2 && az <= 42 - step * 2) return s(step == 3 && ax == 5 && az % 6 == 0 ? Blocks.SEA_LANTERN : step == 3 && (ax == 0 || (dx + dz) % 6 == 0) ? Blocks.GOLD_BLOCK : step % 2 == 0 ? Blocks.CALCITE : Blocks.SMOOTH_QUARTZ);
 		}
 		if (h <= 3) return d <= 56 ? h == 0 ? s(Blocks.MOSS_BLOCK) : AIR : null;
 		boolean edge = (ax == 26 && az <= 34 || az == 34 && ax <= 26);
@@ -272,7 +273,7 @@ final class Towns {
 				if (dz <= -20 && ax <= 5 && h == 5) return s(Blocks.DARK_PRISMARINE);
 				if (dz == -24 && ax <= 2 && h <= 12) return s(ax == 2 || h == 12 ? Blocks.GOLD_BLOCK : Blocks.CRYING_OBSIDIAN);
 				if (dz == 8 && dx == 0) return h == 4 ? s(Blocks.CHISELED_QUARTZ_BLOCK) : h == 5 ? s(Blocks.BELL) : AIR;
-				if (ax == 10 && az % 10 == 4) return s(h == 10 ? Blocks.SEA_LANTERN : Blocks.QUARTZ_PILLAR);
+				if (ax == 10 && az % 10 == 4) return s(h == 6 || h == 10 || h == 16 ? Blocks.SEA_LANTERN : Blocks.QUARTZ_PILLAR);
 				if (ax == 6 && dz == -18 && h == 5) return s(Blocks.CHEST);
 				if (ax <= 1 && h == 4 && dz > -17 && dz < 25) return s(Blocks.RED_CARPET);
 				return AIR;
@@ -293,22 +294,24 @@ final class Towns {
 	/** The City of Gods: a white and gold disc in the sky, one great dome in the middle of rings of smaller ones. */
 	static BlockState cityOfGods(int dx, int h, int dz) {
 		double d = Math.hypot(dx, dz);
+		// The grid stops well short of the city, so it hangs in open sky.
+		if (d > 118 || h < -50 || h > 95) return Math.sqrt(d * d + h * h * 0.8) <= 156 ? AIR : null;
 		if (h < 0) {
 			double r = 116 * Math.pow(Math.max(0, 1 + h / 50.0), 0.55);
 			if (d > r) {
 				// Water spilling over the rim in eight places.
 				double spill = Math.abs(Math.floorMod((int) Math.round(Math.atan2(dz, dx) * 180 / Math.PI) + 360, 45) - 22);
-				return d > 116 && d < 118 && spill <= 1 ? s(Blocks.LIGHT_BLUE_STAINED_GLASS) : null;
+				return d > 116 && d < 118 && spill <= 1 ? s(Blocks.LIGHT_BLUE_STAINED_GLASS) : AIR;
 			}
 			return s(h > -4 ? Blocks.SMOOTH_QUARTZ : Noise.rand(381, dx, h, dz) < 0.1 ? Blocks.GOLD_BLOCK : Blocks.CALCITE);
 		}
-		if (d > 116) return null;
+		if (d > 116) return AIR;
 		if (d > 111) {
 			boolean gate = Math.abs(dx) <= 4 || Math.abs(dz) <= 4;
 			if (h == 0) return s(Blocks.QUARTZ_BRICKS);
 			if (gate && h <= 9) return AIR;
 			if (h <= 14) return s(h == 13 ? Blocks.GOLD_BLOCK : h == 14 ? d > 115 || d < 112 ? Blocks.QUARTZ_BRICKS : Blocks.AIR : Blocks.QUARTZ_BRICKS);
-			return h <= 90 ? AIR : null;
+			return AIR;
 		}
 		BlockState b = dome(dx, h, dz, 26, 26, true);
 		if (b != null) return b;
@@ -340,7 +343,7 @@ final class Towns {
 			}
 		}
 		if (Math.abs(Math.abs(dx) - 6) == 0 && Math.abs(Math.abs(dz) - 6) == 0 && h <= 5) return s(h == 5 ? Blocks.SEA_LANTERN : Blocks.QUARTZ_PILLAR);
-		return h <= 90 ? AIR : null;
+		return AIR;
 	}
 
 	/** A round hall of the given radius with a gold dome. Doors on all four sides. */

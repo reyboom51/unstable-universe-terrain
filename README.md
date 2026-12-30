@@ -29,9 +29,35 @@ It works in singleplayer with nothing else to set up. World generation runs on t
 
 **The Sky.** Fly above y 500 in the Overworld and you come out on the nearest island. Fall off and you drop back into the Overworld with slow falling.
 
+## People
+
+An Unstable world is inhabited. People walk around, talk, answer when you chat near them, follow you if asked, fight back and get robbed. They are part of the world, not of any player list: they appear when you come near and are gone after you leave.
+
+- **Spawn** is Cindercrest's keep. New players keep joining right above a lava pit; you land on the ledge beside it. Soldiers hunt newcomers but leave you alone until you hit one. Withers haunt the wasteland outside the walls.
+- **Bandits** work the obsidian road, their camp and the land around spawn. They tell you to drop something. Drop any item and they leave you alone for three minutes; refuse and they attack.
+- **Lakerek** rests in his temple. Ring the bell, or hit him, and you fight him.
+- **Every other place and region** has its own people, including the Great Sea (in boats), the Mist, the Nether, the Underworld, the End and the Sky.
+
+Say *hi*, *follow me*, *stop*, *where am I* or a place name near someone. `/unstable people` lists who is around you.
+
+Names from the series are used as a fan tribute; those bots are not the players and don't speak for them. The game fetches their skins by name.
+
 ## Landmarks
 
-Seven builds, each with loot chests: The Observatory (2400, -2400), The Threshold (12,550,521, 300), The Drowned Garden (301,000, 500), Frostspire (1,000,600, 600), The Last City (12,811,000, 0), Sky Harbor (0, 0 in the Sky) and Ember Keep (400, 400 in the Underworld).
+| Place | Where | Who |
+|---|---|---|
+| Cindercrest | 0, 0 | saparata, ShoeBilly_, soldiers, newcomers |
+| The Obsidian Road | from spawn west to -690 | bandits, runaways |
+| Capital City | -780, 0 | townspeople, guards |
+| Bandit Camp | 420, 380 | bandits |
+| Northern Council | 0, -1500 | the LAW |
+| Merchant City | 1600, 900 | traders |
+| Far Lands Civilization | 12,550,401, -300 | builders, farmers, warriors |
+| Lakerek's Temple | 12,590,000, 400 | Lakerek, his guards |
+| City of Gods | 12,815,600, 0 (y 150) | the first generation, Far Lands people |
+| Pirate Cove | 301,000, -700 | pirates |
+
+Older builds, now with people too: The Observatory (2400, -2400), The Threshold (12,550,521, 300), The Drowned Garden (301,000, 500), Frostspire (1,000,600, 600), The Last City (12,811,000, 0), Sky Harbor (0, 0 in the Sky) and Ember Keep (400, 400 in the Underworld). All builds have loot chests and are original designs, not copies of the server's builds.
 
 ## Menu and options
 
@@ -50,6 +76,11 @@ Options are saved per world in `unstableuniverse.json` in the world folder. Put 
 | `ghast_boost` | off | Happy ghasts with a Speed effect fly much faster |
 | `death_roar` | off | Everyone hears a roar when a player dies |
 | `chat_radius` | off | Chat only reaches players this close |
+| `cindercrest` | on | The keep and wasteland at spawn |
+| `bots` | 6 | People on the road around each player. 0 removes everyone |
+| `bandits_attack` | on | Off: bandits only fight back |
+| `spawn_withers` | 3 | Withers around spawn |
+| `lava_spawn` | off | You land in the lava too. You will keep dying until it is off again |
 
 **The Underworld.** In an Unstable world the Nether has no bedrock floor. Dig through it and fall out the bottom, and you land in the Underworld with no fall damage. There is no bedrock there at all, only void below. Build a Nether portal to get back to the Nether. Its towers are guarded by wither skeletons in enchanted diamond gear.
 
@@ -77,6 +108,7 @@ Air in the file is skipped, so it won't clear land. There is no undo: back up th
 
 - `/unstable` opens the menu.
 - `/unstable settings` lists the options, `/unstable set <option> <number>` changes one (0 is off, 1 is on).
+- `/unstable people` lists the people near you.
 - `/unstable zones` lists every region and its coordinates.
 - `/unstable tp <region>` takes you there (landmarks, `sky`, `orbitals`, `underworld` and its regions work too).
 - `/unstable rod <stab|nuke>` gives an already-loaded rod for testing.
