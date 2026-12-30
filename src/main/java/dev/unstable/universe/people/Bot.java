@@ -284,7 +284,7 @@ public final class Bot extends Mannequin {
 				if (target == null && mark == null && tickCount > robAgainAt && Settings.on(Settings.Option.BANDITS_ATTACK)) {
 					Player p = world().getNearestPlayer(this, 20);
 					// Someone who only just arrived gets a minute to find their feet.
-					if (p != null && fair(p) && p.tickCount > 1200 && hasLineOfSight(p)) {
+					if (p != null && fair(p) && p.tickCount > 1200 && !Director.paid(p) && hasLineOfSight(p)) {
 						mark = p;
 						markSince = tickCount;
 						warnedTwice = false;
@@ -451,6 +451,10 @@ public final class Bot extends Mannequin {
 	// ---- robbing ----
 
 	private void rob() {
+		if (Director.paid(mark)) {
+			mark = null;
+			return;
+		}
 		double d = distanceTo(mark);
 		if (!fair(mark) || d > 34) {
 			say(pick("yeah, run", "fast little thing", "next time"), 0);
@@ -467,11 +471,8 @@ public final class Bot extends Mannequin {
 				bag.add(paid.getItem().copy());
 				paid.discard();
 				say(pick("pleasure doing business", "smart. now go", "good choice", "that'll do"), 5);
-				for (Bot b : Director.near(world(), position(), 30)) {
-					if (!b.band.equals(band)) continue;
-					b.mark = null;
-					b.robAgainAt = b.tickCount + 20 * 180;
-				}
+				Director.pay(mark);
+				mark = null;
 			}
 			return;
 		}

@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -24,6 +25,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.level.Level;
@@ -68,6 +70,8 @@ public final class Director {
 	private static final List<Bot> landing = new ArrayList<>();
 	private static final List<SpawnWither> withers = new ArrayList<>();
 	private static final Map<ServerLevel, Zombie> walkers = new HashMap<>();
+	/** Until when every bandit leaves someone alone, because they handed something over. */
+	private static final Map<UUID, Long> peace = new HashMap<>();
 	private static long nextLanding, nextWither;
 	private static int lavaSpawn;
 	private static boolean active;
@@ -115,6 +119,7 @@ public final class Director {
 		landing.clear();
 		withers.clear();
 		walkers.clear();
+		peace.clear();
 		Talk.clear();
 		nextLanding = nextWither = 0;
 		active = false;
@@ -327,6 +332,14 @@ public final class Director {
 	}
 
 	// ---- helpers ----
+
+	static void pay(LivingEntity who) {
+		peace.put(who.getUUID(), who.level().getGameTime() + 20 * 180);
+	}
+
+	static boolean paid(LivingEntity who) {
+		return who.level().getGameTime() < peace.getOrDefault(who.getUUID(), 0L);
+	}
 
 	/** Every bot within a distance, nearest first. */
 	public static List<Bot> near(Level level, Vec3 at, double range) {
