@@ -61,10 +61,14 @@ public class AimTest implements FabricClientGameTest {
 
 	/** Looks at the middle of the nearest hitbox. False if the client has no such entity. */
 	private boolean aim() {
+		return aim("minecraft:cow");
+	}
+
+	private boolean aim(String type) {
 		return context.computeOnClient(mc -> {
 			Vec3 eye = mc.player.getEyePosition();
 			Entity target = null;
-			for (Entity e : mc.level.getEntities(mc.player, new AABB(eye, eye).inflate(24), e -> !(e instanceof EnderDragon)))
+			for (Entity e : mc.level.getEntities(mc.player, new AABB(eye, eye).inflate(24), e -> !(e instanceof EnderDragon) && AimConfig.id(e.getType()).equals(type)))
 				if (target == null || e.distanceToSqr(eye) < target.distanceToSqr(eye)) target = e;
 			if (target == null) return false;
 			Vec3 d = target.getBoundingBox().getCenter().subtract(eye);
@@ -80,7 +84,7 @@ public class AimTest implements FabricClientGameTest {
 		try (TestSingleplayerContext w = context.worldBuilder().create()) {
 			world = w;
 			w.getClientWorld().waitForChunksRender();
-			for (String c : new String[] {"gamemode creative @a", "difficulty normal", "gamerule spawn_mobs false", "time set noon", "tp @a 0.5 -60 0.5 0 0"}) cmd(c);
+			for (String c : new String[] {"gamemode creative @a", "difficulty normal", "gamerule spawn_mobs false", "gamerule mob_drops false", "time set noon", "tp @a 0.5 -60 0.5 0 0"}) cmd(c);
 			context.waitTicks(20);
 			AimConfig cfg = AimConfig.INSTANCE;
 			check("defaults", cfg.enabled && cfg.slowdown == 40, cfg.slowdown);
@@ -88,6 +92,8 @@ public class AimTest implements FabricClientGameTest {
 			// Basics on a cow.
 			cmd("kill @e[type=!player]");
 			context.waitTicks(5);
+			look(0, 0);
+			move(4); // The game ignores the very first mouse movement.
 			look(0, 0);
 			double normal = move(4);
 			check("nothing there: normal speed", near(normal, 0.6), normal);
@@ -153,7 +159,7 @@ public class AimTest implements FabricClientGameTest {
 						"minecraft:copper_golem", "minecraft:armor_stand", "minecraft:end_crystal", "minecraft:mannequin", "minecraft:oak_boat",
 						"minecraft:minecart").contains(id)) continue;
 				summon(id);
-				if (!aim()) { bad.add(id + " missing"); continue; }
+				if (!aim(id)) { bad.add(id + " missing"); continue; }
 				double turned = move(2);
 				tested++;
 				if (!near(turned, normal * 0.3)) bad.add(id + " " + turned);
