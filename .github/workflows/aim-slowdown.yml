@@ -1,0 +1,63 @@
+name: aim-slowdown
+on:
+  push:
+    branches: ['claude/project-thread-qakv6s']
+    paths: ['aim-slowdown/**', '.github/workflows/aim-slowdown.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: aim-slowdown
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: build
+        run: ./gradlew build -x runClientGameTest --stacktrace
+      - name: vanilla signatures (for debugging)
+        if: failure()
+        run: |
+          jar=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | grep -v intermediary | head -1)
+          javap -p -cp "$jar" net.minecraft.client.MouseHandler 'net.minecraft.client.gui.components.AbstractSelectionList' 'net.minecraft.client.gui.components.AbstractSelectionList$Entry' net.minecraft.client.gui.components.AbstractSliderButton net.minecraft.world.entity.Entity net.minecraft.client.DeltaTracker
+      - name: play test (real client, virtual screen)
+        # Fabric's test harness often stalls while the server looks for a spawn point, before any player exists and
+        # also without this mod. Only that stall is retried; a failed check fails the job.
+        timeout-minutes: 15
+        run: |
+          for try in 1 2 3 4 5 6 7 8; do
+            rm -f test.log stalled; touch test.log
+            (
+              until grep -q "Preparing spawn area" test.log; do sleep 1; done
+              sleep 20
+              grep -q "joined the game" test.log || { touch stalled; pkill -f devlaunchinjector; }
+            ) & watch=$!
+            if xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log; then exit 0; fi
+            kill $watch 2>/dev/null || true
+            [ -f stalled ] || grep -q "AssertionError: Timeout loading world" test.log || exit 1
+            echo "World creation stalled on try $try"
+          done
+          exit 1
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: aim-slowdown
+          path: |
+            aim-slowdown/build/libs/*.jar
+            aim-slowdown/build/run/clientGameTest/screenshots/*.png
+      - name: jar and screenshots in the log (artifacts can't be downloaded everywhere)
+        if: always()
+        run: |
+          for f in build/libs/*.jar build/run/clientGameTest/screenshots/*.png; do
+            echo "@@FILE $(basename "$f")"; base64 -w 200 "$f"; echo "@@END"
+          done

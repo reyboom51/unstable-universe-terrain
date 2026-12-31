@@ -1,0 +1,19 @@
+{
+	"key.category.aimslowdown.aimslowdown": "Aim Slowdown",
+	"key.aimslowdown.settings": "Open settings",
+	"key.aimslowdown.toggle": "Turn on/off",
+	"aimslowdown.title": "Aim Slowdown",
+	"aimslowdown.help": "Your mouse slows down while your crosshair is on an entity.",
+	"aimslowdown.enabled": "Aim Slowdown: %s",
+	"aimslowdown.slowdown": "Slowdown: %s%% slower",
+	"aimslowdown.range": "Works up to %s blocks away",
+	"aimslowdown.entities": "Choose entities...",
+	"aimslowdown.entities.title": "Choose entities",
+	"aimslowdown.search": "Search...",
+	"aimslowdown.all": "All on",
+	"aimslowdown.none": "All off",
+	"aimslowdown.monsters": "Monsters only",
+	"aimslowdown.reset": "Reset",
+	"aimslowdown.custom": "%s%% slower",
+	"aimslowdown.same": "Main slowdown"
+}

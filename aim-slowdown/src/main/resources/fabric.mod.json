@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "aimslowdown",
+	"version": "${version}",
+	"name": "Aim Slowdown",
+	"description": "Your mouse gets slower while your crosshair is on an entity, and goes back to normal the moment it isn't. Pick how slow and which entities. It never moves your aim by itself.",
+	"authors": ["Rey"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.aimslowdown.AimSlowdown"],
+		"modmenu": ["dev.aimslowdown.ModMenuIntegration"]
+	},
+	"mixins": ["aimslowdown.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
