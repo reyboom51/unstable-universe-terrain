@@ -55,7 +55,9 @@ public class AimTest implements FabricClientGameTest {
 	private void summon(String type) {
 		cmd("kill @e[type=!player]");
 		context.waitTicks(2);
-		cmd("summon " + type + " 0.5 -58 8.5 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b}");
+		// With NoAI the dragon never moves its body parts (the real hitboxes) into place.
+		String ai = type.equals("minecraft:ender_dragon") ? "" : "NoAI:1b,";
+		cmd("summon " + type + " 0.5 -58 8.5 {" + ai + "NoGravity:1b,Silent:1b,PersistenceRequired:1b}");
 		context.waitTicks(4);
 	}
 
