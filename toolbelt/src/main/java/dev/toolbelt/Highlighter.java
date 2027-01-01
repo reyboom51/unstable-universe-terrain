@@ -24,6 +24,8 @@ import java.util.List;
 /** Marks every loaded player entity through walls: a glowing outline for the nearest ones, a box for the rest. */
 public final class Highlighter {
 	private static final int MAX_BOXES = 2000;
+	/** Past this many blocks an outline is only a few pixels, so a box that grows with distance is added. */
+	private static final double FAR = 32, GROWTH = 0.012;
 	private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
 	private record Target(Entity entity, double distance) {}
@@ -76,16 +78,16 @@ public final class Highlighter {
 		return Ui.hsb(hue, s.saturation, s.brightness);
 	}
 
-	/** Boxes whatever got no outline this frame: beyond the outline limit, or skipped by the game for being far away. */
-	static void markUndrawn() {
+	/** Boxes whatever is far away or got no outline this frame (beyond the outline limit, or skipped by the game). */
+	static void drawBoxes() {
 		Minecraft mc = Minecraft.getInstance();
 		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		int boxes = 0;
 		for (Target t : targets) {
 			if (boxes >= MAX_BOXES) break;
 			Entity e = t.entity;
-			if (e.isRemoved() || drawn.contains(e.getId())) continue;
-			AABB box = e.getBoundingBox().move(e.getPosition(partial).subtract(e.position())).inflate(0.05);
+			if (e.isRemoved() || t.distance < FAR && drawn.contains(e.getId())) continue;
+			AABB box = e.getBoundingBox().move(e.getPosition(partial).subtract(e.position())).inflate(0.05 + Math.max(0, t.distance - FAR) * GROWTH);
 			int color = color(phase(e));
 			Gizmos.cuboid(box, GizmoStyle.strokeAndFill(color, 2, color & 0xFFFFFF | 0x38000000)).setAlwaysOnTop();
 			boxes++;

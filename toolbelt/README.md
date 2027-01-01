@@ -6,7 +6,7 @@ Client-side Fabric mod for Minecraft 1.21.11. **Right Alt** opens a menu of util
 
 Marks every player entity your client has loaded, through walls and at any distance.
 
-- The nearest 300 get a glowing outline. The rest, and any the game won't draw, get a box, so big crowds stay playable. Change `maxOutlines` in `config/toolbelt.json`.
+- The nearest 300 get a glowing outline. The rest get a box, so big crowds stay playable. Anyone over 32 blocks away also gets a box that grows with distance. Change `maxOutlines` in `config/toolbelt.json`.
 - Click the card for settings: hue, saturation, brightness, seven ready-made colors, and Aurora, which lets the color drift.
 - A counter shows how many are loaded, how far the nearest one is and which way to turn.
 - Mannequins count too. They can be switched off.

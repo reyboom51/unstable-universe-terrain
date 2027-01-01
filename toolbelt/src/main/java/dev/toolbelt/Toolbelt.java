@@ -38,7 +38,7 @@ public class Toolbelt implements ClientModInitializer {
 			}
 			Highlighter.tick(mc);
 		});
-		WorldRenderEvents.END_EXTRACTION.register(context -> Highlighter.markUndrawn());
+		WorldRenderEvents.END_EXTRACTION.register(context -> Highlighter.drawBoxes());
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "highlighter_counter"), Highlighter::renderCounter);
 	}
 }

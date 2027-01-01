@@ -144,7 +144,7 @@ public class ToolbeltTest implements FabricClientGameTest {
 			npc(2, 24.5, -41, 56.5);
 			context.waitTicks(5);
 			int sealed = magenta("sealed");
-			check("player sealed in stone shows", sealed > 20, sealed + " pixels, " + shown());
+			check("far player sealed in stone: outline and box", sealed > 40 && context.computeOnClient(mc -> Highlighter.lastOutlines() == 1 && Highlighter.lastBoxes() == 1), sealed + " pixels, " + shown());
 			clearNpcs();
 
 			// Mannequins, near and too far for the game to draw.
@@ -158,6 +158,12 @@ public class ToolbeltTest implements FabricClientGameTest {
 			context.runOnClient(mc -> settings().mannequins = false);
 			context.waitTicks(3);
 			check("mannequins can be left out", context.computeOnClient(mc -> Highlighter.count() == 0), shown());
+			context.runOnClient(mc -> settings().mannequins = true);
+			w.getServer().runCommand("execute at @a run kill @e[type=mannequin,distance=..30]");
+			context.waitTicks(30);
+			int far = magenta("far-box");
+			check("box alone is visible", context.computeOnClient(mc -> Highlighter.lastOutlines() == 0 && Highlighter.lastBoxes() == 1) && far > 20, far + " pixels, " + shown());
+			context.runOnClient(mc -> settings().mannequins = false);
 			w.getServer().runCommand("kill @e[type=mannequin]");
 
 			// A crowd: outlines up to the limit, boxes for the rest.
