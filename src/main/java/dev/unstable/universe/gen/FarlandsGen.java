@@ -7,6 +7,8 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
+import dev.unstable.universe.Settings;
+
 /** Generates the fully custom zones: every Farlands variant and the Spokelands. */
 public final class FarlandsGen {
 	private FarlandsGen() {}
@@ -60,6 +62,13 @@ public final class FarlandsGen {
 					case FAR_CHUNKS -> chunks(w, seed, lx, lz, x, z, false);
 					case FAR_DECAY -> decay(w, seed, lx, lz, x, z);
 					case FAR_GRID -> grid(w, seed, lx, lz, x, z);
+					case FAR_HIVE -> OddLandsGen.hive(w, seed, lx, lz, x, z);
+					case FAR_CURTAINS -> OddLandsGen.curtains(w, seed, lx, lz, x, z);
+					case FAR_PRISM -> OddLandsGen.prism(w, seed, lx, lz, x, z);
+					case FAR_OVERGROWTH -> OddLandsGen.overgrowth(w, seed, lx, lz, x, z);
+					case FAR_ROOTS -> OddLandsGen.roots(w, seed, lx, lz, x, z);
+					case FAR_LABYRINTH -> OddLandsGen.labyrinth(w, seed, lx, lz, x, z);
+					case FAR_SHATTER -> OddLandsGen.shatter(w, seed, lx, lz, x, z);
 					case SPOKE_FLOWERFIELD -> flowerfield(w, seed, lx, lz, x, z);
 					case SPOKE_WARTSFIELD -> wartsfield(w, seed, lx, lz, x, z);
 					default -> {}
@@ -237,6 +246,8 @@ public final class FarlandsGen {
 	/** SkyGrid: one random block every 4 blocks in every direction. */
 	private static void grid(ChunkWriter w, long seed, int lx, int lz, int x, int z) {
 		if (Math.floorMod(x, 4) != 0 || Math.floorMod(z, 4) != 0) return;
+		// Open air around The Last City, so you can see it coming.
+		if (Settings.on(Settings.Option.LANDMARKS) && Math.hypot(x - Landmark.LAST_CITY.x, z - Landmark.LAST_CITY.z) < 190) return;
 		for (int y = 0; y < 256 && y < w.topY; y += 4) {
 			Block b = GRID_BLOCKS[(int) (Noise.rand(seed + 60, x, y, z) * GRID_BLOCKS.length)];
 			w.set(lx, y, lz, b.defaultBlockState());

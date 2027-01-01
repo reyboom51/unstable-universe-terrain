@@ -22,14 +22,18 @@ public class UnstableBiomeSource extends BiomeSource {
 			RegistryOps.retrieveElement(Biomes.CHERRY_GROVE),
 			RegistryOps.retrieveElement(Biomes.FLOWER_FOREST),
 			RegistryOps.retrieveElement(Biomes.DESERT),
-			RegistryOps.retrieveElement(Biomes.PLAINS)
+			RegistryOps.retrieveElement(Biomes.PLAINS),
+			RegistryOps.retrieveElement(Biomes.BADLANDS),
+			RegistryOps.retrieveElement(Biomes.MUSHROOM_FIELDS),
+			RegistryOps.retrieveElement(Biomes.PALE_GARDEN)
 	).apply(i, i.stable(UnstableBiomeSource::new)));
 
 	private final BiomeSource delegate;
-	private final Holder<Biome> deepOcean, beach, snowy, cherry, flowerForest, desert, plains;
+	private final Holder<Biome> deepOcean, beach, snowy, cherry, flowerForest, desert, plains, badlands, mushroom, pale;
 
 	public UnstableBiomeSource(BiomeSource delegate, Holder<Biome> deepOcean, Holder<Biome> beach, Holder<Biome> snowy,
-			Holder<Biome> cherry, Holder<Biome> flowerForest, Holder<Biome> desert, Holder<Biome> plains) {
+			Holder<Biome> cherry, Holder<Biome> flowerForest, Holder<Biome> desert, Holder<Biome> plains,
+			Holder<Biome> badlands, Holder<Biome> mushroom, Holder<Biome> pale) {
 		this.delegate = delegate;
 		this.deepOcean = deepOcean;
 		this.beach = beach;
@@ -38,6 +42,9 @@ public class UnstableBiomeSource extends BiomeSource {
 		this.flowerForest = flowerForest;
 		this.desert = desert;
 		this.plains = plains;
+		this.badlands = badlands;
+		this.mushroom = mushroom;
+		this.pale = pale;
 	}
 
 	@Override
@@ -48,7 +55,7 @@ public class UnstableBiomeSource extends BiomeSource {
 	@Override
 	protected Stream<Holder<Biome>> collectPossibleBiomes() {
 		return Stream.concat(delegate.possibleBiomes().stream(),
-				Stream.of(deepOcean, beach, snowy, cherry, flowerForest, desert, plains)).distinct();
+				Stream.of(deepOcean, beach, snowy, cherry, flowerForest, desert, plains, badlands, mushroom, pale)).distinct();
 	}
 
 	@Override
@@ -61,7 +68,10 @@ public class UnstableBiomeSource extends BiomeSource {
 			case FAR_CHERRY -> cherry;
 			case SPOKE_FLOWERFIELD -> flowerForest;
 			case FAR_SAND, FAR_SANDHILLS -> desert;
-			case FAR_GRASSHILLS, FAR_GRASSCHUNKS, FAR_REPEATING, SPOKE_WARTSFIELD, FAR_GRID, FAR_DECAY -> plains;
+			case FAR_GRASSHILLS, FAR_GRASSCHUNKS, FAR_REPEATING, SPOKE_WARTSFIELD, FAR_GRID, FAR_DECAY, FAR_PRISM, FAR_ROOTS, FAR_SHATTER -> plains;
+			case FAR_HIVE, FAR_CURTAINS -> badlands;
+			case FAR_OVERGROWTH -> mushroom;
+			case FAR_LABYRINTH -> pale;
 			default -> delegate.getNoiseBiome(qx, qy, qz, sampler);
 		};
 	}

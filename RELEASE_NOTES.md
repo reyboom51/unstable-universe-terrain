@@ -1,12 +1,11 @@
-**1.0.1**: Stab Shot shafts are now reliably continuous all the way down.
+Unstable Universe 3.0 for Minecraft 1.21.11 (Fabric).
 
-First release of the **Unstable** world type for Fabric 1.21.11 (needs Fabric API).
+- People everywhere: they walk, talk, answer in chat, fight, flee and rob. They appear when you come near and leave when you leave
+- Cindercrest holds spawn: a lava pit where new players land, soldiers, and withers in the wasteland
+- Bandits on the obsidian road, at their camp and around spawn
+- Lakerek in his temple: ring the bell to fight him
+- Ten new places: Cindercrest, the Obsidian Road, Capital City, Bandit Camp, Northern Council, Merchant City, Far Lands Civilization, Lakerek's Temple, City of Gods, Pirate Cove
+- New options: bots, bandits_attack, spawn_withers, lava_spawn, cindercrest
+- Place downloaded `.litematic` and `.schem` builds with `/unstable build place`
 
-- Far Lands at 12,550,821 east and south, in 12 zones, with the 100-station orbital strike cannon array in the sky
-- Working Stab Shot and Nuke Shot cannons: link a fishing rod at a station, get 50+ blocks away to load it, fire at anything within 128 blocks
-- Spokelands (flower fields and nether-wart fields) north and west
-- Amplified belt, the Great Sea and the Mist
-- Underworld below a bottomless Nether
-- `/unstable zones`, `/unstable tp`, `/unstable rod`, `/unstable strike` for testing (cheats on)
-
-Fan-made, not affiliated with the Unstable SMP. Tested on a dedicated server in CI (every region generates, strikes work); not yet play-tested in the game client.
+Make a new world to get the new places. In an old world only new chunks change, so spawn stays as it was. Back up first.

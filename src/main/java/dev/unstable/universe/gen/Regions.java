@@ -1,5 +1,8 @@
 package dev.unstable.universe.gen;
 
+import dev.unstable.universe.Settings;
+import dev.unstable.universe.Settings.Option;
+
 /**
  * Where each region of the Unstable world sits.
  *
@@ -21,16 +24,19 @@ public final class Regions {
 	/** Zone start distances along the Farlands axis. */
 	private static final int[] FAR_STARTS = {
 			FARLANDS, 12_570_000, 12_575_000, 12_580_000, 12_600_000, 12_630_000,
-			12_640_000, 12_642_000, 12_650_000, 12_800_000, 12_802_100, 12_803_000};
+			12_640_000, 12_642_000, 12_650_000, 12_800_000, 12_802_100, 12_803_000,
+			12_820_000, 12_840_000, 12_860_000, 12_880_000, 12_900_000, 12_920_000, 12_940_000};
 	private static final Zone[] FAR_ZONES = {
 			Zone.FAR_NORMAL, Zone.FAR_FLOATING, Zone.FAR_SPIKES, Zone.FAR_REPEATING, Zone.FAR_CHERRY, Zone.FAR_GRASSHILLS,
-			Zone.FAR_SANDHILLS, Zone.FAR_SAND, Zone.FAR_GRASSCHUNKS, Zone.FAR_CHUNKS, Zone.FAR_DECAY, Zone.FAR_GRID};
+			Zone.FAR_SANDHILLS, Zone.FAR_SAND, Zone.FAR_GRASSCHUNKS, Zone.FAR_CHUNKS, Zone.FAR_DECAY, Zone.FAR_GRID,
+			Zone.FAR_HIVE, Zone.FAR_CURTAINS, Zone.FAR_PRISM, Zone.FAR_OVERGROWTH, Zone.FAR_ROOTS, Zone.FAR_LABYRINTH, Zone.FAR_SHATTER};
 
 	public static final int SPOKE_FLOWER_LEN = 50_000;
 	public static final int SPOKE_WART_LEN = 50_000;
 
 	public static Zone zoneAt(int x, int z) {
 		if (x >= FARLANDS || z >= FARLANDS) {
+			if (!Settings.on(Option.FAR_LANDS)) return Zone.VANILLA;
 			int d = Math.max(x, z);
 			Zone zone = FAR_ZONES[0];
 			for (int i = 0; i < FAR_STARTS.length; i++) {
@@ -39,14 +45,15 @@ public final class Regions {
 			return zone;
 		}
 		if (x <= -FARLANDS || z <= -FARLANDS) {
+			if (!Settings.on(Option.SPOKELANDS)) return Zone.VANILLA;
 			long d = Math.max(-(long) x, -(long) z) - FARLANDS;
 			long period = SPOKE_FLOWER_LEN + SPOKE_WART_LEN;
 			return (d % period) < SPOKE_FLOWER_LEN ? Zone.SPOKE_FLOWERFIELD : Zone.SPOKE_WARTSFIELD;
 		}
 		long cheb = Math.max(Math.abs((long) x), Math.abs((long) z));
-		if (cheb >= MIST_START && cheb < MIST_END) return Zone.MIST;
-		if (cheb >= GREAT_SEA_START && cheb < GREAT_SEA_START + GREAT_SEA_WIDTH) return Zone.GREAT_SEA;
-		if (cheb >= AMPLIFIED_START && cheb < GREAT_SEA_START) return Zone.AMPLIFIED;
+		if (cheb >= MIST_START && cheb < MIST_END && Settings.on(Option.MIST)) return Zone.MIST;
+		if (cheb >= GREAT_SEA_START && cheb < GREAT_SEA_START + GREAT_SEA_WIDTH && Settings.on(Option.GREAT_SEA)) return Zone.GREAT_SEA;
+		if (cheb >= AMPLIFIED_START && cheb < GREAT_SEA_START && Settings.on(Option.AMPLIFIED)) return Zone.AMPLIFIED;
 		return Zone.VANILLA;
 	}
 

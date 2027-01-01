@@ -20,6 +20,13 @@ public enum Zone {
 	FAR_CHUNKS(true),
 	FAR_DECAY(true),
 	FAR_GRID(true),
+	FAR_HIVE(true),
+	FAR_CURTAINS(true),
+	FAR_PRISM(true),
+	FAR_OVERGROWTH(true),
+	FAR_ROOTS(true),
+	FAR_LABYRINTH(true),
+	FAR_SHATTER(true),
 	SPOKE_FLOWERFIELD(true),
 	SPOKE_WARTSFIELD(true);
 

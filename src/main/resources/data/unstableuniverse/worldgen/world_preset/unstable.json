@@ -18,11 +18,12 @@
     "minecraft:the_end": {
       "type": "minecraft:the_end",
       "generator": {
-        "type": "minecraft:noise",
+        "type": "unstableuniverse:unstable",
         "biome_source": {
           "type": "minecraft:the_end"
         },
-        "settings": "minecraft:end"
+        "settings": "minecraft:end",
+        "mode": "end"
       }
     },
     "minecraft:the_nether": {

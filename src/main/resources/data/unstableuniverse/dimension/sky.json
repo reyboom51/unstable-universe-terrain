@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "unstableuniverse:unstable",
+    "mode": "sky",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "scale": 4,
+      "biomes": [
+        "minecraft:meadow",
+        "minecraft:cherry_grove",
+        "minecraft:flower_forest",
+        "minecraft:birch_forest"
+      ]
+    },
+    "settings": "minecraft:overworld"
+  }
+}

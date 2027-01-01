@@ -10,6 +10,16 @@ loom {
 	accessWidenerPath = file("src/main/resources/unstableuniverse.accesswidener")
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'unstableuniverse-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
@@ -23,6 +33,13 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand "version": version
 	}
+}
+
+// Which part of the play test to run, so CI can split it over several machines.
+tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+	// The test harness's packet lockstep breaks now and then on busy chunk loading; it says to switch it off.
+	jvmArgs '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+	jvmArgs "-Dtour.part=${System.getenv('TOUR_PART') ?: '0'}"
 }
 
 tasks.withType(JavaCompile).configureEach {
