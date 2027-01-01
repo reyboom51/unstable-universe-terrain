@@ -1,0 +1,18 @@
+{
+	"key.category.toolbelt.toolbelt": "Toolbelt",
+	"key.toolbelt.menu": "Open menu",
+	"toolbelt.title": "Toolbelt",
+	"toolbelt.hint": "Click a card for settings",
+	"toolbelt.highlighter": "Highlighter",
+	"toolbelt.highlighter.description": "See every player through walls",
+	"toolbelt.hue": "Hue",
+	"toolbelt.saturation": "Saturation",
+	"toolbelt.brightness": "Brightness",
+	"toolbelt.preset": "Color %s",
+	"toolbelt.aurora": "Aurora color drift",
+	"toolbelt.show_counter": "Counter on screen",
+	"toolbelt.counter": "%s found, nearest %sm %s",
+	"toolbelt.counter.none": "None loaded here",
+	"toolbelt.mannequins": "Include mannequins",
+	"toolbelt.reset": "Reset color"
+}

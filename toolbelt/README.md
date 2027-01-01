@@ -1,11 +1,22 @@
-# Aim Slowdown
+# Toolbelt
 
-Client-side Fabric mod for Minecraft 1.21.11. Your mouse gets slower while your crosshair is on an entity's hitbox and goes back to normal as soon as it isn't. It never moves your aim by itself.
+Client-side Fabric mod for Minecraft 1.21.11. **Right Alt** opens a menu of utility toggles (change the key in Controls).
 
-- **O** opens the settings, **I** turns it on or off. Both can be changed in Controls.
-- Settings: how slow (0 to 90%, default 40%), how far away it works (default 24 blocks), and which entities count. Each entity can have its own slowdown.
-- Entities behind walls and invisible ones don't slow the mouse.
+## Highlighter
+
+Marks every player entity your client has loaded, through walls and at any distance.
+
+- The nearest 300 get a glowing outline. The rest, and any the game won't draw, get a box, so big crowds stay playable. Change `maxOutlines` in `config/toolbelt.json`.
+- Click the card for settings: hue, saturation, brightness, seven ready-made colors, and Aurora, which lets the color drift.
+- A counter shows how many are loaded, how far the nearest one is and which way to turn.
+- Mannequins count too. They can be switched off.
+
+Only loaded entities can be marked. The server decides how far away it sends them (`entity-tracking-range` on Spigot and Paper, and the view distance).
 
 Needs Fabric Loader and Fabric API. Mod Menu is optional.
 
-Multiplayer: many servers count this as aim assist and may ban for it. Check the rules first.
+Made for your own server. Other servers usually treat seeing players through walls as cheating and may ban for it.
+
+## Adding a module
+
+Add a `Module` to `Toolbelt.MODULES`, its settings to `ToolbeltConfig` and its texts to `en_us.json`. The menu makes room by itself.

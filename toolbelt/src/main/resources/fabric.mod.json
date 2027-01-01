@@ -1,1 +1,21 @@
-{"schemaVersion":1,"id":"toolbelt","version":"${version}"}
+{
+	"schemaVersion": 1,
+	"id": "toolbelt",
+	"version": "${version}",
+	"name": "Toolbelt",
+	"description": "A clean menu of utility toggles, opened with Right Alt. Highlighter marks every loaded player entity through walls, in a color you pick.",
+	"authors": ["Rey"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.toolbelt.Toolbelt"],
+		"modmenu": ["dev.toolbelt.ModMenuIntegration"]
+	},
+	"mixins": ["toolbelt.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
