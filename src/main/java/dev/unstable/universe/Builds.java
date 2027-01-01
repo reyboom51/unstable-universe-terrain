@@ -3,9 +3,14 @@ package dev.unstable.universe;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -30,12 +35,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.TagValueInput;
+
+import dev.unstable.universe.gen.UnstableChunkGenerator;
 
 /** Places builds the player has downloaded: files in config/unstableuniverse/builds. Nothing is bundled with the mod. */
 public final class Builds {
@@ -69,16 +78,21 @@ public final class Builds {
 		}
 	}
 
+	/** Builds in this world, then listed ones nobody has visited yet. */
 	public static List<Placed> placed() {
-		return List.copyOf(PLACED.values());
+		Map<String, Placed> all = new TreeMap<>(PLACED);
+		for (Plan p : plans()) all.putIfAbsent(p.key(), new Placed(p.key(), p.dimension, p.x, Math.min(300, (p.y == null ? 100 : p.y) + 100), p.z));
+		return List.copyOf(all.values());
 	}
 
 	static Placed find(String name) {
-		return PLACED.get(name);
+		return placed().stream().filter(p -> p.name.equals(name)).findFirst().orElse(null);
 	}
 
 	static void load(MinecraftServer server) {
 		files();
+		plans();
+		SKIP.clear();
 		worldFile = server.getWorldPath(LevelResource.ROOT).resolve("unstableuniverse-builds.json");
 		PLACED.clear();
 		if (!Files.exists(worldFile)) return;
@@ -95,6 +109,8 @@ public final class Builds {
 
 	static void unload() {
 		JOBS.clear();
+		SKIP.clear();
+		reading = false;
 		PLACED.clear();
 		worldFile = null;
 	}
@@ -116,6 +132,144 @@ public final class Builds {
 		} catch (IOException e) {
 			LOG.error("Could not save {}", worldFile, e);
 		}
+	}
+
+	// ---- builds with coordinates: they appear when a player comes near ----
+
+	private static final int NEAR = 320;
+	private static final String LIST = "places.txt";
+
+	/** One line of places.txt. A null y means the surface. */
+	record Plan(String file, int x, Integer y, int z, String dimension, boolean corner, boolean clear) {
+		String name() {
+			return file.substring(0, file.lastIndexOf('.'));
+		}
+
+		/** The same file can stand in several places, so the spot is part of what is remembered. */
+		String key() {
+			return name() + " @ " + x + " " + z;
+		}
+	}
+
+	private static List<Plan> plans = List.of();
+	private static FileTime plansFrom;
+	private static boolean reading;
+	/** Not tried again until the game restarts or the list changes: stopped by hand, or unreadable. */
+	private static final Set<String> SKIP = new HashSet<>();
+
+	static List<Plan> plans() {
+		Path file = folder().resolve(LIST);
+		try {
+			if (!Files.exists(file)) {
+				Files.createDirectories(folder());
+				Files.writeString(file, """
+						# Builds listed here appear in Unstable worlds by themselves when you come near.
+						# One build on each line:   file name, x, y, z, dimension
+						#   castle.litematic, 1000, 64, -2000, overworld
+						# y can be the word ground. The dimension can be left out, or be nether, end, sky or underworld.
+						# x y z is the middle of the build at its lowest layer. Add corner at the end if it is the lowest x, y, z corner.
+						# Add clear at the end to dig out hills and water inside the build's box.
+						""");
+			}
+			FileTime time = Files.getLastModifiedTime(file);
+			if (time.equals(plansFrom)) return plans;
+			plansFrom = time;
+			SKIP.clear();
+			List<Plan> out = new ArrayList<>();
+			for (String line : Files.readAllLines(file)) {
+				if (line.isBlank() || line.strip().startsWith("#")) continue;
+				Plan plan = parse(line);
+				if (plan == null) LOG.warn("Can't understand this line in {}: {}", LIST, line);
+				else out.add(plan);
+			}
+			plans = List.copyOf(out);
+		} catch (IOException e) {
+			LOG.error("Could not read {}", file, e);
+		}
+		return plans;
+	}
+
+	static Plan parse(String line) {
+		String[] p = line.split(",");
+		if (p.length < 4) return null;
+		for (int i = 0; i < p.length; i++) p[i] = p[i].strip();
+		if (!p[0].endsWith(".litematic") && !p[0].endsWith(".schem")) return null;
+		String dimension = "minecraft:overworld";
+		boolean corner = false, clear = false;
+		for (int i = 4; i < p.length; i++) {
+			switch (p[i].toLowerCase(Locale.ROOT)) {
+				case "overworld" -> {}
+				case "nether" -> dimension = "minecraft:the_nether";
+				case "end" -> dimension = "minecraft:the_end";
+				case "sky", "underworld" -> dimension = "unstableuniverse:" + p[i].toLowerCase(Locale.ROOT);
+				case "corner" -> corner = true;
+				case "clear" -> clear = true;
+				default -> {
+					return null;
+				}
+			}
+		}
+		try {
+			return new Plan(p[0], Integer.parseInt(p[1]), p[2].equalsIgnoreCase("ground") ? null : Integer.valueOf(p[2]), Integer.parseInt(p[3]), dimension, corner, clear);
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	/** Starts the nearest listed build that a player has come close to and this world doesn't have yet. */
+	private static void arrive(MinecraftServer server) {
+		if (reading || !JOBS.isEmpty() || !(server.overworld().getChunkSource().getGenerator() instanceof UnstableChunkGenerator)) return;
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			ServerLevel level = player.level();
+			Plan best = null;
+			double nearest = NEAR;
+			for (Plan plan : plans()) {
+				if (!plan.dimension.equals(level.dimension().identifier().toString()) || PLACED.containsKey(plan.key()) || SKIP.contains(plan.key())) continue;
+				double d = Math.hypot(player.getX() - plan.x, player.getZ() - plan.z);
+				if (d < nearest) {
+					nearest = d;
+					best = plan;
+				}
+			}
+			if (best != null) {
+				begin(player.createCommandSourceStack(), level, best);
+				return;
+			}
+		}
+	}
+
+	private static void begin(CommandSourceStack source, ServerLevel level, Plan plan) {
+		reading = true;
+		SKIP.add(plan.key());
+		MinecraftServer server = level.getServer();
+		CompletableFuture.supplyAsync(() -> {
+			try {
+				return Schematic.read(folder().resolve(plan.file));
+			} catch (IOException e) {
+				throw new java.util.concurrent.CompletionException(e);
+			}
+		}).whenComplete((build, error) -> server.execute(() -> {
+			reading = false;
+			if (worldFile == null) return;
+			if (error != null) {
+				Throwable why = error.getCause() != null ? error.getCause() : error;
+				LOG.error("Could not read build {}", plan.file, why);
+				say(source, "Could not read " + plan.file + " from " + LIST + ": " + why.getMessage(), ChatFormatting.RED);
+				return;
+			}
+			int midX = plan.corner ? plan.x + build.sizeX / 2 : plan.x, midZ = plan.corner ? plan.z + build.sizeZ / 2 : plan.z;
+			int y = plan.y != null ? plan.y : level.getChunk(midX >> 4, midZ >> 4).getHeight(Heightmap.Types.WORLD_SURFACE, midX & 15, midZ & 15) + 1;
+			if (y + build.sizeY > level.getMaxY() + 1 || y < level.getMinY()) {
+				say(source, plan.file + " is " + build.sizeY + " blocks tall and does not fit at y " + y + ". Change it in " + LIST + ".", ChatFormatting.RED);
+				return;
+			}
+			Job job = new Job(source, level, build, new BlockPos(midX - build.sizeX / 2, y, midZ - build.sizeZ / 2), plan.file);
+			job.clear = plan.clear;
+			job.quiet = true;
+			// Remembered when it is finished, so a build cut off by quitting is completed next time.
+			job.done = new Placed(plan.key(), plan.dimension, midX, y + build.sizeY, midZ);
+			JOBS.add(job);
+		}));
 	}
 
 	static ServerLevel level(MinecraftServer server, Placed placed) {
@@ -167,7 +321,8 @@ public final class Builds {
 		return count;
 	}
 
-	static void tick() {
+	static void tick(MinecraftServer server) {
+		if (server.getTickCount() % 40 == 0) arrive(server);
 		Job job = JOBS.peek();
 		if (job == null) return;
 		if (job.run(System.nanoTime() + BUDGET_NANOS)) JOBS.poll();
@@ -183,6 +338,8 @@ public final class Builds {
 		private final int firstX, firstZ, countX, countZ;
 		private int part, column, y, told;
 		private long blocks;
+		private boolean clear, quiet;
+		private Placed done;
 
 		Job(CommandSourceStack source, ServerLevel level, Schematic build, BlockPos corner, String name) {
 			this.source = source;
@@ -215,12 +372,13 @@ public final class Builds {
 				part = 0;
 				column++;
 				int percent = (int) (column * 100L / (countX * countZ));
-				if (percent / 25 > told && percent < 100) {
+				if (!quiet && percent / 25 > told && percent < 100) {
 					told = percent / 25;
 					say(source, name + ": " + percent + "%", ChatFormatting.GRAY);
 				}
 			}
-			say(source, name + " is done: " + blocks + " blocks.", ChatFormatting.GREEN);
+			if (done != null) remember(done);
+			if (!quiet) say(source, name + " is done: " + blocks + " blocks.", ChatFormatting.GREEN);
 			return true;
 		}
 
@@ -230,8 +388,8 @@ public final class Builds {
 				for (int x = x0; x <= x1; x++) {
 					int px = x - corner.getX() - p.x(), pz = z - corner.getZ() - p.z();
 					BlockState state = p.state(px, y, pz);
-					if (state.isAir()) continue;
 					pos.set(x, corner.getY() + p.y() + y, z);
+					if (state.isAir() && (!clear || level.getBlockState(pos).isAir())) continue;
 					level.setBlock(pos, state, FLAGS);
 					blocks++;
 					if (!state.hasBlockEntity()) continue;

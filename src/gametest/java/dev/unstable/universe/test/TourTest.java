@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -94,6 +95,8 @@ public class TourTest implements FabricClientGameTest {
 			server.runCommand("effect give @a regeneration infinite 4 true");
 			server.runCommand("gamemode survival @a");
 			context.waitTicks(1200); // bandits leave new arrivals alone for a minute
+			listed(context, server);
+			server.runCommand("gamemode survival @a");
 			pay(context, server);
 			follow(context, server);
 			server.runCommand("gamemode spectator @a");
@@ -289,6 +292,43 @@ public class TourTest implements FabricClientGameTest {
 		boolean taken = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().level().getEntitiesOfClass(ItemEntity.class,
 				s.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(12), e -> e.getItem().is(Items.EMERALD)).isEmpty());
 		check("bandits take the item and leave you alone", taken && !bitten(server), taken + " " + bitten(server));
+	}
+
+	/** A build listed with coordinates turns up when a player gets there, and is not built twice. */
+	private static void listed(ClientGameTestContext context, TestDedicatedServerContext server) {
+		java.nio.file.Path folder = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("unstableuniverse/builds");
+		CompoundTag names = new CompoundTag(), root = new CompoundTag();
+		names.putInt("minecraft:air", 0);
+		names.putInt("minecraft:gold_block", 1);
+		root.putInt("DataVersion", 4671);
+		root.putShort("Width", (short) 3);
+		root.putShort("Height", (short) 2);
+		root.putShort("Length", (short) 3);
+		root.put("Palette", names);
+		byte[] data = new byte[18];
+		data[0] = 1;
+		data[17] = 1;
+		root.putByteArray("BlockData", data);
+		try {
+			java.nio.file.Files.createDirectories(folder);
+			net.minecraft.nbt.NbtIo.writeCompressed(root, folder.resolve("listed.schem"));
+			java.nio.file.Files.writeString(folder.resolve("places.txt"), "# test\nlisted.schem, 12585000, 65, 300, corner, clear\nlisted.schem, 12585050, ground, 300\nnot a line\n");
+		} catch (java.io.IOException e) {
+			throw new AssertionError(e);
+		}
+		server.runCommand("gamemode spectator @a");
+		server.runCommand("execute in minecraft:overworld run tp @a 12585100 90 300");
+		context.waitTicks(400);
+		String got = server.computeOnServer(s -> {
+			var level = s.overworld();
+			return level.getBlockState(new BlockPos(12585000, 65, 300)).is(Blocks.GOLD_BLOCK) + " " + level.getBlockState(new BlockPos(12585002, 66, 302)).is(Blocks.GOLD_BLOCK)
+					+ " " + level.getBlockState(new BlockPos(12585001, 65, 301)).isAir() + " " + level.getBlockStates(new net.minecraft.world.phys.AABB(12585049, 60, 299, 12585051, 130, 301)).filter(b -> b.is(Blocks.GOLD_BLOCK)).count();
+		});
+		check("listed builds appear", got.equals("true true true 2"), got);
+		server.runCommand("setblock 12585000 65 300 minecraft:stone");
+		context.waitTicks(120);
+		boolean once = server.computeOnServer(s -> s.overworld().getBlockState(new BlockPos(12585000, 65, 300)).is(Blocks.STONE));
+		check("listed builds are built once", once, once);
 	}
 
 	private static void follow(ClientGameTestContext context, TestDedicatedServerContext server) {

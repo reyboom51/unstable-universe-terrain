@@ -80,7 +80,7 @@ public class UnstableUniverse implements ModInitializer {
 			OrbitalCannons.tick(server);
 			underworldTick(server);
 			skyTick(server);
-			Builds.tick();
+			Builds.tick(server);
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("unstable")
@@ -212,7 +212,7 @@ public class UnstableUniverse implements ModInitializer {
 		List<String> files = Builds.files();
 		StringBuilder sb = new StringBuilder(files.isEmpty() ? "No builds yet. Put .litematic or .schem files in config/unstableuniverse/builds" : "Builds you can place:");
 		for (String file : files) sb.append("\n ").append(file);
-		for (Builds.Placed p : Builds.placed()) sb.append("\nPlaced: ").append(p.name()).append(" at ").append(p.x()).append(", ").append(p.z()).append(" in ").append(p.dimension());
+		for (Builds.Placed p : Builds.placed()) sb.append("\nIn this world: ").append(p.name()).append(" at ").append(p.x()).append(", ").append(p.z()).append(" in ").append(p.dimension());
 		ctx.getSource().sendSystemMessage(Component.literal(sb.toString()));
 		return files.size();
 	}

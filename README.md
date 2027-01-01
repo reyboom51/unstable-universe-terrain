@@ -92,6 +92,8 @@ The mod can place any build you download as a `.litematic` (Litematica) or `.sch
 2. Stand where you want it. The build is centred on you with its bottom at your feet.
 3. Type `/unstable build place` and pick the file. Add coordinates to place it somewhere else.
 
+To make builds appear by themselves at set coordinates, list them in `places.txt` in the same folder, one per line: `castle.litematic, 1000, 64, -2000, overworld`. Each one is built the first time someone comes within 320 blocks, in every Unstable world. The notes at the top of that file explain the extra words `ground`, `corner` and `clear`.
+
 Air in the file is skipped, so it won't clear land. There is no undo: back up the world first. Entities are left out and command blocks are placed empty. `/unstable build stop` stops a build part way, `/unstable build list` shows files and placed builds, and the "My builds" page in the menu takes you back to them.
 
 ## Orbital strike cannons

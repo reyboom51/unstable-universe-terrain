@@ -123,7 +123,7 @@ public final class UniverseMenu extends ChestMenu {
 				out[22] = page(Items.GRASS_BLOCK, Page.FAR_LANDS, "The Far Lands", "19 zones past 12,550,821");
 				out[24] = page(Items.SOUL_LANTERN, Page.UNDERWORLD, "The Underworld", "Six regions below the Nether");
 				out[30] = page(Items.BELL, Page.LANDMARKS, "Landmarks", "Big builds, and the people who live there");
-				out[31] = page(Items.BRICKS, Page.BUILDS, "My builds", "Builds you placed with /unstable build");
+				out[31] = page(Items.BRICKS, Page.BUILDS, "My builds", "Your builds, placed or listed in places.txt");
 				out[32] = page(Items.COMPARATOR, Page.SETTINGS, "World settings", "Switch regions and rules on or off");
 			}
 			case REGIONS -> fill(out, List.of(
