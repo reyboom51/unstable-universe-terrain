@@ -1,0 +1,187 @@
+Compiled from "ClientMannequin.java"
+public class net.minecraft.client.entity.ClientMannequin extends net.minecraft.world.entity.decoration.Mannequin implements net.minecraft.client.entity.ClientAvatarEntity {
+  private static final org.slf4j.Logger LOGGER;
+
+  public static final net.minecraft.world.entity.player.PlayerSkin DEFAULT_SKIN;
+
+  private final net.minecraft.client.entity.ClientAvatarState avatarState;
+
+  private java.util.concurrent.CompletableFuture<java.util.Optional<net.minecraft.world.entity.player.PlayerSkin>> skinLookup;
+
+  private net.minecraft.world.entity.player.PlayerSkin skin;
+
+  private final net.minecraft.client.renderer.PlayerSkinRenderCache skinRenderCache;
+
+  public static void registerOverrides(net.minecraft.client.renderer.PlayerSkinRenderCache);
+    Code:
+         0: aload_0
+         1: invokedynamic #67,  0             // InvokeDynamic #0:create:(Lnet/minecraft/client/renderer/PlayerSkinRenderCache;)Lnet/minecraft/world/entity/EntityType$EntityFactory;
+         6: putstatic     #71                 // Field net/minecraft/world/entity/decoration/Mannequin.constructor:Lnet/minecraft/world/entity/EntityType$EntityFactory;
+         9: return
+
+  public net.minecraft.client.entity.ClientMannequin(net.minecraft.world.level.Level, net.minecraft.client.renderer.PlayerSkinRenderCache);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokespecial #77                 // Method net/minecraft/world/entity/decoration/Mannequin."<init>":(Lnet/minecraft/world/level/Level;)V
+         5: aload_0
+         6: new           #79                 // class net/minecraft/client/entity/ClientAvatarState
+         9: dup
+        10: invokespecial #82                 // Method net/minecraft/client/entity/ClientAvatarState."<init>":()V
+        13: putfield      #84                 // Field avatarState:Lnet/minecraft/client/entity/ClientAvatarState;
+        16: aload_0
+        17: getstatic     #86                 // Field DEFAULT_SKIN:Lnet/minecraft/world/entity/player/PlayerSkin;
+        20: putfield      #88                 // Field skin:Lnet/minecraft/world/entity/player/PlayerSkin;
+        23: aload_0
+        24: aload_2
+        25: putfield      #90                 // Field skinRenderCache:Lnet/minecraft/client/renderer/PlayerSkinRenderCache;
+        28: return
+
+  public void tick();
+    Code:
+         0: aload_0
+         1: invokespecial #98                 // Method net/minecraft/world/entity/decoration/Mannequin.tick:()V
+         4: aload_0
+         5: getfield      #84                 // Field avatarState:Lnet/minecraft/client/entity/ClientAvatarState;
+         8: aload_0
+         9: invokevirtual #102                // Method position:()Lnet/minecraft/world/phys/Vec3;
+        12: aload_0
+        13: invokevirtual #105                // Method getDeltaMovement:()Lnet/minecraft/world/phys/Vec3;
+        16: invokevirtual #108                // Method net/minecraft/client/entity/ClientAvatarState.tick:(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;)V
+        19: aload_0
+        20: getfield      #110                // Field skinLookup:Ljava/util/concurrent/CompletableFuture;
+        23: ifnull        75
+        26: aload_0
+        27: getfield      #110                // Field skinLookup:Ljava/util/concurrent/CompletableFuture;
+        30: invokevirtual #116                // Method java/util/concurrent/CompletableFuture.isDone:()Z
+        33: ifeq          75
+        36: aload_0
+        37: getfield      #110                // Field skinLookup:Ljava/util/concurrent/CompletableFuture;
+        40: invokevirtual #120                // Method java/util/concurrent/CompletableFuture.get:()Ljava/lang/Object;
+        43: checkcast     #122                // class java/util/Optional
+        46: aload_0
+        47: invokedynamic #134,  0            // InvokeDynamic #1:accept:(Lnet/minecraft/client/entity/ClientMannequin;)Ljava/util/function/Consumer;
+        52: invokevirtual #138                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+        55: aload_0
+        56: aconst_null
+        57: putfield      #110                // Field skinLookup:Ljava/util/concurrent/CompletableFuture;
+        60: goto          75
+        63: astore_1
+        64: getstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+        67: ldc           #142                // String Error when trying to look up skin
+        69: aload_1
+        70: invokeinterface #148,  3          // InterfaceMethod org/slf4j/Logger.error:(Ljava/lang/String;Ljava/lang/Throwable;)V
+        75: return
+      Exception table:
+         from    to  target type
+            36    60    63   Class java/lang/Exception
+
+  public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?>);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokespecial #156                // Method net/minecraft/world/entity/decoration/Mannequin.onSyncedDataUpdated:(Lnet/minecraft/network/syncher/EntityDataAccessor;)V
+         5: aload_1
+         6: getstatic     #160                // Field DATA_PROFILE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+         9: invokevirtual #166                // Method net/minecraft/network/syncher/EntityDataAccessor.equals:(Ljava/lang/Object;)Z
+        12: ifeq          19
+        15: aload_0
+        16: invokevirtual #169                // Method updateSkin:()V
+        19: return
+
+  private void updateSkin();
+    Code:
+         0: aload_0
+         1: getfield      #110                // Field skinLookup:Ljava/util/concurrent/CompletableFuture;
+         4: ifnull        23
+         7: aload_0
+         8: getfield      #110                // Field skinLookup:Ljava/util/concurrent/CompletableFuture;
+        11: astore_1
+        12: aload_0
+        13: aconst_null
+        14: putfield      #110                // Field skinLookup:Ljava/util/concurrent/CompletableFuture;
+        17: aload_1
+        18: iconst_0
+        19: invokevirtual #174                // Method java/util/concurrent/CompletableFuture.cancel:(Z)Z
+        22: pop
+        23: aload_0
+        24: aload_0
+        25: getfield      #90                 // Field skinRenderCache:Lnet/minecraft/client/renderer/PlayerSkinRenderCache;
+        28: aload_0
+        29: invokevirtual #178                // Method getProfile:()Lnet/minecraft/world/item/component/ResolvableProfile;
+        32: invokevirtual #182                // Method net/minecraft/client/renderer/PlayerSkinRenderCache.lookup:(Lnet/minecraft/world/item/component/ResolvableProfile;)Ljava/util/concurrent/CompletableFuture;
+        35: invokedynamic #194,  0            // InvokeDynamic #2:apply:()Ljava/util/function/Function;
+        40: invokevirtual #198                // Method java/util/concurrent/CompletableFuture.thenApply:(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;
+        43: putfield      #110                // Field skinLookup:Ljava/util/concurrent/CompletableFuture;
+        46: return
+
+  public net.minecraft.client.entity.ClientAvatarState avatarState();
+    Code:
+         0: aload_0
+         1: getfield      #84                 // Field avatarState:Lnet/minecraft/client/entity/ClientAvatarState;
+         4: areturn
+
+  public net.minecraft.world.entity.player.PlayerSkin getSkin();
+    Code:
+         0: aload_0
+         1: getfield      #88                 // Field skin:Lnet/minecraft/world/entity/player/PlayerSkin;
+         4: areturn
+
+  private void setSkin(net.minecraft.world.entity.player.PlayerSkin);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: putfield      #88                 // Field skin:Lnet/minecraft/world/entity/player/PlayerSkin;
+         5: return
+
+  public net.minecraft.network.chat.Component belowNameDisplay();
+    Code:
+         0: aload_0
+         1: invokevirtual #208                // Method getDescription:()Lnet/minecraft/network/chat/Component;
+         4: areturn
+
+  public net.minecraft.world.entity.animal.parrot.Parrot$Variant getParrotVariantOnShoulder(boolean);
+    Code:
+         0: aconst_null
+         1: areturn
+
+  public boolean showExtraEars();
+    Code:
+         0: iconst_0
+         1: ireturn
+
+  private static java.util.Optional method_74705(java.util.Optional);
+    Code:
+         0: aload_0
+         1: invokedynamic #220,  0            // InvokeDynamic #3:apply:()Ljava/util/function/Function;
+         6: invokevirtual #224                // Method java/util/Optional.map:(Ljava/util/function/Function;)Ljava/util/Optional;
+         9: areturn
+
+  private static net.minecraft.world.entity.decoration.Mannequin method_74703(net.minecraft.client.renderer.PlayerSkinRenderCache, net.minecraft.world.entity.EntityType, net.minecraft.world.level.Level);
+    Code:
+         0: aload_2
+         1: instanceof    #228                // class net/minecraft/client/multiplayer/ClientLevel
+         4: ifeq          19
+         7: new           #2                  // class net/minecraft/client/entity/ClientMannequin
+        10: dup
+        11: aload_2
+        12: aload_0
+        13: invokespecial #230                // Method "<init>":(Lnet/minecraft/world/level/Level;Lnet/minecraft/client/renderer/PlayerSkinRenderCache;)V
+        16: goto          28
+        19: new           #4                  // class net/minecraft/world/entity/decoration/Mannequin
+        22: dup
+        23: aload_1
+        24: aload_2
+        25: invokespecial #235                // Method net/minecraft/world/entity/decoration/Mannequin."<init>":(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+        28: areturn
+
+  static {};
+    Code:
+         0: invokestatic  #243                // Method com/mojang/logging/LogUtils.getLogger:()Lorg/slf4j/Logger;
+         3: putstatic     #140                // Field LOGGER:Lorg/slf4j/Logger;
+         6: getstatic     #247                // Field net/minecraft/world/entity/decoration/Mannequin.DEFAULT_PROFILE:Lnet/minecraft/world/item/component/ResolvableProfile;
+         9: invokevirtual #253                // Method net/minecraft/world/item/component/ResolvableProfile.partialProfile:()Lcom/mojang/authlib/GameProfile;
+        12: invokestatic  #258                // Method net/minecraft/client/resources/DefaultPlayerSkin.get:(Lcom/mojang/authlib/GameProfile;)Lnet/minecraft/world/entity/player/PlayerSkin;
+        15: putstatic     #86                 // Field DEFAULT_SKIN:Lnet/minecraft/world/entity/player/PlayerSkin;
+        18: return
+}

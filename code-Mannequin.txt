@@ -1,0 +1,502 @@
+Compiled from "Mannequin.java"
+public class net.minecraft.world.entity.decoration.Mannequin extends net.minecraft.world.entity.Avatar {
+  protected static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.world.item.component.ResolvableProfile> DATA_PROFILE;
+
+  private static final net.minecraft.network.syncher.EntityDataAccessor<java.lang.Boolean> DATA_IMMOVABLE;
+
+  private static final net.minecraft.network.syncher.EntityDataAccessor<java.util.Optional<net.minecraft.network.chat.Component>> DATA_DESCRIPTION;
+
+  private static final byte ALL_LAYERS;
+
+  private static final java.util.Set<net.minecraft.world.entity.Pose> VALID_POSES;
+
+  public static final com.mojang.serialization.Codec<net.minecraft.world.entity.Pose> POSE_CODEC;
+
+  private static final com.mojang.serialization.Codec<java.lang.Byte> LAYERS_CODEC;
+
+  public static final net.minecraft.world.item.component.ResolvableProfile DEFAULT_PROFILE;
+
+  private static final net.minecraft.network.chat.Component DEFAULT_DESCRIPTION;
+
+  protected static net.minecraft.world.entity.EntityType$EntityFactory<net.minecraft.world.entity.decoration.Mannequin> constructor;
+
+  private static final java.lang.String PROFILE_FIELD;
+
+  private static final java.lang.String HIDDEN_LAYERS_FIELD;
+
+  private static final java.lang.String MAIN_HAND_FIELD;
+
+  private static final java.lang.String POSE_FIELD;
+
+  private static final java.lang.String IMMOVABLE_FIELD;
+
+  private static final java.lang.String DESCRIPTION_FIELD;
+
+  private static final java.lang.String HIDE_DESCRIPTION_FIELD;
+
+  private net.minecraft.network.chat.Component description;
+
+  private boolean hideDescription;
+
+  public net.minecraft.world.entity.decoration.Mannequin(net.minecraft.world.entity.EntityType<net.minecraft.world.entity.decoration.Mannequin>, net.minecraft.world.level.Level);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: aload_2
+         3: invokespecial #80                 // Method net/minecraft/world/entity/Avatar."<init>":(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+         6: aload_0
+         7: getstatic     #82                 // Field DEFAULT_DESCRIPTION:Lnet/minecraft/network/chat/Component;
+        10: putfield      #84                 // Field description:Lnet/minecraft/network/chat/Component;
+        13: aload_0
+        14: iconst_0
+        15: putfield      #86                 // Field hideDescription:Z
+        18: aload_0
+        19: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+        22: getstatic     #93                 // Field DATA_PLAYER_MODE_CUSTOMISATION:Lnet/minecraft/network/syncher/EntityDataAccessor;
+        25: getstatic     #95                 // Field ALL_LAYERS:B
+        28: invokestatic  #101                // Method java/lang/Byte.valueOf:(B)Ljava/lang/Byte;
+        31: invokevirtual #105                // Method net/minecraft/network/syncher/SynchedEntityData.set:(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)V
+        34: return
+
+  protected net.minecraft.world.entity.decoration.Mannequin(net.minecraft.world.level.Level);
+    Code:
+         0: aload_0
+         1: getstatic     #114                // Field net/minecraft/world/entity/EntityType.MANNEQUIN:Lnet/minecraft/world/entity/EntityType;
+         4: aload_1
+         5: invokespecial #115                // Method "<init>":(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)V
+         8: return
+
+  public static net.minecraft.world.entity.decoration.Mannequin create(net.minecraft.world.entity.EntityType<net.minecraft.world.entity.decoration.Mannequin>, net.minecraft.world.level.Level);
+    Code:
+         0: getstatic     #121                // Field constructor:Lnet/minecraft/world/entity/EntityType$EntityFactory;
+         3: aload_0
+         4: aload_1
+         5: invokeinterface #124,  3          // InterfaceMethod net/minecraft/world/entity/EntityType$EntityFactory.create:(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/Level;)Lnet/minecraft/world/entity/Entity;
+        10: checkcast     #2                  // class net/minecraft/world/entity/decoration/Mannequin
+        13: areturn
+
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokespecial #129                // Method net/minecraft/world/entity/Avatar.defineSynchedData:(Lnet/minecraft/network/syncher/SynchedEntityData$Builder;)V
+         5: aload_1
+         6: getstatic     #131                // Field DATA_PROFILE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+         9: getstatic     #133                // Field DEFAULT_PROFILE:Lnet/minecraft/world/item/component/ResolvableProfile;
+        12: invokevirtual #137                // Method net/minecraft/network/syncher/SynchedEntityData$Builder.define:(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)Lnet/minecraft/network/syncher/SynchedEntityData$Builder;
+        15: pop
+        16: aload_1
+        17: getstatic     #139                // Field DATA_IMMOVABLE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+        20: iconst_0
+        21: invokestatic  #144                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+        24: invokevirtual #137                // Method net/minecraft/network/syncher/SynchedEntityData$Builder.define:(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)Lnet/minecraft/network/syncher/SynchedEntityData$Builder;
+        27: pop
+        28: aload_1
+        29: getstatic     #146                // Field DATA_DESCRIPTION:Lnet/minecraft/network/syncher/EntityDataAccessor;
+        32: getstatic     #82                 // Field DEFAULT_DESCRIPTION:Lnet/minecraft/network/chat/Component;
+        35: invokestatic  #152                // Method java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;
+        38: invokevirtual #137                // Method net/minecraft/network/syncher/SynchedEntityData$Builder.define:(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)Lnet/minecraft/network/syncher/SynchedEntityData$Builder;
+        41: pop
+        42: return
+
+  protected net.minecraft.world.item.component.ResolvableProfile getProfile();
+    Code:
+         0: aload_0
+         1: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+         4: getstatic     #131                // Field DATA_PROFILE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+         7: invokevirtual #159                // Method net/minecraft/network/syncher/SynchedEntityData.get:(Lnet/minecraft/network/syncher/EntityDataAccessor;)Ljava/lang/Object;
+        10: checkcast     #19                 // class net/minecraft/world/item/component/ResolvableProfile
+        13: areturn
+
+  private void setProfile(net.minecraft.world.item.component.ResolvableProfile);
+    Code:
+         0: aload_0
+         1: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+         4: getstatic     #131                // Field DATA_PROFILE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+         7: aload_1
+         8: invokevirtual #105                // Method net/minecraft/network/syncher/SynchedEntityData.set:(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)V
+        11: return
+
+  private boolean getImmovable();
+    Code:
+         0: aload_0
+         1: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+         4: getstatic     #139                // Field DATA_IMMOVABLE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+         7: invokevirtual #159                // Method net/minecraft/network/syncher/SynchedEntityData.get:(Lnet/minecraft/network/syncher/EntityDataAccessor;)Ljava/lang/Object;
+        10: checkcast     #141                // class java/lang/Boolean
+        13: invokevirtual #167                // Method java/lang/Boolean.booleanValue:()Z
+        16: ireturn
+
+  private void setImmovable(boolean);
+    Code:
+         0: aload_0
+         1: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+         4: getstatic     #139                // Field DATA_IMMOVABLE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+         7: iload_1
+         8: invokestatic  #144                // Method java/lang/Boolean.valueOf:(Z)Ljava/lang/Boolean;
+        11: invokevirtual #105                // Method net/minecraft/network/syncher/SynchedEntityData.set:(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)V
+        14: return
+
+  protected net.minecraft.network.chat.Component getDescription();
+    Code:
+         0: aload_0
+         1: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+         4: getstatic     #146                // Field DATA_DESCRIPTION:Lnet/minecraft/network/syncher/EntityDataAccessor;
+         7: invokevirtual #159                // Method net/minecraft/network/syncher/SynchedEntityData.get:(Lnet/minecraft/network/syncher/EntityDataAccessor;)Ljava/lang/Object;
+        10: checkcast     #148                // class java/util/Optional
+        13: aconst_null
+        14: invokevirtual #176                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+        17: checkcast     #178                // class net/minecraft/network/chat/Component
+        20: areturn
+
+  private void setDescription(net.minecraft.network.chat.Component);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: putfield      #84                 // Field description:Lnet/minecraft/network/chat/Component;
+         5: aload_0
+         6: invokevirtual #185                // Method updateDescription:()V
+         9: return
+
+  private void setHideDescription(boolean);
+    Code:
+         0: aload_0
+         1: iload_1
+         2: putfield      #86                 // Field hideDescription:Z
+         5: aload_0
+         6: invokevirtual #185                // Method updateDescription:()V
+         9: return
+
+  private void updateDescription();
+    Code:
+         0: aload_0
+         1: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+         4: getstatic     #146                // Field DATA_DESCRIPTION:Lnet/minecraft/network/syncher/EntityDataAccessor;
+         7: aload_0
+         8: getfield      #86                 // Field hideDescription:Z
+        11: ifeq          20
+        14: invokestatic  #190                // Method java/util/Optional.empty:()Ljava/util/Optional;
+        17: goto          27
+        20: aload_0
+        21: getfield      #84                 // Field description:Lnet/minecraft/network/chat/Component;
+        24: invokestatic  #152                // Method java/util/Optional.of:(Ljava/lang/Object;)Ljava/util/Optional;
+        27: invokevirtual #105                // Method net/minecraft/network/syncher/SynchedEntityData.set:(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)V
+        30: return
+
+  protected boolean isImmobile();
+    Code:
+         0: aload_0
+         1: invokevirtual #195                // Method getImmovable:()Z
+         4: ifne          14
+         7: aload_0
+         8: invokespecial #197                // Method net/minecraft/world/entity/Avatar.isImmobile:()Z
+        11: ifeq          18
+        14: iconst_1
+        15: goto          19
+        18: iconst_0
+        19: ireturn
+
+  public boolean isEffectiveAi();
+    Code:
+         0: aload_0
+         1: invokevirtual #195                // Method getImmovable:()Z
+         4: ifne          18
+         7: aload_0
+         8: invokespecial #200                // Method net/minecraft/world/entity/Avatar.isEffectiveAi:()Z
+        11: ifeq          18
+        14: iconst_1
+        15: goto          19
+        18: iconst_0
+        19: ireturn
+
+  protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokespecial #205                // Method net/minecraft/world/entity/Avatar.addAdditionalSaveData:(Lnet/minecraft/world/level/storage/ValueOutput;)V
+         5: aload_1
+         6: ldc           #53                 // String profile
+         8: getstatic     #208                // Field net/minecraft/world/item/component/ResolvableProfile.CODEC:Lcom/mojang/serialization/Codec;
+        11: aload_0
+        12: invokevirtual #210                // Method getProfile:()Lnet/minecraft/world/item/component/ResolvableProfile;
+        15: invokeinterface #216,  4          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.store:(Ljava/lang/String;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V
+        20: aload_1
+        21: ldc           #56                 // String hidden_layers
+        23: getstatic     #218                // Field LAYERS_CODEC:Lcom/mojang/serialization/Codec;
+        26: aload_0
+        27: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+        30: getstatic     #93                 // Field DATA_PLAYER_MODE_CUSTOMISATION:Lnet/minecraft/network/syncher/EntityDataAccessor;
+        33: invokevirtual #159                // Method net/minecraft/network/syncher/SynchedEntityData.get:(Lnet/minecraft/network/syncher/EntityDataAccessor;)Ljava/lang/Object;
+        36: checkcast     #97                 // class java/lang/Byte
+        39: invokeinterface #216,  4          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.store:(Ljava/lang/String;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V
+        44: aload_1
+        45: ldc           #59                 // String main_hand
+        47: getstatic     #221                // Field net/minecraft/world/entity/HumanoidArm.CODEC:Lcom/mojang/serialization/Codec;
+        50: aload_0
+        51: invokevirtual #225                // Method getMainArm:()Lnet/minecraft/world/entity/HumanoidArm;
+        54: invokeinterface #216,  4          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.store:(Ljava/lang/String;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V
+        59: aload_1
+        60: ldc           #62                 // String pose
+        62: getstatic     #227                // Field POSE_CODEC:Lcom/mojang/serialization/Codec;
+        65: aload_0
+        66: invokevirtual #231                // Method getPose:()Lnet/minecraft/world/entity/Pose;
+        69: invokeinterface #216,  4          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.store:(Ljava/lang/String;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V
+        74: aload_1
+        75: ldc           #65                 // String immovable
+        77: aload_0
+        78: invokevirtual #195                // Method getImmovable:()Z
+        81: invokeinterface #235,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.putBoolean:(Ljava/lang/String;Z)V
+        86: aload_0
+        87: invokevirtual #237                // Method getDescription:()Lnet/minecraft/network/chat/Component;
+        90: astore_2
+        91: aload_2
+        92: ifnull        122
+        95: aload_2
+        96: getstatic     #82                 // Field DEFAULT_DESCRIPTION:Lnet/minecraft/network/chat/Component;
+        99: invokeinterface #241,  2          // InterfaceMethod net/minecraft/network/chat/Component.equals:(Ljava/lang/Object;)Z
+       104: ifne          131
+       107: aload_1
+       108: ldc           #68                 // String description
+       110: getstatic     #244                // Field net/minecraft/network/chat/ComponentSerialization.CODEC:Lcom/mojang/serialization/Codec;
+       113: aload_2
+       114: invokeinterface #216,  4          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.store:(Ljava/lang/String;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V
+       119: goto          131
+       122: aload_1
+       123: ldc           #71                 // String hide_description
+       125: iconst_1
+       126: invokeinterface #235,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueOutput.putBoolean:(Ljava/lang/String;Z)V
+       131: return
+
+  protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: invokespecial #250                // Method net/minecraft/world/entity/Avatar.readAdditionalSaveData:(Lnet/minecraft/world/level/storage/ValueInput;)V
+         5: aload_1
+         6: ldc           #53                 // String profile
+         8: getstatic     #208                // Field net/minecraft/world/item/component/ResolvableProfile.CODEC:Lcom/mojang/serialization/Codec;
+        11: invokeinterface #256,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueInput.read:(Ljava/lang/String;Lcom/mojang/serialization/Codec;)Ljava/util/Optional;
+        16: aload_0
+        17: invokedynamic #273,  0            // InvokeDynamic #0:accept:(Lnet/minecraft/world/entity/decoration/Mannequin;)Ljava/util/function/Consumer;
+        22: invokevirtual #277                // Method java/util/Optional.ifPresent:(Ljava/util/function/Consumer;)V
+        25: aload_0
+        26: getfield      #90                 // Field entityData:Lnet/minecraft/network/syncher/SynchedEntityData;
+        29: getstatic     #93                 // Field DATA_PLAYER_MODE_CUSTOMISATION:Lnet/minecraft/network/syncher/EntityDataAccessor;
+        32: aload_1
+        33: ldc           #56                 // String hidden_layers
+        35: getstatic     #218                // Field LAYERS_CODEC:Lcom/mojang/serialization/Codec;
+        38: invokeinterface #256,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueInput.read:(Ljava/lang/String;Lcom/mojang/serialization/Codec;)Ljava/util/Optional;
+        43: getstatic     #95                 // Field ALL_LAYERS:B
+        46: invokestatic  #101                // Method java/lang/Byte.valueOf:(B)Ljava/lang/Byte;
+        49: invokevirtual #176                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+        52: checkcast     #97                 // class java/lang/Byte
+        55: invokevirtual #105                // Method net/minecraft/network/syncher/SynchedEntityData.set:(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)V
+        58: aload_0
+        59: aload_1
+        60: ldc           #59                 // String main_hand
+        62: getstatic     #221                // Field net/minecraft/world/entity/HumanoidArm.CODEC:Lcom/mojang/serialization/Codec;
+        65: invokeinterface #256,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueInput.read:(Ljava/lang/String;Lcom/mojang/serialization/Codec;)Ljava/util/Optional;
+        70: getstatic     #281                // Field DEFAULT_MAIN_HAND:Lnet/minecraft/world/entity/HumanoidArm;
+        73: invokevirtual #176                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+        76: checkcast     #220                // class net/minecraft/world/entity/HumanoidArm
+        79: invokevirtual #285                // Method setMainArm:(Lnet/minecraft/world/entity/HumanoidArm;)V
+        82: aload_0
+        83: aload_1
+        84: ldc           #62                 // String pose
+        86: getstatic     #227                // Field POSE_CODEC:Lcom/mojang/serialization/Codec;
+        89: invokeinterface #256,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueInput.read:(Ljava/lang/String;Lcom/mojang/serialization/Codec;)Ljava/util/Optional;
+        94: getstatic     #291                // Field net/minecraft/world/entity/Pose.STANDING:Lnet/minecraft/world/entity/Pose;
+        97: invokevirtual #176                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+       100: checkcast     #287                // class net/minecraft/world/entity/Pose
+       103: invokevirtual #295                // Method setPose:(Lnet/minecraft/world/entity/Pose;)V
+       106: aload_0
+       107: aload_1
+       108: ldc           #65                 // String immovable
+       110: iconst_0
+       111: invokeinterface #299,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueInput.getBooleanOr:(Ljava/lang/String;Z)Z
+       116: invokevirtual #301                // Method setImmovable:(Z)V
+       119: aload_0
+       120: aload_1
+       121: ldc           #71                 // String hide_description
+       123: iconst_0
+       124: invokeinterface #299,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueInput.getBooleanOr:(Ljava/lang/String;Z)Z
+       129: invokevirtual #303                // Method setHideDescription:(Z)V
+       132: aload_0
+       133: aload_1
+       134: ldc           #68                 // String description
+       136: getstatic     #244                // Field net/minecraft/network/chat/ComponentSerialization.CODEC:Lcom/mojang/serialization/Codec;
+       139: invokeinterface #256,  3          // InterfaceMethod net/minecraft/world/level/storage/ValueInput.read:(Ljava/lang/String;Lcom/mojang/serialization/Codec;)Ljava/util/Optional;
+       144: getstatic     #82                 // Field DEFAULT_DESCRIPTION:Lnet/minecraft/network/chat/Component;
+       147: invokevirtual #176                // Method java/util/Optional.orElse:(Ljava/lang/Object;)Ljava/lang/Object;
+       150: checkcast     #178                // class net/minecraft/network/chat/Component
+       153: invokevirtual #305                // Method setDescription:(Lnet/minecraft/network/chat/Component;)V
+       156: return
+
+  public <T> T get(net.minecraft.core.component.DataComponentType<? extends T>);
+    Code:
+         0: aload_1
+         1: getstatic     #315                // Field net/minecraft/core/component/DataComponents.PROFILE:Lnet/minecraft/core/component/DataComponentType;
+         4: if_acmpne     16
+         7: aload_1
+         8: aload_0
+         9: invokevirtual #210                // Method getProfile:()Lnet/minecraft/world/item/component/ResolvableProfile;
+        12: invokestatic  #319                // Method castComponentValue:(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;
+        15: areturn
+        16: aload_0
+        17: aload_1
+        18: invokespecial #321                // Method net/minecraft/world/entity/Avatar.get:(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;
+        21: areturn
+
+  protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter);
+    Code:
+         0: aload_0
+         1: aload_1
+         2: getstatic     #315                // Field net/minecraft/core/component/DataComponents.PROFILE:Lnet/minecraft/core/component/DataComponentType;
+         5: invokevirtual #329                // Method applyImplicitComponentIfPresent:(Lnet/minecraft/core/component/DataComponentGetter;Lnet/minecraft/core/component/DataComponentType;)Z
+         8: pop
+         9: aload_0
+        10: aload_1
+        11: invokespecial #331                // Method net/minecraft/world/entity/Avatar.applyImplicitComponents:(Lnet/minecraft/core/component/DataComponentGetter;)V
+        14: return
+
+  protected <T> boolean applyImplicitComponent(net.minecraft.core.component.DataComponentType<T>, T);
+    Code:
+         0: aload_1
+         1: getstatic     #315                // Field net/minecraft/core/component/DataComponents.PROFILE:Lnet/minecraft/core/component/DataComponentType;
+         4: if_acmpne     23
+         7: aload_0
+         8: getstatic     #315                // Field net/minecraft/core/component/DataComponents.PROFILE:Lnet/minecraft/core/component/DataComponentType;
+        11: aload_2
+        12: invokestatic  #319                // Method castComponentValue:(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Ljava/lang/Object;
+        15: checkcast     #19                 // class net/minecraft/world/item/component/ResolvableProfile
+        18: invokevirtual #260                // Method setProfile:(Lnet/minecraft/world/item/component/ResolvableProfile;)V
+        21: iconst_1
+        22: ireturn
+        23: aload_0
+        24: aload_1
+        25: aload_2
+        26: invokespecial #338                // Method net/minecraft/world/entity/Avatar.applyImplicitComponent:(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Z
+        29: ireturn
+
+  private static java.util.List method_74102(java.lang.Byte);
+    Code:
+         0: invokestatic  #350                // Method net/minecraft/world/entity/player/PlayerModelPart.values:()[Lnet/minecraft/world/entity/player/PlayerModelPart;
+         3: invokestatic  #356                // Method java/util/Arrays.stream:([Ljava/lang/Object;)Ljava/util/stream/Stream;
+         6: aload_0
+         7: invokedynamic #368,  0            // InvokeDynamic #1:test:(Ljava/lang/Byte;)Ljava/util/function/Predicate;
+        12: invokeinterface #374,  2          // InterfaceMethod java/util/stream/Stream.filter:(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;
+        17: invokeinterface #378,  1          // InterfaceMethod java/util/stream/Stream.toList:()Ljava/util/List;
+        22: areturn
+
+  private static boolean method_74100(java.lang.Byte, net.minecraft.world.entity.player.PlayerModelPart);
+    Code:
+         0: aload_0
+         1: invokevirtual #384                // Method java/lang/Byte.byteValue:()B
+         4: aload_1
+         5: invokevirtual #388                // Method net/minecraft/world/entity/player/PlayerModelPart.getMask:()I
+         8: iand
+         9: ifne          16
+        12: iconst_1
+        13: goto          17
+        16: iconst_0
+        17: ireturn
+
+  private static java.lang.Byte method_74103(java.util.List);
+    Code:
+         0: aload_0
+         1: invokeinterface #397,  1          // InterfaceMethod java/util/List.stream:()Ljava/util/stream/Stream;
+         6: invokedynamic #406,  0            // InvokeDynamic #2:applyAsInt:()Ljava/util/function/ToIntFunction;
+        11: invokeinterface #410,  2          // InterfaceMethod java/util/stream/Stream.mapToInt:(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;
+        16: getstatic     #95                 // Field ALL_LAYERS:B
+        19: invokedynamic #419,  0            // InvokeDynamic #3:applyAsInt:()Ljava/util/function/IntBinaryOperator;
+        24: invokeinterface #425,  3          // InterfaceMethod java/util/stream/IntStream.reduce:(ILjava/util/function/IntBinaryOperator;)I
+        29: i2b
+        30: invokestatic  #101                // Method java/lang/Byte.valueOf:(B)Ljava/lang/Byte;
+        33: areturn
+
+  private static int method_74097(int, int);
+    Code:
+         0: iload_0
+         1: iload_1
+         2: iconst_m1
+         3: ixor
+         4: iand
+         5: ireturn
+
+  private static com.mojang.serialization.DataResult method_74878(net.minecraft.world.entity.Pose);
+    Code:
+         0: getstatic     #433                // Field VALID_POSES:Ljava/util/Set;
+         3: aload_0
+         4: invokeinterface #438,  2          // InterfaceMethod java/util/Set.contains:(Ljava/lang/Object;)Z
+         9: ifeq          19
+        12: aload_0
+        13: invokestatic  #444                // InterfaceMethod com/mojang/serialization/DataResult.success:(Ljava/lang/Object;)Lcom/mojang/serialization/DataResult;
+        16: goto          28
+        19: aload_0
+        20: invokedynamic #456,  0            // InvokeDynamic #4:get:(Lnet/minecraft/world/entity/Pose;)Ljava/util/function/Supplier;
+        25: invokestatic  #460                // InterfaceMethod com/mojang/serialization/DataResult.error:(Ljava/util/function/Supplier;)Lcom/mojang/serialization/DataResult;
+        28: areturn
+
+  private static java.lang.String method_74879(net.minecraft.world.entity.Pose);
+    Code:
+         0: aload_0
+         1: invokevirtual #463                // Method net/minecraft/world/entity/Pose.getSerializedName:()Ljava/lang/String;
+         4: invokedynamic #475,  0            // InvokeDynamic #5:makeConcatWithConstants:(Ljava/lang/String;)Ljava/lang/String;
+         9: areturn
+
+  private static int method_74101(int, int);
+    Code:
+         0: iload_0
+         1: iload_1
+         2: ior
+         3: ireturn
+
+  static {};
+    Code:
+         0: ldc           #2                  // class net/minecraft/world/entity/decoration/Mannequin
+         2: getstatic     #483                // Field net/minecraft/network/syncher/EntityDataSerializers.RESOLVABLE_PROFILE:Lnet/minecraft/network/syncher/EntityDataSerializer;
+         5: invokestatic  #487                // Method net/minecraft/network/syncher/SynchedEntityData.defineId:(Ljava/lang/Class;Lnet/minecraft/network/syncher/EntityDataSerializer;)Lnet/minecraft/network/syncher/EntityDataAccessor;
+         8: putstatic     #131                // Field DATA_PROFILE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+        11: ldc           #2                  // class net/minecraft/world/entity/decoration/Mannequin
+        13: getstatic     #490                // Field net/minecraft/network/syncher/EntityDataSerializers.BOOLEAN:Lnet/minecraft/network/syncher/EntityDataSerializer;
+        16: invokestatic  #487                // Method net/minecraft/network/syncher/SynchedEntityData.defineId:(Ljava/lang/Class;Lnet/minecraft/network/syncher/EntityDataSerializer;)Lnet/minecraft/network/syncher/EntityDataAccessor;
+        19: putstatic     #139                // Field DATA_IMMOVABLE:Lnet/minecraft/network/syncher/EntityDataAccessor;
+        22: ldc           #2                  // class net/minecraft/world/entity/decoration/Mannequin
+        24: getstatic     #493                // Field net/minecraft/network/syncher/EntityDataSerializers.OPTIONAL_COMPONENT:Lnet/minecraft/network/syncher/EntityDataSerializer;
+        27: invokestatic  #487                // Method net/minecraft/network/syncher/SynchedEntityData.defineId:(Ljava/lang/Class;Lnet/minecraft/network/syncher/EntityDataSerializer;)Lnet/minecraft/network/syncher/EntityDataAccessor;
+        30: putstatic     #146                // Field DATA_DESCRIPTION:Lnet/minecraft/network/syncher/EntityDataAccessor;
+        33: invokestatic  #350                // Method net/minecraft/world/entity/player/PlayerModelPart.values:()[Lnet/minecraft/world/entity/player/PlayerModelPart;
+        36: invokestatic  #356                // Method java/util/Arrays.stream:([Ljava/lang/Object;)Ljava/util/stream/Stream;
+        39: invokedynamic #406,  0            // InvokeDynamic #2:applyAsInt:()Ljava/util/function/ToIntFunction;
+        44: invokeinterface #410,  2          // InterfaceMethod java/util/stream/Stream.mapToInt:(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;
+        49: iconst_0
+        50: invokedynamic #497,  0            // InvokeDynamic #6:applyAsInt:()Ljava/util/function/IntBinaryOperator;
+        55: invokeinterface #425,  3          // InterfaceMethod java/util/stream/IntStream.reduce:(ILjava/util/function/IntBinaryOperator;)I
+        60: i2b
+        61: putstatic     #95                 // Field ALL_LAYERS:B
+        64: getstatic     #291                // Field net/minecraft/world/entity/Pose.STANDING:Lnet/minecraft/world/entity/Pose;
+        67: getstatic     #500                // Field net/minecraft/world/entity/Pose.CROUCHING:Lnet/minecraft/world/entity/Pose;
+        70: getstatic     #503                // Field net/minecraft/world/entity/Pose.SWIMMING:Lnet/minecraft/world/entity/Pose;
+        73: getstatic     #506                // Field net/minecraft/world/entity/Pose.FALL_FLYING:Lnet/minecraft/world/entity/Pose;
+        76: getstatic     #509                // Field net/minecraft/world/entity/Pose.SLEEPING:Lnet/minecraft/world/entity/Pose;
+        79: invokestatic  #512                // InterfaceMethod java/util/Set.of:(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;
+        82: putstatic     #433                // Field VALID_POSES:Ljava/util/Set;
+        85: getstatic     #513                // Field net/minecraft/world/entity/Pose.CODEC:Lcom/mojang/serialization/Codec;
+        88: invokedynamic #522,  0            // InvokeDynamic #7:apply:()Ljava/util/function/Function;
+        93: invokeinterface #528,  2          // InterfaceMethod com/mojang/serialization/Codec.validate:(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;
+        98: putstatic     #227                // Field POSE_CODEC:Lcom/mojang/serialization/Codec;
+       101: getstatic     #529                // Field net/minecraft/world/entity/player/PlayerModelPart.CODEC:Lcom/mojang/serialization/Codec;
+       104: invokeinterface #533,  1          // InterfaceMethod com/mojang/serialization/Codec.listOf:()Lcom/mojang/serialization/Codec;
+       109: invokedynamic #538,  0            // InvokeDynamic #8:apply:()Ljava/util/function/Function;
+       114: invokedynamic #543,  0            // InvokeDynamic #9:apply:()Ljava/util/function/Function;
+       119: invokeinterface #547,  3          // InterfaceMethod com/mojang/serialization/Codec.xmap:(Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;
+       124: putstatic     #218                // Field LAYERS_CODEC:Lcom/mojang/serialization/Codec;
+       127: getstatic     #551                // Field net/minecraft/world/item/component/ResolvableProfile$Static.EMPTY:Lnet/minecraft/world/item/component/ResolvableProfile$Static;
+       130: putstatic     #133                // Field DEFAULT_PROFILE:Lnet/minecraft/world/item/component/ResolvableProfile;
+       133: ldc_w         #553                // String entity.minecraft.mannequin.label
+       136: invokestatic  #557                // InterfaceMethod net/minecraft/network/chat/Component.translatable:(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;
+       139: putstatic     #82                 // Field DEFAULT_DESCRIPTION:Lnet/minecraft/network/chat/Component;
+       142: invokedynamic #563,  0            // InvokeDynamic #10:create:()Lnet/minecraft/world/entity/EntityType$EntityFactory;
+       147: putstatic     #121                // Field constructor:Lnet/minecraft/world/entity/EntityType$EntityFactory;
+       150: return
+}
