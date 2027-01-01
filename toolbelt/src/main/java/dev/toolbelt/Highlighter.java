@@ -83,14 +83,17 @@ public final class Highlighter {
 		Minecraft mc = Minecraft.getInstance();
 		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		int boxes = 0;
-		for (Target t : targets) {
-			if (boxes >= MAX_BOXES) break;
-			Entity e = t.entity;
-			if (e.isRemoved() || t.distance < FAR && drawn.contains(e.getId())) continue;
-			AABB box = e.getBoundingBox().move(e.getPosition(partial).subtract(e.position())).inflate(0.05 + Math.max(0, t.distance - FAR) * GROWTH);
-			int color = color(phase(e));
-			Gizmos.cuboid(box, GizmoStyle.strokeAndFill(color, 2, color & 0xFFFFFF | 0x38000000)).setAlwaysOnTop();
-			boxes++;
+		// Named here because a frame drawn during a game tick, as for some screenshots, would lose them to the tick's list.
+		try (Gizmos.TemporaryCollection ignored = mc.levelRenderer.collectPerFrameGizmos()) {
+			for (Target t : targets) {
+				if (boxes >= MAX_BOXES) break;
+				Entity e = t.entity;
+				if (e.isRemoved() || t.distance < FAR && drawn.contains(e.getId())) continue;
+				AABB box = e.getBoundingBox().move(e.getPosition(partial).subtract(e.position())).inflate(0.05 + Math.max(0, t.distance - FAR) * GROWTH);
+				int color = color(phase(e));
+				Gizmos.cuboid(box, GizmoStyle.strokeAndFill(color, 2, color & 0xFFFFFF | 0x38000000)).setAlwaysOnTop();
+				boxes++;
+			}
 		}
 		lastOutlines = drawn.size();
 		lastBoxes = boxes;
