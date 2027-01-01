@@ -17,7 +17,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: |
           ./gradlew compileJava -q --stacktrace
-          jar=$(find ~/.gradle .gradle -name 'minecraft-merged*.jar' ! -name '*sources*' | grep -v intermediary | head -1)
+          for j in $(find ~/.gradle .gradle -name '*minecraft*.jar' ! -name '*sources*'); do
+            if unzip -l "$j" | grep -q 'net/minecraft/gizmos/Gizmos.class'; then jar=$j; break; fi
+          done
           echo "JAR $jar"
           J="javap -p -cp $jar"
           $J 'net.minecraft.gizmos.Gizmos' 'net.minecraft.gizmos.GizmoStyle' 'net.minecraft.gizmos.GizmoProperties' 'net.minecraft.gizmos.Gizmos$TemporaryCollection' net.minecraft.client.gui.GuiGraphics net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.screens.Screen net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.KeyEvent net.minecraft.client.renderer.entity.state.EntityRenderState net.minecraft.client.player.RemotePlayer net.minecraft.world.entity.decoration.Mannequin net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.Options
